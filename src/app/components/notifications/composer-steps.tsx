@@ -153,6 +153,8 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
         </Field>
       </div>
 
+      <SendVia a={a} set={set} />
+
       {a.type === 'maintenance' && (
         <SubSection title="Maintenance window" description="The banner counts down to the start and removes itself at the end.">
           <div className="grid gap-4 sm:grid-cols-4">
@@ -270,6 +272,46 @@ export function ContentStep({ a, set, refs, insert }: StepProps & { refs: StepRe
           onRemove={(id) => set((x) => ({ ...x, attachments: x.attachments.filter((y) => y.id !== id) }))} />
       </Field>
     </div>
+  );
+}
+
+// ---------- Send via (multi-select delivery channels) ----------
+type ChannelId = 'sms' | 'email' | 'push' | 'inbox' | 'banner';
+const SEND_VIA: { id: ChannelId; label: string; isNew?: boolean }[] = [
+  { id: 'sms', label: 'SMS' },
+  { id: 'email', label: 'Email' },
+  { id: 'push', label: 'Push Notification' },
+  { id: 'inbox', label: 'App Inbox' },
+  { id: 'banner', label: 'App Banner', isNew: true },
+];
+function SendVia({ a, set }: { a: Announcement; set: StepProps['set'] }) {
+  const c = a.channels;
+  const isOn = (id: ChannelId) => (id === 'banner' ? c.banner : c[id].enabled);
+  const toggle = (id: ChannelId, on: boolean) => set((x) => {
+    const ch = x.channels;
+    if (id === 'banner') return { ...x, channels: { ...ch, banner: on } };
+    if (id === 'push') return { ...x, channels: { ...ch, push: { ...ch.push, enabled: on, title: ch.push.title.en || ch.push.title.ar ? ch.push.title : { ...x.title }, body: ch.push.body.en || ch.push.body.ar ? ch.push.body : { ...x.message } } } };
+    if (id === 'inbox') return { ...x, channels: { ...ch, inbox: { ...ch.inbox, enabled: on, title: ch.inbox.title.en || ch.inbox.title.ar ? ch.inbox.title : { ...x.title }, summary: ch.inbox.summary.en || ch.inbox.summary.ar ? ch.inbox.summary : { ...x.message } } } };
+    if (id === 'sms') return { ...x, channels: { ...ch, sms: { ...ch.sms, enabled: on, text: ch.sms.text.en || ch.sms.text.ar ? ch.sms.text : { ...x.message } } } };
+    return { ...x, channels: { ...ch, email: { ...ch.email, enabled: on, subject: ch.email.subject.en || ch.email.subject.ar ? ch.email.subject : { ...x.title }, body: ch.email.body.en || ch.email.body.ar ? ch.email.body : { ...x.message } } } };
+  });
+  const count = SEND_VIA.filter((o) => isOn(o.id)).length;
+  return (
+    <Field label="Send via" hint={count === 0 ? 'Choose at least one channel.' : 'Pick every channel this message goes out on. Write each channel’s text in the Channels step.'} error={count === 0 ? 'Choose at least one channel.' : undefined}>
+      <div role="group" aria-label="Send via" className="flex flex-wrap gap-2">
+        {SEND_VIA.map((o) => {
+          const on = isOn(o.id);
+          return (
+            <label key={o.id} className={cx('inline-flex h-[36px] cursor-pointer select-none items-center gap-2 rounded-[6px] border px-3 text-[13px] transition-colors',
+              on ? 'border-lp-brand bg-lp-brand-tint text-lp-ink' : 'border-lp-line bg-lp-surface text-lp-ink-2 hover:border-lp-line-strong')}>
+              <input type="checkbox" checked={on} onChange={(e) => toggle(o.id, e.target.checked)} className="size-[15px] cursor-pointer accent-[var(--lp-brand)]" />
+              <span className={on ? 'font-medium' : ''}>{o.label}</span>
+              {o.isNew && <span className="rounded-[3px] bg-lp-brand px-1.5 py-[1px] text-[9.5px] font-bold uppercase tracking-wide text-lp-brand-ink">New</span>}
+            </label>
+          );
+        })}
+      </div>
+    </Field>
   );
 }
 
