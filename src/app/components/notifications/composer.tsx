@@ -210,7 +210,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
 
   const previewColumn = (
     <div className="flex flex-col gap-3">
-      <Segmented size="sm" value={surface} onChange={setSurface} ariaLabel="Surface" options={[{ value: 'inapp', label: 'In-app' }, { value: 'push', label: 'Push' }, { value: 'inbox', label: 'Inbox' }, { value: 'sms', label: 'SMS' }]} />
+      <Segmented size="sm" value={surface} onChange={setSurface} ariaLabel="Surface" options={[{ value: 'inapp', label: 'In-app' }, { value: 'push', label: 'Push' }, { value: 'inbox', label: 'Inbox' }, { value: 'sms', label: 'SMS' }, { value: 'email', label: 'Email' }]} />
       <div className="flex flex-wrap items-center gap-2">
         <Segmented size="sm" value={lang} onChange={setLang} ariaLabel="Language" options={[{ value: 'en', label: 'EN' }, { value: 'ar', label: 'AR' }]} />
         <Segmented size="sm" value={dark ? 'dark' : 'light'} onChange={(v) => setDark(v === 'dark')} ariaLabel="Theme" options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />

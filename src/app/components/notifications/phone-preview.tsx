@@ -13,20 +13,20 @@ import {
 import { AFTER_DISMISS_META, linkLabel, DOCUMENTS, placementLabel } from './catalog';
 import { AnnIcon, RichText, cx } from './ui';
 
-export type Surface = 'inapp' | 'push' | 'inbox' | 'sms';
+export type Surface = 'inapp' | 'push' | 'inbox' | 'sms' | 'email';
 
 const T = {
   en: {
     hello: 'Hello', heroTitle: 'Unlock Your Potential', heroSub: 'Drive Sales, Expand Reach, Achieve Success', seeAll: 'See all',
     reload: 'E-Reload', eVoucher: 'E-Voucher', history: 'History', bundles: 'Bundle subs.', credit: 'Credit transfer', bill: 'Bill Payment', void: 'Void Voucher', reprint: 'Re-print Voucher', cvm: 'CVM offer',
     wallets: 'E-Wallets', shared: 'Shared', operator: 'Operator', manager: 'Manager name', custRecharge: 'Customer recharge', walletTopup: 'Wallet Topup', txHistory: 'Transaction History', analytics: 'Analytics',
-    home: 'Home', services: 'Services', settings: 'Settings', profile: 'Profile', back: 'Back', notifs: 'Notifications', now: 'now', confirm: 'Confirm', earlier: 'Earlier', center: 'Announcement Center', overdue: 'Overdue',
+    inboxMail: 'Inbox', toMe: 'to me', home: 'Home', services: 'Services', settings: 'Settings', profile: 'Profile', back: 'Back', notifs: 'Notifications', now: 'now', confirm: 'Confirm', earlier: 'Earlier', center: 'Announcement Center', overdue: 'Overdue',
   },
   ar: {
     hello: 'مرحبًا', heroTitle: 'أطلق إمكاناتك', heroSub: 'زد مبيعاتك، وسّع انتشارك، وحقق النجاح', seeAll: 'عرض الكل',
     reload: 'الشحن الإلكتروني', eVoucher: 'قسيمة إلكترونية', history: 'السجل', bundles: 'اشتراك الباقات', credit: 'تحويل رصيد', bill: 'دفع الفواتير', void: 'إلغاء قسيمة', reprint: 'إعادة طباعة', cvm: 'عروض CVM',
     wallets: 'المحافظ الإلكترونية', shared: 'مشتركة', operator: 'المشغّل', manager: 'اسم المدير', custRecharge: 'شحن عميل', walletTopup: 'تعبئة المحفظة', txHistory: 'سجل العمليات', analytics: 'التحليلات',
-    home: 'الرئيسية', services: 'الخدمات', settings: 'الإعدادات', profile: 'حسابي', back: 'رجوع', notifs: 'الإشعارات', now: 'الآن', confirm: 'تأكيد', earlier: 'سابقًا', center: 'مركز الإعلانات', overdue: 'متأخر',
+    inboxMail: 'البريد الوارد', toMe: 'إليّ', home: 'الرئيسية', services: 'الخدمات', settings: 'الإعدادات', profile: 'حسابي', back: 'رجوع', notifs: 'الإشعارات', now: 'الآن', confirm: 'تأكيد', earlier: 'سابقًا', center: 'مركز الإعلانات', overdue: 'متأخر',
   },
 };
 
@@ -320,7 +320,33 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
     </div>
   );
 
-  const body = surface === 'push' ? pushView : surface === 'inbox' ? inboxView : surface === 'sms' ? smsView : (
+  const emailView = (
+    <div className="flex h-full flex-col">
+      <div className="flex items-center gap-2 px-3 py-2.5" style={{ color: C.ink }}>
+        <ChevronLeft size={15} className={rtl ? 'rotate-180' : ''} />
+        <p className="text-[12px] font-semibold">{t.inboxMail}</p>
+      </div>
+      {a.channels.email.enabled ? (
+        <div className="lp-rise lp-scroll flex-1 overflow-y-auto px-4 pb-6">
+          <p className="text-[15px] font-bold leading-snug" style={{ color: C.ink }}>{R(pickLang(a.channels.email.subject, lang).text) || 'Email subject'}</p>
+          <div className="mt-3 flex items-center gap-2.5">
+            <span className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white" style={{ background: C.brand }}>SP</span>
+            <div className="min-w-0 text-[10.5px] leading-tight" dir="ltr">
+              <p className="font-semibold" style={{ color: C.ink }}>SalesPoint</p>
+              <p className="truncate" style={{ color: C.ink2 }}>no-reply@salespoint.lp · {t.toMe}</p>
+            </div>
+            <span className="ms-auto text-[9.5px]" style={{ color: C.ink2 }}>{fmtTime(at, a.schedule.timezone)}</span>
+          </div>
+          <div className="mt-4 rounded-[12px] p-3.5" style={{ background: C.card, color: C.ink }}>
+            <RichText text={R(pickLang(a.channels.email.body, lang).text || message.text)} className="space-y-1.5 text-[11.5px] leading-relaxed" />
+          </div>
+          <p className="mt-3 text-center text-[9px]" style={{ color: C.ink2 }}>SalesPoint · Leading Point</p>
+        </div>
+      ) : <p className="mx-3 mt-6 rounded-[12px] p-4 text-center text-[11px]" style={{ background: C.card, color: C.ink2 }}>Email is off for this announcement.</p>}
+    </div>
+  );
+
+  const body = surface === 'push' ? pushView : surface === 'inbox' ? inboxView : surface === 'sms' ? smsView : surface === 'email' ? emailView : (
     <>
       {appHeader}
       <div className="lp-scroll h-[calc(100%-46px)] overflow-y-auto px-3 pb-[78px]">
