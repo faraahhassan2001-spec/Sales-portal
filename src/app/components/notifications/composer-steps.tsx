@@ -264,11 +264,6 @@ export function ContentStep({ a, set, refs, insert }: StepProps & { refs: StepRe
           <RichEditor label="Full policy text" keyBase="policy" value={a.policy.body} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, body: v } }))} hint="Shown in the app’s bottom sheet before the acknowledgement checkbox." refFor={refs.refFor} onFocusKey={refs.onFocusKey} />
         </>
       )}
-      <Field label="Attachments">
-        <UploadZone attachments={a.attachments}
-          onAdd={(files) => set((x) => ({ ...x, attachments: [...x.attachments, ...files.filter((f) => !x.attachments.some((y) => y.id === `${f.name}-${f.size}`)).map((f) => ({ id: `${f.name}-${f.size}`, name: f.name, size: f.size, kind: f.type.includes('pdf') ? 'pdf' as const : f.type.startsWith('image') ? 'image' as const : 'doc' as const }))] }))}
-          onRemove={(id) => set((x) => ({ ...x, attachments: x.attachments.filter((y) => y.id !== id) }))} />
-      </Field>
     </div>
   );
 }
