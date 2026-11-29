@@ -219,7 +219,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
       <p className={cx('flex items-start gap-1.5 text-[11.5px] leading-snug', vis.visible ? 'text-lp-ok' : 'text-lp-ink-3')}>
         {vis.visible ? <Eye size={13} className="mt-[1px] shrink-0" /> : <Info size={13} className="mt-[1px] shrink-0" />}{fmt(at, a.schedule.timezone)} · {vis.reason}
       </p>
-      {lang === 'ar' && (!a.title.ar.trim() || !a.message.ar.trim()) && <Note tone="warn">No Arabic text: showing the English fallback in a right-to-left layout.</Note>}
+      {lang === 'ar' && <Note tone="violet">Arabic is translated automatically from your English text (simulated in this build).</Note>}
       {!sampleInAudience && <Note tone="mute">{user.firstName} isn’t in this audience. Shown for preview only.</Note>}
       <p className="text-[11px] text-lp-ink-3">Tap the phone: dismiss, open details, follow the button or acknowledge.</p>
     </div>

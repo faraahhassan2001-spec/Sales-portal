@@ -83,6 +83,7 @@ const PERMS: [keyof (typeof ROLES_ADMIN)['super_admin']['can'], string][] = [
 const PREREQS: { state: 'simulated' | 'missing' | 'verify'; title: string; detail: string }[] = [
   { state: 'simulated', title: 'Notifications API', detail: 'Announcements, templates, triggers and logs are stored in this browser (localStorage). Connect the backend service to make them real.' },
   { state: 'missing', title: 'Stored password_expiry_date on Users', detail: 'Today it is computed at login from the last password update + password_security expiry days. Password-expiry triggers and {days_left} need a stored field.' },
+  { state: 'missing', title: 'Machine translation (English → Arabic)', detail: 'Admins write English only and Arabic is generated automatically. This build simulates it with known phrases and a glossary; production needs a translation service called from the backend.' },
   { state: 'missing', title: 'Feature-used app event', detail: 'New-feature analytics record button taps. Proving the feature was used needs the app to send an event when the screen completes its task.' },
   { state: 'verify', title: 'Recipient field paths', detail: 'partner_id (User) and recipient_partner_ids (Announcement) are validated against a local model registry. Confirm the real paths with the backend team.' },
   { state: 'verify', title: 'Link Types registry', detail: 'Mirrors the push-notification Link Types with each screen’s first app version. Keep in sync when screens ship.' },

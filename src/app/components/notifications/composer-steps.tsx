@@ -13,6 +13,7 @@ import {
   maintenanceWindow, fmt, fmtTime, placeholdersFor, renderedLength, textLimits, contrast, localToUtc, DAY, windowOf, utcToLocal,
 } from './engine';
 import { useNotif, actions } from './store';
+import { toArabic, autoLt } from './translate';
 import {
   AnnIcon, Button, Check, Chip, Field, Input, Note, Radio, Segmented, Select, Textarea, Toggle, Tip, cx, Badge, Panel,
 } from './ui';
@@ -24,8 +25,9 @@ export interface StepProps {
   onGoTrigger?: (id: string) => void;
 }
 
-const LANGS: { id: Lang; label: string }[] = [{ id: 'en', label: 'English' }, { id: 'ar', label: 'العربية' }];
-const setLt = (t: LText, l: Lang, v: string): LText => ({ ...t, [l]: v });
+// Admins write English only; Arabic is generated automatically (see translate.ts).
+const LANGS: { id: Lang; label: string }[] = [{ id: 'en', label: 'English' }];
+const setLt = (t: LText, l: Lang, v: string): LText => (l === 'en' ? { en: v, ar: toArabic(v) } : { ...t, [l]: v });
 
 // ---------- shared editors ----------
 function BilingualRow({ label, value, onChange, max, multiline, hint, placeholder, refFor, onFocusKey, keyBase, rows = 2 }: {
@@ -33,7 +35,7 @@ function BilingualRow({ label, value, onChange, max, multiline, hint, placeholde
   refFor?: (key: string) => (el: HTMLInputElement | HTMLTextAreaElement | null) => void; onFocusKey?: (key: string) => void; keyBase?: string; rows?: number;
 }) {
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div className="grid gap-3">
       {LANGS.map((l) => {
         const key = keyBase ? `${keyBase}.${l.id}` : undefined;
         const common = {
@@ -45,7 +47,7 @@ function BilingualRow({ label, value, onChange, max, multiline, hint, placeholde
           invalid: !!max && renderedLength(value[l.id]) > max,
         };
         return (
-          <Field key={l.id} label={<span>{label} <span className="font-normal text-lp-ink-3">· {l.label}</span></span>} counter={max ? { n: renderedLength(value[l.id]), max } : undefined} hint={l.id === 'en' ? hint : undefined}>
+          <Field key={l.id} label={label} counter={max ? { n: renderedLength(value[l.id]), max } : undefined} hint={hint}>
             {multiline
               ? <Textarea {...common} rows={rows} ref={key && refFor ? refFor(key) : undefined} onChange={(e) => onChange(setLt(value, l.id, e.target.value))} />
               : <Input {...common} ref={key && refFor ? refFor(key) as (el: HTMLInputElement | null) => void : undefined} onChange={(e) => onChange(setLt(value, l.id, e.target.value))} />}
@@ -67,9 +69,9 @@ function RichEditor({ value, onChange, label, hint, refFor, onFocusKey, keyBase 
   };
   const bullet = (l: Lang) => { const el = local.current[l]; const v = value[l]; const s = el?.selectionStart ?? v.length; const ls = v.lastIndexOf('\n', s - 1) + 1; onChange(setLt(value, l, v.slice(0, ls) + '- ' + v.slice(ls))); };
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div className="grid gap-3">
       {LANGS.map((l) => (
-        <Field key={l.id} label={<span>{label} <span className="font-normal text-lp-ink-3">· {l.label}</span></span>} hint={l.id === 'en' ? hint : undefined}>
+        <Field key={l.id} label={label} hint={hint}>
           <div className="overflow-hidden rounded-[4px] border border-lp-line focus-within:border-lp-brand focus-within:ring-2 focus-within:ring-lp-brand-soft">
             <div className="flex items-center gap-0.5 border-b border-lp-line bg-lp-surface-2 px-1.5 py-1">
               {[{ i: <Bold size={13} />, t: 'Bold', f: () => wrap(l.id, '**') }, { i: <Italic size={13} />, t: 'Italic', f: () => wrap(l.id, '*') }, { i: <List size={13} />, t: 'Bullet', f: () => bullet(l.id) }, { i: <Link2 size={13} />, t: 'Link', f: () => wrap(l.id, '[', '](https://)', 'link text') }].map((b) => (
@@ -245,7 +247,7 @@ export function ContentStep({ a, set, refs, insert }: StepProps & { refs: StepRe
   return (
     <div className="flex flex-col gap-6">
       <BilingualRow label="Title" value={a.title} max={lim.title} keyBase="title" refFor={refs.refFor} onFocusKey={refs.onFocusKey}
-        onChange={(v) => set((x) => ({ ...x, title: v }))} hint="English is primary. Arabic is optional and falls back to English." />
+        onChange={(v) => set((x) => ({ ...x, title: v }))} hint="Write in English. Arabic is translated automatically: switch the preview to AR to check it." />
       <BilingualRow label="Message" value={a.message} max={lim.message} multiline keyBase="message" refFor={refs.refFor} onFocusKey={refs.onFocusKey}
         onChange={(v) => set((x) => ({ ...x, message: v }))} hint={lim.title === 40 ? 'App Banner limits: 40 characters for the title, 90 for the message (placeholders count as their typical value).' : undefined} />
       {a.type === 'policy' ? (
@@ -390,7 +392,7 @@ export function ActionsStep({ a, set, goContent }: StepProps & { goContent: () =
         <div className="grid gap-2 sm:grid-cols-2">
           {ACTION_ORDER.map((k) => (
             <label key={k} className={cx('flex cursor-pointer items-start gap-2.5 rounded-[6px] border p-3 transition-colors', act.kind === k ? 'border-lp-brand bg-lp-brand-tint' : 'border-lp-line hover:border-lp-line-strong', !allowed(k) && 'cursor-not-allowed opacity-45')}>
-              <input type="radio" name="act" checked={act.kind === k} disabled={!allowed(k)} onChange={() => setAct({ kind: k, linkType: k === 'change_password' ? 'change_password' : act.linkType, label: act.label.en || act.label.ar ? act.label : { en: ACTION_META[k].label, ar: '' } })} className="mt-[2px] accent-[var(--lp-brand)]" />
+              <input type="radio" name="act" checked={act.kind === k} disabled={!allowed(k)} onChange={() => setAct({ kind: k, linkType: k === 'change_password' ? 'change_password' : act.linkType, label: act.label.en || act.label.ar ? act.label : autoLt(ACTION_META[k].label) })} className="mt-[2px] accent-[var(--lp-brand)]" />
               <span><span className="block text-[13px] font-medium text-lp-ink">{ACTION_META[k].label}</span><span className="block text-[11.5px] leading-snug text-lp-ink-3">{ACTION_META[k].hint}{!allowed(k) ? ' Needs the acknowledgement dismissal mode.' : ''}</span></span>
             </label>
           ))}
