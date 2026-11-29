@@ -26,16 +26,16 @@ import { Button, Badge, Segmented, Select, Modal, Note, Input, Field, Textarea, 
 
 type Step = StepId | 'review';
 const STEPS: { id: Step; label: string; icon: React.ReactNode }[] = [
-  { id: 'setup', label: 'Type & setup', icon: <Settings2 size={15} /> },
-  { id: 'content', label: 'Content', icon: <Type size={15} /> },
-  { id: 'look', label: 'Look', icon: <Palette size={15} /> },
-  { id: 'actions', label: 'Button', icon: <MousePointerClick size={15} /> },
+  { id: 'setup', label: 'Type & content', icon: <Settings2 size={15} /> },
   { id: 'audience', label: 'Audience', icon: <Users size={15} /> },
   { id: 'timing', label: 'Schedule', icon: <CalendarClock size={15} /> },
   { id: 'behavior', label: 'Behavior', icon: <SlidersHorizontal size={15} /> },
   { id: 'delivery', label: 'Channels', icon: <Send size={15} /> },
   { id: 'review', label: 'Review & publish', icon: <ClipboardCheck size={15} /> },
 ];
+// Type, Content, Look and Button are sections of one merged first step.
+const MERGED: Step[] = ['setup', 'content', 'look', 'actions'];
+const stepOf = (s: Step): Step => (MERGED.includes(s) ? 'setup' : s);
 
 interface Props {
   initial: Announcement;
@@ -50,8 +50,8 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
   const role = currentRole(s);
   const [a, setA] = useState<Announcement>(initial);
   const original = useRef<Announcement>(structuredClone(initial));
-  const [step, setStep] = useState<Step>(isNew ? 'setup' : 'content');
-  const [visited, setVisited] = useState<Set<Step>>(new Set([isNew ? 'setup' : 'content']));
+  const [step, setStep] = useState<Step>('setup');
+  const [visited, setVisited] = useState<Set<Step>>(new Set(['setup']));
   // A step shows its status only after the admin finishes it with Next.
   const [completed, setCompleted] = useState<Set<Step>>(new Set());
   const isLive = !['draft', 'in_review'].includes(initial.status);
@@ -97,7 +97,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
   const errors = blocking(issues);
   const byStep = useMemo(() => {
     const m: Record<string, { e: number; w: number }> = {};
-    for (const i of issues) { m[i.step] ??= { e: 0, w: 0 }; if (i.severity === 'error') m[i.step].e++; else if (i.severity === 'warning') m[i.step].w++; }
+    for (const i of issues) { const k = stepOf(i.step); m[k] ??= { e: 0, w: 0 }; if (i.severity === 'error') m[k].e++; else if (i.severity === 'warning') m[k].w++; }
     return m;
   }, [issues]);
   const intr = interruption(a);
@@ -142,7 +142,13 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
     requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(st + token.length, st + token.length); });
   }
 
-  function go(next: Step) { setStep(next); setVisited((v) => new Set(v).add(next)); document.getElementById('composer-form')?.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function go(target: Step) {
+    const next = stepOf(target);
+    setStep(next); setVisited((v) => new Set(v).add(next));
+    // Content, Look and Button live inside the merged first step: scroll to their section.
+    if (target !== next) requestAnimationFrame(() => document.getElementById(`sec-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    else document.getElementById('composer-form')?.scrollTo({ top: 0, behavior: 'smooth' });
+  }
   const idx = STEPS.findIndex((x) => x.id === step);
 
   function applyType(t: AnnType) {
@@ -294,18 +300,32 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
               </div>
             </div>
 
-            {issues.filter((i) => i.step === step && i.severity !== 'info').length > 0 && step !== 'review' && (
+            {issues.filter((i) => stepOf(i.step) === step && i.severity !== 'info').length > 0 && step !== 'review' && (
               <div className="mb-5 flex flex-col gap-1.5">
-                {issues.filter((i) => i.step === step && i.severity !== 'info').map((i) => (
+                {issues.filter((i) => stepOf(i.step) === step && i.severity !== 'info').map((i) => (
                   <Note key={i.id} tone={i.severity === 'error' ? 'bad' : 'warn'} icon={i.severity === 'error' ? <CircleAlert size={14} /> : <TriangleAlert size={14} />}>{i.prerequisite && <b>Backend prerequisite · </b>}{i.message}</Note>
                 ))}
               </div>
             )}
 
-            {step === 'setup' && <SetupStep a={a} set={set} locked={false} onGoTrigger={onGoTrigger} onTypeChange={(t) => applyType(t)} />}
-            {step === 'content' && <ContentStep a={a} set={set} locked={locked} refs={stepRefs} insert={insert} />}
-            {step === 'look' && <LookStep a={a} set={set} locked={locked} />}
-            {step === 'actions' && <ActionsStep a={a} set={set} locked={locked} goContent={() => go('content')} />}
+            {step === 'setup' && (
+              <div className="flex flex-col">
+                <section id="sec-setup" className="scroll-mt-4">
+                  <SetupStep a={a} set={set} locked={false} onGoTrigger={onGoTrigger} onTypeChange={(t) => applyType(t)} />
+                </section>
+                {([
+                  { id: 'content', title: 'Content', hint: 'What users read. English first; Arabic is optional and falls back to English.', node: <ContentStep a={a} set={set} locked={locked} refs={stepRefs} insert={insert} /> },
+                  { id: 'look', title: 'Look', hint: 'How it appears on the phone. Presets keep it readable in light and dark mode.', node: <LookStep a={a} set={set} locked={locked} /> },
+                  { id: 'actions', title: 'Button', hint: 'What happens when users tap the button.', node: <ActionsStep a={a} set={set} locked={locked} goContent={() => go('content')} /> },
+                ]).map((sec) => (
+                  <section key={sec.id} id={`sec-${sec.id}`} className="mt-10 scroll-mt-4 border-t border-lp-line pt-8">
+                    <h3 className="text-[15px] font-semibold text-lp-ink">{sec.title}</h3>
+                    <p className="mb-5 mt-0.5 text-[12.5px] text-lp-ink-3">{sec.hint}</p>
+                    {sec.node}
+                  </section>
+                ))}
+              </div>
+            )}
             {step === 'audience' && <AudienceEditor audience={a.audience} onChange={(aud) => set((x) => ({ ...x, audience: aud }))} role={role} type={a.type} result={audRes} />}
             {step === 'timing' && <TimingStep a={a} set={set} locked={locked} overlaps={overlaps} />}
             {step === 'behavior' && <BehaviorStep a={a} set={set} locked={locked} />}
@@ -391,7 +411,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
 }
 
 const STEP_HINT: Record<Step, string> = {
-  setup: 'Pick what kind of announcement this is. The type sets sensible defaults.',
+  setup: 'Pick the type, then write the message, style it and set its button.',
   content: 'What users read. English first; Arabic is optional and falls back to English.',
   look: 'How it appears on the phone. Presets keep it readable in light and dark mode.',
   actions: 'What happens when users tap the button.',
