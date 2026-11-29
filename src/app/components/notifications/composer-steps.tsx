@@ -258,19 +258,56 @@ export function ContentStep({ a, set, refs, insert }: StepProps & { refs: StepRe
       ) : (
         <RichEditor label="Details" keyBase="details" value={a.details} onChange={(v) => set((x) => ({ ...x, details: v }))} hint="Shown when the user taps “Open details”, and as the inbox body." refFor={refs.refFor} onFocusKey={refs.onFocusKey} />
       )}
-      <Field label="Attachments" hint="PDFs and images users can open from details. (Stored locally in this build.)">
-        <div className="flex flex-wrap items-center gap-2">
-          {a.attachments.map((f) => (
-            <span key={f.id} className="inline-flex items-center gap-2 rounded-[4px] border border-lp-line bg-lp-surface-2 px-2.5 py-1.5 text-[12px] text-lp-ink">
-              <Paperclip size={13} className="text-lp-ink-3" />{f.name}<span className="text-lp-ink-3">{Math.round(f.size / 1024)} KB</span>
-              <button aria-label={`Remove ${f.name}`} onClick={() => set((x) => ({ ...x, attachments: x.attachments.filter((y) => y.id !== f.id) }))} className="text-lp-ink-3 hover:text-lp-bad"><Trash2 size={13} /></button>
-            </span>
-          ))}
-          <input ref={fileRef} type="file" multiple accept=".pdf,image/*,.doc,.docx" className="hidden"
-            onChange={(e) => { const files = Array.from(e.target.files ?? []); set((x) => ({ ...x, attachments: [...x.attachments, ...files.map((f) => ({ id: `${f.name}-${f.size}`, name: f.name, size: f.size, kind: f.type.includes('pdf') ? 'pdf' as const : f.type.startsWith('image') ? 'image' as const : 'doc' as const }))] })); e.target.value = ''; }} />
-          <Button size="sm" icon={<Paperclip size={14} />} onClick={() => fileRef.current?.click()}>Attach files</Button>
-        </div>
+      <Field label="Attachments">
+        <UploadZone attachments={a.attachments}
+          onAdd={(files) => set((x) => ({ ...x, attachments: [...x.attachments, ...files.filter((f) => !x.attachments.some((y) => y.id === `${f.name}-${f.size}`)).map((f) => ({ id: `${f.name}-${f.size}`, name: f.name, size: f.size, kind: f.type.includes('pdf') ? 'pdf' as const : f.type.startsWith('image') ? 'image' as const : 'doc' as const }))] }))}
+          onRemove={(id) => set((x) => ({ ...x, attachments: x.attachments.filter((y) => y.id !== id) }))} />
       </Field>
+    </div>
+  );
+}
+
+// ---------- Upload zone (Portal document upload pattern) ----------
+const UPLOAD_ACCEPT = '.jpg,.jpeg,.png,.gif,.mp4,.pdf,.psd,.ai,.doc,.docx,.ppt,.pptx';
+const UPLOAD_EXT = /\.(jpe?g|png|gif|mp4|pdf|psd|ai|docx?|pptx?)$/i;
+function UploadZone({ attachments, onAdd, onRemove }: { attachments: Announcement['attachments']; onAdd: (files: File[]) => void; onRemove: (id: string) => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const [over, setOver] = useState(false);
+  const [rejected, setRejected] = useState<string[]>([]);
+  const take = (list: FileList | null) => {
+    const files = Array.from(list ?? []);
+    const ok = files.filter((f) => UPLOAD_EXT.test(f.name));
+    setRejected(files.filter((f) => !UPLOAD_EXT.test(f.name)).map((f) => f.name));
+    if (ok.length) onAdd(ok);
+  };
+  const size = (b: number) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+  return (
+    <div className="rounded-[8px] border border-lp-line bg-lp-surface p-2.5">
+      <input ref={ref} type="file" multiple accept={UPLOAD_ACCEPT} className="hidden" onChange={(e) => { take(e.target.files); e.target.value = ''; }} />
+      <div role="button" tabIndex={0} aria-label="Upload documents"
+        onClick={() => ref.current?.click()}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ref.current?.click(); } }}
+        onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }}
+        className={cx('flex cursor-pointer flex-col items-center justify-center rounded-[6px] border border-dashed px-4 py-9 text-center transition-colors',
+          over ? 'border-lp-brand bg-lp-brand-tint' : 'border-lp-line-strong bg-lp-surface-2 hover:border-lp-brand')}>
+        <span className="inline-flex size-[44px] items-center justify-center rounded-full bg-lp-brand-soft text-lp-brand"><Info size={20} /></span>
+        <p className="mt-3 text-[13px] font-medium text-lp-ink">{attachments.length ? 'Drop more files or click to upload' : 'No Document found'}</p>
+        <p className="mt-1 text-[11.5px] text-lp-ink-2">Supported formats: JPEG, PNG, GIF, MP4, PDF, PSD, AI, Word, PPT</p>
+      </div>
+      {rejected.length > 0 && <p className="mt-2 text-[11.5px] text-lp-bad">Not supported: {rejected.join(', ')}</p>}
+      {attachments.length > 0 && (
+        <ul className="mt-2.5 flex flex-col gap-1.5">
+          {attachments.map((f) => (
+            <li key={f.id} className="flex items-center gap-3 rounded-[6px] border border-lp-line px-3 py-2 text-[12.5px]">
+              <span className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[6px] bg-lp-brand-tint text-lp-brand">{f.kind === 'image' ? <ImageIcon size={15} /> : <Paperclip size={15} />}</span>
+              <span className="min-w-0 flex-1"><span className="block truncate font-medium text-lp-ink">{f.name}</span><span className="text-[11px] text-lp-ink-3">{size(f.size)}</span></span>
+              <button aria-label={`Remove ${f.name}`} onClick={() => onRemove(f.id)} className="inline-flex size-[28px] items-center justify-center rounded-[4px] text-lp-ink-3 hover:bg-lp-bad-soft hover:text-lp-bad"><Trash2 size={14} /></button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
