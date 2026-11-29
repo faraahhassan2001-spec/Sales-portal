@@ -1,12 +1,13 @@
 // Announcement Center: overview, filters and list.
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
   Plus, Search, MoreHorizontal, Pencil, Copy, Pause, Play, Ban, Trash2, Bookmark, Eye,
   Smartphone, Bell, Inbox, MessageSquare, Mail, Megaphone, RotateCcw, Lock, Radio, CalendarClock, ShieldCheck, Hourglass,
+  ChevronDown, ChevronLeft, ChevronRight, Download,
 } from 'lucide-react';
 import type { Announcement, AnnStatus, AnnType } from './types';
-import { effectiveStatus, simulate, metrics, windowOf, fmt, pct, rel, audienceSummary, DAY } from './engine';
+import { effectiveStatus, simulate, metrics, windowOf, fmt, pct, rel, audienceSummary, DAY, toCsv, download } from './engine';
 import { STATUS_META, TYPE_META, TYPE_ORDER, PRIORITY_META, ROLES_ADMIN } from './catalog';
 import type { Tone } from './catalog';
 import { useNotif, actions, currentRole } from './store';
@@ -27,6 +28,8 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
   const [sort, setSort] = useState<SortKey>('updated');
   const [confirm, setConfirm] = useState<null | { kind: 'cancel' | 'delete' | 'pause'; a: Announcement }>(null);
   const [reason, setReason] = useState('');
+  const [page, setPage] = useState(0);
+  useEffect(() => { setPage(0); }, [status, type, prio, sort]);
 
   const now = Date.now();
   const enriched = useMemo(() => s.announcements.map((a) => {
@@ -91,9 +94,56 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
   ];
 
   const statuses: (AnnStatus | 'all')[] = ['all', 'active', 'scheduled', 'in_review', 'paused', 'draft', 'expired', 'cancelled'];
+  const hasFilters = !!(q || type !== 'all' || prio !== 'all' || status !== 'all' || sort !== 'updated');
+  const clearFilters = () => { setQ(''); setType('all'); setPrio('all'); setStatus('all'); setSort('updated'); };
+
+  // pagination (resets when the result set changes)
+  const PER = 20;
+  const pages = Math.max(1, Math.ceil(filtered.length / PER));
+  const safePage = Math.min(page, pages - 1);
+  const pageRows = filtered.slice(safePage * PER, safePage * PER + PER);
+  const from = filtered.length ? safePage * PER + 1 : 0;
+  const to = Math.min(filtered.length, safePage * PER + PER);
+
+  function exportList() {
+    const head = ['Name', 'Type', 'Status', 'Priority', 'Audience', 'Recipients', 'Window', 'Views', 'View rate'];
+    const body = filtered.map(({ a, eff, m }) => [a.name, TYPE_META[a.type].label, STATUS_META[eff].label, PRIORITY_META[a.priority].label, audienceSummary(a.audience), m.targeted, windowText(a), m.views, pct(m.viewRate)]);
+    download('announcements.csv', toCsv([head, ...body]));
+    toast.success(`Exported ${filtered.length} announcements`, { description: 'CSV opens in Excel.' });
+  }
 
   return (
     <div className="lp-scope lp-scroll h-full overflow-y-auto bg-lp-canvas text-lp-ink">
+      {/* action header (same pattern as the Portal's list pages) */}
+      <div className="sticky top-0 z-20 flex h-[48px] shrink-0 items-center justify-between gap-3 border-b border-lp-line bg-lp-surface px-6">
+        <div className="flex h-[32px] w-full max-w-[340px] items-center rounded-[4px] border border-lp-line bg-lp-surface transition-colors focus-within:border-lp-brand">
+          <Search size={14} className="ml-3 mr-2 shrink-0 text-lp-ink-3" />
+          <input aria-label="Search announcements" placeholder="Search..." value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }}
+            className="h-full min-w-0 flex-1 bg-transparent pr-3 text-[13px] text-lp-ink outline-none placeholder:text-lp-ink-3 focus-visible:outline-none" />
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          <MenuRoot trigger={
+            <button className="flex h-[32px] items-center gap-2 rounded-[4px] border border-lp-brand px-3 text-[13px] font-medium text-lp-brand transition-colors hover:bg-lp-brand-tint">
+              Operations <ChevronDown size={14} />
+            </button>
+          }>
+            <MenuItem icon={<Download size={14} />} disabled={!role.can.export || filtered.length === 0} onSelect={exportList}>Export list</MenuItem>
+            <MenuItem icon={<RotateCcw size={14} />} disabled={!hasFilters} onSelect={clearFilters}>Clear filters</MenuItem>
+          </MenuRoot>
+          {role.can.create && (
+            <MenuRoot trigger={<button className="h-[32px] rounded-[4px] bg-lp-brand px-4 text-[13px] font-semibold text-lp-brand-ink shadow-sm transition-colors hover:bg-lp-brand-hover active:scale-[0.98]">Create</button>}>
+              {TYPE_ORDER.map((t) => <MenuItem key={t} icon={<AnnIcon name={TYPE_META[t].icon} size={14} />} hint={TYPE_META[t].automated ? 'Auto' : undefined} onSelect={() => onNew(t)}>{TYPE_META[t].label}</MenuItem>)}
+            </MenuRoot>
+          )}
+          <div className="ml-2 flex h-[24px] items-center gap-4 border-l border-lp-line pl-4">
+            <span className="text-[12px] tabular-nums text-lp-ink-2">{from}-{to} / {filtered.length}</span>
+            <div className="flex items-center gap-1">
+              <button aria-label="Previous page" disabled={safePage === 0} onClick={() => setPage(safePage - 1)} className="flex size-[28px] items-center justify-center rounded-[4px] border border-lp-line text-lp-ink-2 transition-colors hover:text-lp-ink disabled:cursor-not-allowed disabled:opacity-40"><ChevronLeft size={16} /></button>
+              <button aria-label="Next page" disabled={safePage >= pages - 1} onClick={() => setPage(safePage + 1)} className="flex size-[28px] items-center justify-center rounded-[4px] border border-lp-line text-lp-ink-2 transition-colors hover:text-lp-ink disabled:cursor-not-allowed disabled:opacity-40"><ChevronRight size={16} /></button>
+            </div>
+          </div>
+        </div>
+      </div>
       <div className="mx-auto max-w-[1360px] px-6 py-5">
         {/* overview */}
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
@@ -123,10 +173,6 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
 
         {/* toolbar */}
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <div className="relative w-full max-w-[280px]">
-            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lp-ink-3" />
-            <Input aria-label="Search announcements" placeholder="Search name, title or author" value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" />
-          </div>
           <Select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as AnnStatus | 'all')} className="w-[160px]">
             {statuses.filter((st) => st === 'all' || counts[st] || st === status).map((st) => (
               <option key={st} value={st}>{st === 'all' ? 'All statuses' : STATUS_META[st].label} ({counts[st] ?? 0})</option>
@@ -138,15 +184,10 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
           <Select aria-label="Priority" value={prio} onChange={(e) => setPrio(e.target.value)} className="w-[140px]">
             <option value="all">Any priority</option>{Object.entries(PRIORITY_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
           </Select>
-          {(q || type !== 'all' || prio !== 'all' || status !== 'all' || sort !== 'updated') && <Button variant="ghost" size="sm" icon={<RotateCcw size={13} />} onClick={() => { setQ(''); setType('all'); setPrio('all'); setStatus('all'); setSort('updated'); }}>Clear filters</Button>}
+          {hasFilters && <Button variant="ghost" size="sm" icon={<RotateCcw size={13} />} onClick={clearFilters}>Clear filters</Button>}
           <div className="ms-auto flex items-center gap-3">
             {role.id === 'channel_manager' && <span className="inline-flex items-center gap-1 text-[11.5px] text-lp-ink-3"><Lock size={12} />Your scope: {role.scopeLabel}</span>}
             <SimTag />
-            {role.can.create && (
-              <MenuRoot trigger={<Button variant="primary" icon={<Plus size={15} />}>New announcement</Button>}>
-                {TYPE_ORDER.map((t) => <MenuItem key={t} icon={<AnnIcon name={TYPE_META[t].icon} size={14} />} hint={TYPE_META[t].automated ? 'Auto' : undefined} onSelect={() => onNew(t)}>{TYPE_META[t].label}</MenuItem>)}
-              </MenuRoot>
-            )}
           </div>
         </div>
 
@@ -166,7 +207,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
                 </tr>
               </thead>
               <tbody>
-                {filtered.map(({ a, eff, m, readOnly }) => (
+                {pageRows.map(({ a, eff, m, readOnly }) => (
                   <tr key={a.id} onClick={() => (a.status === 'draft' && !readOnly ? onEdit(a.id) : onOpen(a.id))} className="cursor-pointer border-t border-lp-line text-[12.5px] transition-colors hover:bg-lp-brand-tint">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
