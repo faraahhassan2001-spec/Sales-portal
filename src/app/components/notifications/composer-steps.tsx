@@ -258,13 +258,11 @@ export function ContentStep({ a, set, refs, insert }: StepProps & { refs: StepRe
         onChange={(v) => set((x) => ({ ...x, title: v }))} hint="Write in English. Arabic is translated automatically: switch the preview to AR to check it." />
       <BilingualRow label="Message" value={a.message} max={lim.message} multiline keyBase="message" refFor={refs.refFor} onFocusKey={refs.onFocusKey}
         onChange={(v) => set((x) => ({ ...x, message: v }))} hint={lim.title === 40 ? 'App Banner limits: 40 characters for the title, 90 for the message (placeholders count as their typical value).' : undefined} />
-      {a.type === 'policy' ? (
+      {a.type === 'policy' && (
         <>
           <BilingualRow label="Policy summary" value={a.policy.summary} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, summary: v } }))} />
           <RichEditor label="Full policy text" keyBase="policy" value={a.policy.body} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, body: v } }))} hint="Shown in the app’s bottom sheet before the acknowledgement checkbox." refFor={refs.refFor} onFocusKey={refs.onFocusKey} />
         </>
-      ) : (
-        <RichEditor label="Details" keyBase="details" value={a.details} onChange={(v) => set((x) => ({ ...x, details: v }))} hint="Shown when the user taps “Open details”, and as the inbox body." refFor={refs.refFor} onFocusKey={refs.onFocusKey} />
       )}
       <Field label="Attachments">
         <UploadZone attachments={a.attachments}
@@ -517,7 +515,7 @@ export function ActionsStep({ a, set, goContent }: StepProps & { goContent: () =
               </Select>
             </Field>
           )}
-          {act.kind === 'details' && <Note tone="info" icon={<Info size={14} />}>The {act.detailsView === 'page' ? 'new page' : 'bottom sheet'} shows the Details text from Content. <button className="font-semibold underline" onClick={goContent}>Edit details</button></Note>}
+          {act.kind === 'details' && <Note tone="info" icon={<Info size={14} />}>The {act.detailsView === 'page' ? 'new page' : 'bottom sheet'} shows the title and message from Content. <button className="font-semibold underline" onClick={goContent}>Edit content</button></Note>}
           <Toggle checked={a.behavior.clearOnTap} onChange={(v) => set((x) => ({ ...x, behavior: { ...x.behavior, clearOnTap: v } }))} label="Clear after the button is tapped" hint="Recorded as “Cleared after action”, separate from dismissals." />
         </>
       )}

@@ -370,7 +370,7 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
   );
 
   const overlayFormats = surface === 'inapp' && showAnn && !placeIsCenter && (fmt === 'popup' || fmt === 'bottom_sheet' || fmt === 'fullscreen');
-  const policyBody = a.type === 'policy' ? pickLang(a.policy.body, lang).text : pickLang(a.details, lang).text;
+  const policyBody = a.type === 'policy' ? pickLang(a.policy.body, lang).text : message.text;
   const doc = DOCUMENTS.find((d) => d.id === act.documentId);
 
   return (
@@ -411,7 +411,6 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
                   <span className="mb-3 inline-flex size-[36px] items-center justify-center rounded-full" style={{ background: pal.bg }}><AnnIcon name={a.appearance.icon} size={17} color={pal.accent === '#FFFFFF' ? pal.fg : pal.accent} /></span>
                   <p className="text-[15px] font-bold">{R(title.text)}</p>
                   <p className="mb-3 mt-1 text-[11.5px] leading-snug" style={{ color: C.ink2 }}>{R(message.text)}</p>
-                  <RichText text={R(pickLang(a.details, lang).text || message.text)} className="space-y-1 text-[11.5px] leading-relaxed" />
                 </div>
               </div>
             </div>
@@ -444,7 +443,7 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
                 ) : sheet === 'details' ? (
                   <>
                     <p className="mb-2 text-[14px] font-bold">{R(title.text)}</p>
-                    <RichText text={R(pickLang(a.details, lang).text || pickLang(a.channels.inbox.summary, lang).text || message.text)} className="space-y-1 text-[11.5px] leading-relaxed" />
+                    <RichText text={R(message.text)} className="space-y-1 text-[11.5px] leading-relaxed" />
                   </>
                 ) : (
                   <>
