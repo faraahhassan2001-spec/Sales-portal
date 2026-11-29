@@ -120,7 +120,8 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
   // Always preview a moment when the announcement is actually on screen:
   // now if it's visible, otherwise the first moment in its lifecycle where it is.
   const mlist = moments(a, user, realNow);
-  const base = [realNow, ...mlist.map((m) => m.at)];
+  const ws = windowOf(a).start;
+  const base = [realNow, ...mlist.map((m) => m.at), ...(ws !== null ? [ws + 60000] : [])];
   // Also try the same moments on the following days, so a schedule limited to certain weekdays still previews.
   const candidates = [...base, ...[1, 2, 3, 4, 5, 6].flatMap((d) => base.map((t) => t + d * 86400000))];
   const at = candidates.find((t) => visibilityAt(a, user, t).visible) ?? realNow;
@@ -316,7 +317,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
                   <SetupStep a={a} set={set} locked={false} onGoTrigger={onGoTrigger} onTypeChange={(t) => applyType(t)} />
                 </SubSection>
                 <SubSection id="sec-timing" title="Schedule"
-                  description={a.type === 'maintenance' ? 'When the card is visible, calculated from the maintenance window above.' : a.type === 'password_expiry' ? 'Runs automatically for each user before their password expires.' : 'When it goes live, how long it stays, and whether it repeats.'}>
+                  description={a.type === 'maintenance' ? 'When the card is visible, calculated from the maintenance window above.' : a.type === 'password_expiry' ? 'Runs automatically for each user before their password expires.' : 'The dates it runs, the hours it shows each day, and on which days.'}>
                   <TimingStep a={a} set={set} locked={locked} overlaps={overlaps} />
                 </SubSection>
                 <SubSection id="sec-content" title="Content" description="What users read. Write in English; Arabic is translated automatically.">

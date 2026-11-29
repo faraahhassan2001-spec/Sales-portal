@@ -56,6 +56,13 @@ export function visibilityAt(a: Announcement, user: DirUser, at: number): Visibi
     const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     if (!days.includes(dow)) return { visible: false, reason: `Hidden on ${names[dow]}: shows only on ${days.map((d) => names[d]).join(', ')}.`, overdue: false };
   }
+  if (a.schedule.dailyHours && a.schedule.start && a.schedule.end) {
+    const tf = a.schedule.start.split('T')[1] ?? '00:00';
+    const tt = a.schedule.end.split('T')[1] ?? '23:59';
+    const d = new Date(at + tzOffset(tz));
+    const hm = `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+    if (tf < tt && (hm < tf || hm >= tt)) return { visible: false, reason: `Outside the daily hours: shows ${tf}–${tt}.`, overdue: false };
+  }
   const due = a.type === 'policy' ? localToUtc(a.policy.dueBy, tz) : null;
   const overdue = !!(due && at > due && a.policy.requiresAck);
   return { visible: true, reason: overdue ? 'Past the due date and not acknowledged.' : 'Live for this user.', overdue };

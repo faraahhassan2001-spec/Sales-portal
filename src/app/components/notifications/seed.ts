@@ -33,7 +33,8 @@ function base(type: AnnType, now: number): Announcement {
     primaryAction: { kind: 'none', label: lt() },
     secondaryAction: { kind: 'none', label: lt() },
     audience: blankAudience(),
-    schedule: { mode: 'now', start: utcToLocal(now + 2 * HOUR, TZ), end: utcToLocal(now + 8 * DAY, TZ), noEnd: false, timezone: TZ, recurrence: 'none', recurrenceUntil: '' },
+    // Date range today → +7 days, shown daily 08:00–22:00.
+    schedule: { mode: 'now', start: `${utcToLocal(now, TZ).slice(0, 10)}T08:00`, end: `${utcToLocal(now + 7 * DAY, TZ).slice(0, 10)}T22:00`, noEnd: false, timezone: TZ, recurrence: 'none', recurrenceUntil: '', dailyHours: true },
     maintenance: { date: tomorrow, from: '01:00', to: '03:00', hoursBefore: 6 },
     password: { daysBefore: 5, triggerId: 'trg-pwd' },
     feature: { linkType: '', clearWhenTried: true },

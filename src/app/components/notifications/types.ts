@@ -76,6 +76,8 @@ export interface Schedule {
   recurrenceUntil: string;
   /** Days of the week it shows (0 = Sunday … 6 = Saturday). Missing = every day. */
   days?: number[];
+  /** When true, the time parts of start/end are a daily window (shows only between those hours each day). */
+  dailyHours?: boolean;
 }
 
 export interface MaintenanceCfg { date: string; from: string; to: string; hoursBefore: number; detailsLink?: boolean }

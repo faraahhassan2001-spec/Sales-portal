@@ -364,13 +364,19 @@ export function validate(a: Announcement, ctx: { role: AdminRole; recipients: nu
   if (a.type !== 'maintenance' && a.type !== 'password_expiry') {
     const w = windowOf(a);
     if (a.schedule.mode === 'scheduled') {
-      if (w.start === null) add('timing', 'error', 'start', 'Choose when it shows (“Show from”).');
-      else if (w.start < now - 5 * 60000 && (a.status === 'draft' || a.status === 'in_review')) add('timing', 'info', 'start-past', '“Show from” is in the past, so it shows as soon as it is published.');
+      if (w.start === null) add('timing', 'error', 'start', 'Choose the “From” date and time.');
+      else if (w.start < now - 5 * 60000 && (a.status === 'draft' || a.status === 'in_review')) add('timing', 'info', 'start-past', 'The “From” date is in the past, so it shows as soon as it is published.');
     }
     if (!a.schedule.noEnd) {
       const end = localToUtc(a.schedule.end, a.schedule.timezone);
-      if (end === null) add('timing', 'error', 'end', 'Choose when it hides (“Hide at”).');
-      else if ((w.start ?? now) >= end) add('timing', 'error', 'end-before', '“Hide at” must be after “Show from”.');
+      if (end === null) add('timing', 'error', 'end', 'Choose the “To” date and time.');
+      else if (a.schedule.dailyHours) {
+        const [df, tf] = a.schedule.start.split('T');
+        const [dt, tt] = a.schedule.end.split('T');
+        if (dt < df) add('timing', 'error', 'end-before', 'The “To” date must be on or after the “From” date.');
+        if (tt <= tf) add('timing', 'error', 'time-before', 'The “To” time must be after the “From” time.');
+      }
+      else if ((w.start ?? now) >= end) add('timing', 'error', 'end-before', 'The end must be after the start.');
     }
     if (a.schedule.recurrence !== 'none') {
       if (!a.schedule.recurrenceUntil) add('timing', 'warning', 'rec-until', 'Recurring without an end repeats indefinitely.');
