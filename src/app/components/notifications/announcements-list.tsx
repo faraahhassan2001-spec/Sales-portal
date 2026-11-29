@@ -14,7 +14,7 @@ import {
   Badge, Button, Input, Select, MenuRoot, MenuItem, MenuSep, Modal, Empty, Meter, cx, AnnIcon, Tip, SimTag, Segmented, Textarea, Field,
 } from './ui';
 
-type SortKey = 'updated' | 'start' | 'priority' | 'name' | 'reach';
+type SortKey = 'updated' | 'start' | 'end' | 'priority' | 'name' | 'reach';
 
 export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: AnnType) => void; onOpen: (id: string) => void; onEdit: (id: string) => void }) {
   const s = useNotif();
@@ -48,6 +48,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
     return list.sort((x, y) => sort === 'name' ? x.a.name.localeCompare(y.a.name)
       : sort === 'priority' ? PRIORITY_META[y.a.priority].rank - PRIORITY_META[x.a.priority].rank
       : sort === 'start' ? start(x.a) - start(y.a)
+      : sort === 'end' ? (windowOf(x.a).end ?? Infinity) - (windowOf(y.a).end ?? Infinity)
       : sort === 'reach' ? y.m.targeted - x.m.targeted
       : Date.parse(y.a.updatedAt) - Date.parse(x.a.updatedAt));
   }, [scoped, q, status, type, prio, sort]);
@@ -55,16 +56,15 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
   const live = scoped.filter((e) => e.eff === 'active');
   const pendingAck = live.filter((e) => e.a.type === 'policy').reduce((n, e) => n + e.m.pending + e.m.overdue, 0);
   const overdue = live.filter((e) => e.a.type === 'policy').reduce((n, e) => n + e.m.overdue, 0);
-  const delivered = live.reduce((n, e) => n + e.m.delivered, 0);
-  const views = live.reduce((n, e) => n + e.m.views, 0);
-  const reachLive = new Set<string>();
+  const ending = live
+    .filter((e) => { const end = windowOf(e.a).end; return end !== null && end > now && end <= now + 7 * DAY; })
+    .sort((x, y) => windowOf(x.a).end! - windowOf(y.a).end!);
   const kpis: { k: AnnStatus | 'all' | 'pending_ack'; label: string; value: string; sub: string; onClick: () => void; tone?: string }[] = [
     { k: 'active', label: 'Live now', value: String(counts.active ?? 0), sub: `${live.reduce((n, e) => n + e.m.targeted, 0).toLocaleString()} recipients`, onClick: () => setStatus('active') },
     { k: 'scheduled', label: 'Scheduled', value: String(counts.scheduled ?? 0), sub: nextStart(scoped.filter((e) => e.eff === 'scheduled').map((e) => e.a)), onClick: () => setStatus('scheduled') },
     { k: 'pending_ack', label: 'Pending acknowledgements', value: pendingAck.toLocaleString(), sub: overdue ? `${overdue.toLocaleString()} overdue` : 'None overdue', onClick: () => { setStatus('active'); setType('policy'); }, tone: overdue ? 'bad' : undefined },
-    { k: 'all', label: 'View rate · live', value: delivered ? pct(views / delivered) : '—', sub: `${views.toLocaleString()} of ${delivered.toLocaleString()} delivered`, onClick: () => { setStatus('active'); setSort('reach'); } },
+    { k: 'all', label: 'Ending this week', value: String(ending.length), sub: ending.length ? `Next: ${ending[0].a.name} · ${fmt(windowOf(ending[0].a).end!)}` : 'Nothing ends in the next 7 days', onClick: () => { setStatus('active'); setSort('end'); } },
   ];
-  void reachLive;
 
   const statuses: (AnnStatus | 'all')[] = ['all', 'active', 'scheduled', 'in_review', 'paused', 'draft', 'expired', 'cancelled'];
 
@@ -97,7 +97,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
           <div className="flex items-center gap-1.5">
             <ArrowUpDown size={14} className="text-lp-ink-3" />
             <Select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="w-[160px]">
-              <option value="updated">Recently updated</option><option value="start">Start date</option><option value="priority">Priority</option><option value="reach">Most recipients</option><option value="name">Name A–Z</option>
+              <option value="updated">Recently updated</option><option value="start">Start date</option><option value="end">Ending soonest</option><option value="priority">Priority</option><option value="reach">Most recipients</option><option value="name">Name A–Z</option>
             </Select>
           </div>
           {(q || type !== 'all' || prio !== 'all' || status !== 'all') && <Button variant="ghost" size="sm" icon={<RotateCcw size={13} />} onClick={() => { setQ(''); setType('all'); setPrio('all'); setStatus('all'); }}>Clear filters</Button>}
