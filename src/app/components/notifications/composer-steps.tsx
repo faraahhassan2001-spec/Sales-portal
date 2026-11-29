@@ -459,7 +459,7 @@ export function ActionsStep({ a, set, goContent }: StepProps & { goContent: () =
   const label = (fallback: string) => (act.label.en || act.label.ar ? act.label : autoLt(fallback));
   function pick(m: TapMode) {
     if (m === 'none') setAct({ kind: 'none' });
-    else if (m === 'sheet' || m === 'page') setAct({ kind: 'details', detailsView: m, label: label('Details') });
+    else if (m === 'sheet' || m === 'page') setAct({ kind: 'details', detailsView: m, linkType: m === 'sheet' ? undefined : act.linkType, label: label('Details') });
     else if (m === 'ack') setAct({ kind: 'acknowledge', label: label('Acknowledge') });
     else setAct({ kind: LINK_KINDS.includes(act.kind) ? act.kind : 'screen', label: label('Open') });
   }
@@ -476,6 +476,14 @@ export function ActionsStep({ a, set, goContent }: StepProps & { goContent: () =
           ))}
         </div>
       </Field>
+      {mode === 'page' && (
+        <Field label="Screen" hint="The page that opens when the button is tapped.">
+          <Select aria-label="Screen" value={act.linkType ?? ''} onChange={(e) => setAct({ linkType: e.target.value || undefined })}>
+            <option value="">Announcement details (title & message)</option>
+            {LINK_TYPES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+          </Select>
+        </Field>
+      )}
       {mode === 'link' && (
         <Field label="Link to" hint="App screens are the same Link Types push notifications use.">
           <Select aria-label="Link to"

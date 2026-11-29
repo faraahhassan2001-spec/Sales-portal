@@ -132,7 +132,10 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
 
   function onAction() {
     switch (act.kind) {
-      case 'details': if (act.detailsView === 'page') setDetailsPage(true); else setSheet('details'); break;
+      case 'details':
+        if (act.detailsView === 'page') { if (act.linkType) setScreen(linkLabel(act.linkType)); else setDetailsPage(true); }
+        else setSheet('details');
+        break;
       case 'acknowledge': setSheet('ack'); break;
       case 'document': setSheet('doc'); break;
       case 'screen': case 'change_password': setScreen(linkLabel(act.kind === 'change_password' ? 'change_password' : act.linkType)); break;
