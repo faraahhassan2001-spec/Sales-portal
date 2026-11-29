@@ -292,12 +292,6 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
                 <h2 className="text-[18px] font-semibold text-lp-ink">{STEPS[idx].label}</h2>
                 <p className="mt-0.5 text-[12.5px] text-lp-ink-3">{STEP_HINT[step]}</p>
               </div>
-              {step === 'setup' && (
-                <Select aria-label="Start from template" value={a.templateId ?? ''} onChange={(e) => applyTemplate(e.target.value)} className="!h-[32px] w-[240px] text-[12.5px]" disabled={locked}>
-                  <option value="">Start from a template…</option>
-                  {s.templates.filter((t) => t.annType).map((t) => <option key={t.id} value={t.id}>{t.name}{t.builtIn ? '' : ' (custom)'}</option>)}
-                </Select>
-              )}
             </div>
 
             {issues.filter((i) => i.step === step && i.severity !== 'info').length > 0 && step !== 'review' && (
@@ -308,7 +302,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
               </div>
             )}
 
-            {step === 'setup' && <SetupStep a={a} set={set} locked={locked} onGoTrigger={onGoTrigger} onTypeChange={(t) => (userEdited.current ? setTypeSwitch(t) : applyType(t))} />}
+            {step === 'setup' && <SetupStep a={a} set={set} locked={locked} onGoTrigger={onGoTrigger} onTypeChange={(t) => (userEdited.current ? setTypeSwitch(t) : applyType(t))} templates={s.templates.filter((t) => t.annType)} onApplyTemplate={applyTemplate} />}
             {step === 'content' && <ContentStep a={a} set={set} locked={locked} refs={stepRefs} insert={insert} />}
             {step === 'look' && <LookStep a={a} set={set} locked={locked} />}
             {step === 'actions' && <ActionsStep a={a} set={set} locked={locked} goContent={() => go('content')} />}
