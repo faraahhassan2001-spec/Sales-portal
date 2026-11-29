@@ -145,10 +145,11 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
             {Object.entries(CATEGORY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </Select>
         </Field>
-        <Field label="Severity" className="md:col-span-2"
+        <Field label="Severity"
           hint={a.priority === 'critical' ? 'Critical is always shown first and may need approval.' : 'Sets the order on screen: Critical first, then by severity, then newest.'}>
-          <Segmented value={a.priority} onChange={(v) => set((x) => ({ ...x, priority: v as Priority }))} ariaLabel="Severity"
-            options={(Object.keys(PRIORITY_META) as Priority[]).map((p) => ({ value: p, label: PRIORITY_META[p].label }))} />
+          <Select aria-label="Severity" value={a.priority} onChange={(e) => set((x) => ({ ...x, priority: e.target.value as Priority }))}>
+            {(Object.keys(PRIORITY_META) as Priority[]).map((p) => <option key={p} value={p}>{PRIORITY_META[p].label}</option>)}
+          </Select>
         </Field>
       </div>
 
