@@ -572,22 +572,16 @@ export function TimingStep({ a, set, overlaps }: StepProps & { overlaps: { a: An
   const [dTo = '', tTo = '17:00'] = (sch.noEnd ? '' : sch.end || '').split('T');
   const setRange = (df: string, tf: string, dt: string, tt: string) =>
     setS({ mode: 'scheduled', noEnd: false, recurrence: 'none', dailyHours: true, start: df ? `${df}T${tf || '00:00'}` : '', end: dt ? `${dt}T${tt || '23:59'}` : '' });
-  const dateErr = dFrom && dTo && dTo < dFrom ? '“To” date must be on or after the “From” date.' : undefined;
-  const timeErr = tFrom && tTo && tTo <= tFrom ? '“To” time must be after the “From” time.' : undefined;
+  const dateErr = dFrom && dTo && dTo < dFrom ? 'Must be on or after “Date From”.' : undefined;
+  const timeErr = tFrom && tTo && tTo <= tFrom ? 'Must be after “Time From”.' : undefined;
   return (
     <div className="flex flex-col gap-5">
-      <Field label="Date" hint="The days it runs." error={dateErr}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="From"><Input type="date" value={dFrom} onChange={(e) => setRange(e.target.value, tFrom, dTo, tTo)} /></Field>
-          <Field label="To"><Input type="date" value={dTo} min={dFrom || undefined} onChange={(e) => setRange(dFrom, tFrom, e.target.value, tTo)} /></Field>
-        </div>
-      </Field>
-      <Field label="Time" hint="Shows between these hours on each day." error={timeErr}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="From"><Input type="time" value={tFrom} onChange={(e) => setRange(dFrom, e.target.value, dTo, tTo)} /></Field>
-          <Field label="To"><Input type="time" value={tTo} onChange={(e) => setRange(dFrom, tFrom, dTo, e.target.value)} /></Field>
-        </div>
-      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Date From"><Input type="date" value={dFrom} onChange={(e) => setRange(e.target.value, tFrom, dTo, tTo)} /></Field>
+        <Field label="Date To" error={dateErr}><Input type="date" value={dTo} min={dFrom || undefined} onChange={(e) => setRange(dFrom, tFrom, e.target.value, tTo)} /></Field>
+        <Field label="Time From"><Input type="time" value={tFrom} onChange={(e) => setRange(dFrom, e.target.value, dTo, tTo)} /></Field>
+        <Field label="Time To" error={timeErr}><Input type="time" value={tTo} onChange={(e) => setRange(dFrom, tFrom, dTo, e.target.value)} /></Field>
+      </div>
       <Field label="Days" hint={days.length === 7 ? 'Shows every day in the date range.' : `Shows only on ${days.map((d) => DAY_NAMES[d]).join(', ')}.`} error={days.length === 0 ? 'Choose at least one day.' : undefined}>
         <div role="group" aria-label="Days" className="flex flex-wrap gap-1.5">
           {DAY_NAMES.map((n, d) => {
