@@ -685,17 +685,6 @@ export function BehaviorStep({ a, set }: StepProps) {
         <Toggle checked={b.dedup.enabled} onChange={(v) => setB({ dedup: { ...b.dedup, enabled: v } })} label="Deduplicate deliveries" hint="Never deliver this to the same recipient twice inside the window (recipient + announcement ID)." />
         {b.dedup.enabled && <Field label="Dedup window (days)" className="max-w-[160px]"><Input type="number" min={1} value={b.dedup.windowDays} onChange={(e) => setB({ dedup: { ...b.dedup, windowDays: Number(e.target.value) } })} /></Field>}
       </div>
-      <div className="rounded-[6px] border border-lp-line p-4">
-        <p className="mb-2 text-[12.5px] font-semibold text-lp-ink">How it can leave a user’s screen</p>
-        <div className="grid gap-x-6 gap-y-1.5 text-[12px] text-lp-ink-2 sm:grid-cols-2">
-          <span><b className="text-lp-ink">Dismissed</b> · user closed it {b.dismissal !== 'dismissible' && <em>(off)</em>}</span>
-          <span><b className="text-lp-ink">Expired</b> · {ENDS_META[b.ends].toLowerCase()}</span>
-          <span><b className="text-lp-ink">Cleared automatically</b> · {b.clearWhenNotMatching ? 'stops matching' : <em>off</em>}</span>
-          <span><b className="text-lp-ink">Cleared after action</b> · {b.clearOnTap || (a.type === 'new_feature' && a.feature.clearWhenTried) ? 'button tapped' : <em>off</em>}</span>
-          <span><b className="text-lp-ink">Acknowledged</b> · {b.dismissal === 'ack' ? 'user confirmed' : <em>off</em>}</span>
-          <span><b className="text-lp-ink">Cancelled</b> · by an admin, any time</span>
-        </div>
-      </div>
     </div>
   );
 }
