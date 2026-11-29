@@ -109,7 +109,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
                   </span>
                   <span className={cx('truncate text-[12.5px] font-medium', k.active ? 'text-lp-brand' : 'text-lp-ink-2')}>{k.label}</span>
                 </span>
-                <ArrowRight size={14} className={cx('shrink-0 text-lp-brand transition-all', k.active ? 'opacity-100' : '-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100')} />
+                {!k.active && <ArrowRight size={14} className="shrink-0 -translate-x-1 text-lp-brand opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />}
               </span>
               <span className="flex items-baseline gap-1.5">
                 <span className="text-[28px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-lp-ink">{k.value}</span>
