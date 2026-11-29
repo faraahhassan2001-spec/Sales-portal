@@ -403,8 +403,6 @@ export function validate(a: Announcement, ctx: { role: AdminRole; recipients: nu
   const b = a.behavior;
   if (b.frequency === 'until_ack' && b.dismissal !== 'ack') add('behavior', 'error', 'freq-ack', '“Until acknowledged” needs the acknowledgement dismissal mode.');
   if (b.dismissal === 'ack' && act.kind !== 'acknowledge' && a.type !== 'policy') add('behavior', 'error', 'ack-btn', 'Acknowledgement mode needs an Acknowledge button.');
-  if (b.ends === 'record_date' && a.type !== 'password_expiry') add('behavior', 'error', 'ends-record', 'Ending at a record date is only available for record-driven types.');
-  if (b.ends === 'after_days' && b.endsAfterDays < 1) add('behavior', 'error', 'ends-days', 'End after at least 1 day.');
   if (b.afterDismiss === 'after_hours' && (b.reappearHours < 1 || b.reappearHours > 720)) add('behavior', 'error', 'reappear', 'Reappear between 1 and 720 hours later.');
 
   // delivery

@@ -658,22 +658,6 @@ export function BehaviorStep({ a, set }: StepProps) {
           </Select>
         </Field>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Ends for a user">
-          <Select value={b.ends} onChange={(e) => setB({ ends: e.target.value as Announcement['behavior']['ends'] })}>
-            {endsOptions.map((k) => <option key={k} value={k}>{ENDS_META[k]}{k === 'record_date' ? ' (Password expiry date)' : ''}</option>)}
-          </Select>
-        </Field>
-        {b.ends === 'after_days' && <Field label="Days per user"><Input type="number" min={1} value={b.endsAfterDays} onChange={(e) => setB({ endsAfterDays: Number(e.target.value) })} /></Field>}
-        <Field label="Countdown to" hint="Keeps {countdown} live in the app without re-sending.">
-          <Select value={b.countdownTo} onChange={(e) => setB({ countdownTo: e.target.value })}>
-            <option value="">No countdown</option>
-            {a.type === 'maintenance' && <option value="maintenance_start">Maintenance start</option>}
-            {a.type === 'password_expiry' && <option value="password_expiry_date">Password expiry date</option>}
-            {a.type === 'policy' && <option value="policy_due">Acknowledgement due date</option>}
-          </Select>
-        </Field>
-      </div>
     </div>
   );
 }
