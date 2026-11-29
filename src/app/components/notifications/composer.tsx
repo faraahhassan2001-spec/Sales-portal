@@ -288,7 +288,6 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
               </button>
             );
           })}
-          <div className="mt-auto hidden pt-4 lg:block">{impact.length > 0 && <Note tone="warn" icon={<ShieldAlert size={14} />}>High impact: {impact.join(', ')}.</Note>}</div>
         </nav>
 
         {/* form */}
