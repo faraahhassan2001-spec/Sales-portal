@@ -96,12 +96,11 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
     <div className="lp-scope lp-scroll h-full overflow-y-auto bg-lp-canvas text-lp-ink">
       <div className="mx-auto max-w-[1360px] px-6 py-5">
         {/* overview */}
-        <div className="grid grid-cols-2 overflow-hidden rounded-[6px] border border-lp-line bg-lp-surface md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
           {kpis.map((k, i) => (
             <button key={k.label} onClick={k.onClick} aria-pressed={k.active}
-              className={cx('group relative flex min-w-0 flex-col gap-3 px-5 py-4 text-left transition-colors hover:bg-lp-surface-2',
-                k.active && 'bg-lp-brand-tint hover:bg-lp-brand-tint',
-                i > 0 && 'md:border-l md:border-lp-line', i % 2 === 1 && 'border-l border-lp-line md:border-l', i > 1 && 'border-t border-lp-line md:border-t-0')}>
+              className={cx('group relative flex min-w-0 flex-col gap-3 overflow-hidden rounded-[12px] border bg-lp-surface px-5 py-4 text-left shadow-[0_1px_2px_rgba(0,11,37,0.04)] transition-[border-color,box-shadow,background-color] hover:shadow-[var(--lp-shadow)]',
+                k.active ? 'border-lp-brand bg-lp-brand-tint' : 'border-lp-line hover:border-lp-line-strong')}>
               <span className="flex items-center justify-between gap-2">
                 <span className="flex min-w-0 items-center gap-2.5">
                   <span className={cx('relative inline-flex size-[28px] shrink-0 items-center justify-center rounded-[7px]', TONE[k.tone])}>
