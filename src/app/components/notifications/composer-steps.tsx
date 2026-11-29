@@ -432,15 +432,6 @@ export function LookStep({ a, set }: StepProps) {
         </Field>
       )}
 
-      <Field label="Saved looks" hint="Reuse an appearance across announcements.">
-        <div className="flex flex-wrap items-center gap-2">
-          {s.appearancePresets.map((p) => <Chip key={p.id} onClick={() => setAp(structuredClone(p.appearance))} onRemove={() => actions.deleteAppearance(p.id)}>{p.name}</Chip>)}
-          <span className="flex items-center gap-1.5">
-            <Input aria-label="Look name" placeholder="Name this look" value={presetName} onChange={(e) => setPresetName(e.target.value)} className="!h-[30px] w-[170px]" />
-            <Button size="sm" icon={<Save size={13} />} disabled={!presetName.trim()} onClick={() => { actions.saveAppearance(presetName.trim(), ap); setPresetName(''); }}>Save look</Button>
-          </span>
-        </div>
-      </Field>
     </div>
   );
 }
