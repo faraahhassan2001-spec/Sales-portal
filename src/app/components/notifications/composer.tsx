@@ -302,7 +302,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
               </div>
             )}
 
-            {step === 'setup' && <SetupStep a={a} set={set} locked={locked} onGoTrigger={onGoTrigger} onTypeChange={(t) => (userEdited.current ? setTypeSwitch(t) : applyType(t))} templates={s.templates.filter((t) => t.annType)} onApplyTemplate={applyTemplate} />}
+            {step === 'setup' && <SetupStep a={a} set={set} locked={locked} onGoTrigger={onGoTrigger} onTypeChange={(t) => (userEdited.current ? setTypeSwitch(t) : applyType(t))} />}
             {step === 'content' && <ContentStep a={a} set={set} locked={locked} refs={stepRefs} insert={insert} />}
             {step === 'look' && <LookStep a={a} set={set} locked={locked} />}
             {step === 'actions' && <ActionsStep a={a} set={set} locked={locked} goContent={() => go('content')} />}

@@ -3,7 +3,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import {
   Bold, Italic, List, Link2, Paperclip, Trash2, Braces, Clock, Zap, ArrowRight, Info, Copy, Image as ImageIcon, Save,
 } from 'lucide-react';
-import type { Announcement, Lang, LText, AnnType, Format, StyleKey, ActionKind, Priority, Category, Behavior, NotificationTemplate } from './types';
+import type { Announcement, Lang, LText, AnnType, Format, StyleKey, ActionKind, Priority, Category, Behavior } from './types';
 import {
   TYPE_META, TYPE_ORDER, CATEGORY_LABEL, PRIORITY_META, FORMAT_META, FORMAT_ORDER, STYLE_META, STYLE_KEYS, ICONS,
   ACTION_META, LINK_TYPES, DOCUMENTS, PLACEMENTS, AFTER_DISMISS_META, FREQUENCY_META, ENDS_META, DISMISS_META, TIMEZONES,
@@ -108,7 +108,7 @@ function PlaceholderBar({ type, onInsert }: { type: AnnType; onInsert: (token: s
 }
 
 // ---------- 1. Setup ----------
-export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange, templates = [], onApplyTemplate }: StepProps & { onTypeChange: (t: AnnType) => void; templates?: NotificationTemplate[]; onApplyTemplate?: (id: string) => void }) {
+export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepProps & { onTypeChange: (t: AnnType) => void }) {
   const s = useNotif();
   const tz = a.schedule.timezone;
   const w = a.type === 'maintenance' ? maintenanceWindow(a) : null;
@@ -133,15 +133,6 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange, templates
           })}
         </div>
       </Field>
-
-      {onApplyTemplate && (
-        <Field label="Template" hint={locked ? 'Templates can only be applied before publishing.' : 'Prefills content, look, button and behavior. Choosing a template of another type switches the type too.'}>
-          <Select aria-label="Start from template" value={a.templateId ?? ''} disabled={locked} onChange={(e) => e.target.value && onApplyTemplate(e.target.value)}>
-            <option value="">No template: start from the type’s defaults</option>
-            {templates.map((t) => <option key={t.id} value={t.id}>{t.name}{t.annType ? ` · ${TYPE_META[t.annType].label}` : ''}{t.builtIn ? '' : ' (custom)'}</option>)}
-          </Select>
-        </Field>
-      )}
 
       <div className="grid gap-4 md:grid-cols-2">
         <Field label="Internal name" hint="Only admins see this name.">
