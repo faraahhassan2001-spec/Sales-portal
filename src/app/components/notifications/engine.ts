@@ -406,7 +406,6 @@ export function validate(a: Announcement, ctx: { role: AdminRole; recipients: nu
   if (b.ends === 'record_date' && a.type !== 'password_expiry') add('behavior', 'error', 'ends-record', 'Ending at a record date is only available for record-driven types.');
   if (b.ends === 'after_days' && b.endsAfterDays < 1) add('behavior', 'error', 'ends-days', 'End after at least 1 day.');
   if (b.afterDismiss === 'after_hours' && (b.reappearHours < 1 || b.reappearHours > 720)) add('behavior', 'error', 'reappear', 'Reappear between 1 and 720 hours later.');
-  if (b.dedup.enabled && b.dedup.windowDays < 1) add('behavior', 'error', 'dedup', 'The deduplication window must be at least 1 day.');
 
   // delivery
   const c = a.channels;

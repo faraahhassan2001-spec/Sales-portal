@@ -658,7 +658,6 @@ export function BehaviorStep({ a, set }: StepProps) {
           </Select>
         </Field>
       </div>
-      <Note tone="mute" icon={<Info size={14} />}>Never interrupts: {QUIET_SCREENS.filter((q) => s.settings.quietScreens.includes(q.id)).map((q) => q.label).join(', ')}. Pop-ups and full-screen wait until the user leaves these screens.</Note>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Ends for a user">
           <Select value={b.ends} onChange={(e) => setB({ ends: e.target.value as Announcement['behavior']['ends'] })}>
@@ -674,11 +673,6 @@ export function BehaviorStep({ a, set }: StepProps) {
             {a.type === 'policy' && <option value="policy_due">Acknowledgement due date</option>}
           </Select>
         </Field>
-      </div>
-      <div className="flex flex-col gap-3">
-        <Toggle disabled={a.audience.mode !== 'filter'} checked={b.clearWhenNotMatching} onChange={(v) => setB({ clearWhenNotMatching: v })} label="Clear when the user no longer matches" hint={a.audience.mode === 'filter' ? 'e.g. a password change moves the expiry date, so the user stops matching.' : 'Available for filter audiences.'} />
-        <Toggle checked={b.dedup.enabled} onChange={(v) => setB({ dedup: { ...b.dedup, enabled: v } })} label="Deduplicate deliveries" hint="Never deliver this to the same recipient twice inside the window (recipient + announcement ID)." />
-        {b.dedup.enabled && <Field label="Dedup window (days)" className="max-w-[160px]"><Input type="number" min={1} value={b.dedup.windowDays} onChange={(e) => setB({ dedup: { ...b.dedup, windowDays: Number(e.target.value) } })} /></Field>}
       </div>
     </div>
   );
