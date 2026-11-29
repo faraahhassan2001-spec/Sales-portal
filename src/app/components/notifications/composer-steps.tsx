@@ -518,7 +518,6 @@ export function ActionsStep({ a, set, goContent }: StepProps & { goContent: () =
               </Select>
             </Field>
           )}
-          {act.kind === 'details' && <Note tone="info" icon={<Info size={14} />}>The {act.detailsView === 'page' ? 'new page' : 'bottom sheet'} shows the title and message from Content. <button className="font-semibold underline" onClick={goContent}>Edit content</button></Note>}
           <Toggle checked={a.behavior.clearOnTap} onChange={(v) => set((x) => ({ ...x, behavior: { ...x.behavior, clearOnTap: v } }))} label="Clear after the button is tapped" hint="Recorded as “Cleared after action”, separate from dismissals." />
         </>
       )}
