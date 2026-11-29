@@ -178,8 +178,16 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
     </div>
   );
 
+  // 1px stroke in the style's own colour so light cards stand off the light page.
+  const stroke = (() => {
+    const hex = (pal.accent === '#FFFFFF' || pal.accent === '#ffffff' ? pal.fg : pal.accent).replace('#', '');
+    if (!/^[0-9a-f]{6}$/i.test(hex)) return 'rgba(0,0,0,0.12)';
+    const n = parseInt(hex, 16);
+    const onDarkCard = pal.fg.toUpperCase() === '#FFFFFF';
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${onDarkCard ? 0.28 : 0.4})`;
+  })();
   const bannerLike = (inFeed = false) => (
-    <div className={cx('lp-rise rounded-[14px] p-3', inFeed && 'shadow-sm')} style={{ background: pal.bg }}>
+    <div className={cx('lp-rise rounded-[14px] p-3', inFeed && 'shadow-sm')} style={{ background: pal.bg, border: `1px solid ${stroke}` }}>
       {inFeed && a.appearance.imageUrl && <img src={a.appearance.imageUrl} alt="" className="mb-2 h-[84px] w-full rounded-[10px] object-cover" />}
       {annBody()}
     </div>
