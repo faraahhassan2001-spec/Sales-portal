@@ -2,7 +2,7 @@
 import React, { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
-  Plus, Search, MoreHorizontal, Pencil, Copy, Pause, Play, Ban, Trash2, Bookmark, Eye, ArrowUpDown,
+  Plus, Search, MoreHorizontal, Pencil, Copy, Pause, Play, Ban, Trash2, Bookmark, Eye,
   Smartphone, Bell, Inbox, MessageSquare, Mail, Megaphone, RotateCcw, Lock,
 } from 'lucide-react';
 import type { Announcement, AnnStatus, AnnType } from './types';
@@ -93,13 +93,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
           <Select aria-label="Priority" value={prio} onChange={(e) => setPrio(e.target.value)} className="w-[140px]">
             <option value="all">Any priority</option>{Object.entries(PRIORITY_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
           </Select>
-          <div className="flex items-center gap-1.5">
-            <ArrowUpDown size={14} className="text-lp-ink-3" />
-            <Select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="w-[160px]">
-              <option value="updated">Recently updated</option><option value="start">Start date</option><option value="end">Ending soonest</option><option value="priority">Priority</option><option value="reach">Most recipients</option><option value="name">Name A–Z</option>
-            </Select>
-          </div>
-          {(q || type !== 'all' || prio !== 'all' || status !== 'all') && <Button variant="ghost" size="sm" icon={<RotateCcw size={13} />} onClick={() => { setQ(''); setType('all'); setPrio('all'); setStatus('all'); }}>Clear filters</Button>}
+          {(q || type !== 'all' || prio !== 'all' || status !== 'all' || sort !== 'updated') && <Button variant="ghost" size="sm" icon={<RotateCcw size={13} />} onClick={() => { setQ(''); setType('all'); setPrio('all'); setStatus('all'); setSort('updated'); }}>Clear filters</Button>}
           <div className="ms-auto flex items-center gap-2">
             {role.can.create && (
               <MenuRoot trigger={<Button variant="primary" icon={<Plus size={15} />}>New announcement</Button>}>
