@@ -3,15 +3,16 @@ import React, { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
   Plus, Search, MoreHorizontal, Pencil, Copy, Pause, Play, Ban, Trash2, Bookmark, Eye,
-  Smartphone, Bell, Inbox, MessageSquare, Mail, Megaphone, RotateCcw, Lock,
+  Smartphone, Bell, Inbox, MessageSquare, Mail, Megaphone, RotateCcw, Lock, Radio, CalendarClock, ShieldCheck, Hourglass, ArrowRight,
 } from 'lucide-react';
 import type { Announcement, AnnStatus, AnnType } from './types';
-import { effectiveStatus, simulate, metrics, windowOf, fmt, pct, audienceSummary, DAY } from './engine';
+import { effectiveStatus, simulate, metrics, windowOf, fmt, pct, rel, audienceSummary, DAY } from './engine';
 import { STATUS_META, TYPE_META, TYPE_ORDER, PRIORITY_META, ROLES_ADMIN } from './catalog';
+import type { Tone } from './catalog';
 import { useNotif, actions, currentRole } from './store';
 import { windowText } from './composer';
 import {
-  Badge, Button, Input, Select, MenuRoot, MenuItem, MenuSep, Modal, Empty, Meter, cx, AnnIcon, Tip, SimTag, Textarea, Field,
+  Badge, Button, Input, Select, MenuRoot, MenuItem, MenuSep, Modal, Empty, Meter, cx, AnnIcon, Tip, SimTag, Textarea, Field, TONE,
 } from './ui';
 
 type SortKey = 'updated' | 'start' | 'end' | 'priority' | 'name' | 'reach';
@@ -58,11 +59,35 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
   const ending = live
     .filter((e) => { const end = windowOf(e.a).end; return end !== null && end > now && end <= now + 7 * DAY; })
     .sort((x, y) => windowOf(x.a).end! - windowOf(y.a).end!);
-  const kpis: { k: AnnStatus | 'all' | 'pending_ack'; label: string; value: string; sub: string; onClick: () => void; tone?: string }[] = [
-    { k: 'active', label: 'Live now', value: String(counts.active ?? 0), sub: `${live.reduce((n, e) => n + e.m.targeted, 0).toLocaleString()} recipients`, onClick: () => setStatus('active') },
-    { k: 'scheduled', label: 'Scheduled', value: String(counts.scheduled ?? 0), sub: nextStart(scoped.filter((e) => e.eff === 'scheduled').map((e) => e.a)), onClick: () => setStatus('scheduled') },
-    { k: 'pending_ack', label: 'Pending acknowledgements', value: pendingAck.toLocaleString(), sub: overdue ? `${overdue.toLocaleString()} overdue` : 'None overdue', onClick: () => { setStatus('active'); setType('policy'); }, tone: overdue ? 'bad' : undefined },
-    { k: 'all', label: 'Ending this week', value: String(ending.length), sub: ending.length ? `Next: ${ending[0].a.name} · ${fmt(windowOf(ending[0].a).end!)}` : 'Nothing ends in the next 7 days', onClick: () => { setStatus('active'); setSort('end'); } },
+  const acked = live.filter((e) => e.a.type === 'policy').reduce((n, e) => n + e.m.acknowledged, 0);
+  const ackRate = acked + pendingAck ? acked / (acked + pendingAck) : 0;
+  const nextSched = scoped.filter((e) => e.eff === 'scheduled').map((e) => windowOf(e.a).start).filter((x): x is number => x !== null && x > now).sort((x, y) => x - y)[0];
+  const kpis: { label: string; value: string; unit: string; sub: React.ReactNode; icon: React.ReactNode; tone: Tone; pulse?: boolean; extra?: React.ReactNode; active: boolean; onClick: () => void }[] = [
+    {
+      label: 'Live now', value: String(counts.active ?? 0), unit: 'announcements', icon: <Radio size={15} />, tone: 'ok', pulse: (counts.active ?? 0) > 0,
+      sub: <>Reaching <b className="font-semibold text-lp-ink">{live.reduce((n, e) => n + e.m.targeted, 0).toLocaleString()}</b> recipients</>,
+      active: status === 'active' && type === 'all' && sort === 'updated',
+      onClick: () => { setStatus('active'); setType('all'); setSort('updated'); },
+    },
+    {
+      label: 'Scheduled', value: String(counts.scheduled ?? 0), unit: 'queued', icon: <CalendarClock size={15} />, tone: 'info',
+      sub: nextSched ? <>Next <b className="font-semibold text-lp-ink">{rel(nextSched, now)}</b> · {fmt(nextSched)}</> : 'Nothing queued',
+      active: status === 'scheduled',
+      onClick: () => { setStatus('scheduled'); setType('all'); setSort('start'); },
+    },
+    {
+      label: 'Unacknowledged', value: pendingAck.toLocaleString(), unit: 'people', icon: <ShieldCheck size={15} />, tone: overdue ? 'bad' : 'warn',
+      extra: <Meter value={ackRate} tone="ok" className="!h-[4px]" />,
+      sub: <><b className="font-semibold text-lp-ink">{pct(ackRate)}</b> acknowledged{overdue ? <> · <span className="font-semibold text-lp-bad">{overdue.toLocaleString()} overdue</span></> : null}</>,
+      active: status === 'active' && type === 'policy',
+      onClick: () => { setStatus('active'); setType('policy'); setSort('updated'); },
+    },
+    {
+      label: 'Ending this week', value: String(ending.length), unit: ending.length === 1 ? 'announcement' : 'announcements', icon: <Hourglass size={15} />, tone: 'violet',
+      sub: ending.length ? <>Next <b className="font-semibold text-lp-ink">{rel(windowOf(ending[0].a).end!, now)}</b> · {ending[0].a.name}</> : 'Nothing ends in the next 7 days',
+      active: sort === 'end',
+      onClick: () => { setStatus('active'); setType('all'); setSort('end'); },
+    },
   ];
 
   const statuses: (AnnStatus | 'all')[] = ['all', 'active', 'scheduled', 'in_review', 'paused', 'draft', 'expired', 'cancelled'];
@@ -73,10 +98,27 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
         {/* overview */}
         <div className="grid grid-cols-2 overflow-hidden rounded-[6px] border border-lp-line bg-lp-surface md:grid-cols-4">
           {kpis.map((k, i) => (
-            <button key={k.label} onClick={k.onClick} className={cx('group px-4 py-3.5 text-left transition-colors hover:bg-lp-brand-tint', i > 0 && 'md:border-l md:border-lp-line', i % 2 === 1 && 'border-l border-lp-line md:border-l')}>
-              <p className="text-[11.5px] text-lp-ink-3 group-hover:text-lp-brand">{k.label}</p>
-              <p className={cx('mt-1 text-[22px] font-semibold leading-none tabular-nums', k.tone === 'bad' ? 'text-lp-bad' : 'text-lp-ink')}>{k.value}</p>
-              <p className="mt-1 truncate text-[11px] text-lp-ink-3">{k.sub}</p>
+            <button key={k.label} onClick={k.onClick} aria-pressed={k.active}
+              className={cx('group relative flex min-w-0 flex-col gap-3 px-5 py-4 text-left transition-colors hover:bg-lp-surface-2',
+                k.active && 'bg-lp-brand-tint hover:bg-lp-brand-tint',
+                i > 0 && 'md:border-l md:border-lp-line', i % 2 === 1 && 'border-l border-lp-line md:border-l', i > 1 && 'border-t border-lp-line md:border-t-0')}>
+              <span className="flex items-center justify-between gap-2">
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <span className={cx('relative inline-flex size-[28px] shrink-0 items-center justify-center rounded-[7px]', TONE[k.tone])}>
+                    {k.icon}
+                    {k.pulse && <span className="absolute -right-0.5 -top-0.5 flex size-[8px]"><span className="absolute inline-flex size-full animate-ping rounded-full bg-lp-ok opacity-60 motion-reduce:animate-none" /><span className="relative inline-flex size-[8px] rounded-full border border-lp-surface bg-lp-ok" /></span>}
+                  </span>
+                  <span className={cx('truncate text-[12.5px] font-medium', k.active ? 'text-lp-brand' : 'text-lp-ink-2')}>{k.label}</span>
+                </span>
+                <ArrowRight size={14} className={cx('shrink-0 text-lp-brand transition-all', k.active ? 'opacity-100' : '-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100')} />
+              </span>
+              <span className="flex items-baseline gap-1.5">
+                <span className="text-[28px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-lp-ink">{k.value}</span>
+                <span className="text-[12px] text-lp-ink-3">{k.unit}</span>
+              </span>
+              {k.extra}
+              <span className="truncate text-[11.5px] text-lp-ink-2">{k.sub}</span>
+              {k.active && <span className="absolute inset-x-0 bottom-0 h-[2px] bg-lp-brand" aria-hidden />}
             </button>
           ))}
         </div>
