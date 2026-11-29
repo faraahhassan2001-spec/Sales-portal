@@ -316,10 +316,13 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
                 <SubSection id="sec-setup" title="Type & setup">
                   <SetupStep a={a} set={set} locked={false} onGoTrigger={onGoTrigger} onTypeChange={(t) => applyType(t)} />
                 </SubSection>
-                <SubSection id="sec-timing" title="Schedule"
-                  description={a.type === 'maintenance' ? 'When the card is visible, calculated from the maintenance window above.' : a.type === 'password_expiry' ? 'Runs automatically for each user before their password expires.' : 'The dates it runs, the hours it shows each day, and on which days.'}>
-                  <TimingStep a={a} set={set} locked={locked} overlaps={overlaps} />
-                </SubSection>
+                {/* Maintenance timing lives entirely in its Maintenance window section. */}
+                {a.type !== 'maintenance' && (
+                  <SubSection id="sec-timing" title="Schedule"
+                    description={a.type === 'password_expiry' ? 'Runs automatically for each user before their password expires.' : 'The dates it runs, the hours it shows each day, and on which days.'}>
+                    <TimingStep a={a} set={set} locked={locked} overlaps={overlaps} />
+                  </SubSection>
+                )}
                 <SubSection id="sec-content" title="Content" description="What users read. Write in English; Arabic is translated automatically.">
                   <ContentStep a={a} set={set} locked={locked} refs={stepRefs} insert={insert} />
                 </SubSection>
