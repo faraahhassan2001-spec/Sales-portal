@@ -66,7 +66,7 @@ export type Tone = 'ok' | 'warn' | 'bad' | 'info' | 'violet' | 'mute' | 'brand';
 
 export const PRIORITY_META: Record<Priority, { label: string; rank: number; tone: Tone }> = {
   low: { label: 'Low', rank: 0, tone: 'mute' },
-  normal: { label: 'Normal', rank: 1, tone: 'info' },
+  normal: { label: 'Mid', rank: 1, tone: 'info' },
   high: { label: 'High', rank: 2, tone: 'warn' },
   critical: { label: 'Critical', rank: 3, tone: 'bad' },
 };

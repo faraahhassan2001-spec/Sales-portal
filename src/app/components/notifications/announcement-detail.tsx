@@ -324,7 +324,7 @@ function Config({ a }: { a: Announcement }) {
         <Panel title="Look">
           <Kv k="Presentation">{FORMAT_META[a.appearance.format].label}</Kv>
           <Kv k="Style">{a.appearance.style}</Kv>
-          <Kv k="Priority">{PRIORITY_META[a.priority].label}</Kv>
+          <Kv k="Severity">{PRIORITY_META[a.priority].label}</Kv>
         </Panel>
         <Panel title="Audience">
           <Kv k="Who">{audienceSummary(a.audience)}</Kv>

@@ -105,7 +105,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
   const to = Math.min(filtered.length, safePage * PER + PER);
 
   function exportList() {
-    const head = ['Name', 'Type', 'Status', 'Priority', 'Audience', 'Recipients', 'Window', 'Views', 'View rate'];
+    const head = ['Name', 'Type', 'Status', 'Severity', 'Audience', 'Recipients', 'Window', 'Views', 'View rate'];
     const body = filtered.map(({ a, eff, m }) => [a.name, TYPE_META[a.type].label, STATUS_META[eff].label, PRIORITY_META[a.priority].label, audienceSummary(a.audience), m.targeted, windowText(a), m.views, pct(m.viewRate)]);
     download('announcements.csv', toCsv([head, ...body]));
     toast.success(`Exported ${filtered.length} announcements`, { description: 'CSV opens in Excel.' });
@@ -178,8 +178,8 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
           <Select aria-label="Type" value={type} onChange={(e) => setType(e.target.value as AnnType | 'all')} className="w-[170px]">
             <option value="all">All types</option>{TYPE_ORDER.map((t) => <option key={t} value={t}>{TYPE_META[t].label}</option>)}
           </Select>
-          <Select aria-label="Priority" value={prio} onChange={(e) => setPrio(e.target.value)} className="w-[140px]">
-            <option value="all">Any priority</option>{Object.entries(PRIORITY_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+          <Select aria-label="Severity" value={prio} onChange={(e) => setPrio(e.target.value)} className="w-[140px]">
+            <option value="all">Any severity</option>{Object.entries(PRIORITY_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
           </Select>
           {hasFilters && <Button variant="ghost" size="sm" icon={<RotateCcw size={13} />} onClick={clearFilters}>Clear filters</Button>}
           <div className="ms-auto flex items-center gap-3">
@@ -195,7 +195,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
                 <tr className="bg-lp-head text-left text-[12px] text-lp-ink">
                   <th className="px-4 py-3 font-medium">Announcement</th>
                   <th className="px-3 py-3 font-medium">Status</th>
-                  <th className="px-3 py-3 font-medium">Priority</th>
+                  <th className="px-3 py-3 font-medium">Severity</th>
                   <th className="px-3 py-3 font-medium">Audience</th>
                   <th className="px-3 py-3 font-medium">Window</th>
                   <th className="px-3 py-3 font-medium">Channels</th>

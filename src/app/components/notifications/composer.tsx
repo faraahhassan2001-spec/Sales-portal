@@ -241,7 +241,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
         <p className="mt-1.5 text-[11px] leading-snug text-lp-ink-3">{intr.hint}</p>
       </div>
       <div className="mt-3">
-        <Kv k="Priority"><Badge tone={PRIORITY_META[a.priority].tone}>{PRIORITY_META[a.priority].label}</Badge></Kv>
+        <Kv k="Severity"><Badge tone={PRIORITY_META[a.priority].tone}>{PRIORITY_META[a.priority].label}</Badge></Kv>
         <Kv k="Channels">{[a.channels.banner && 'Banner', a.channels.push.enabled && 'Push', a.channels.inbox.enabled && 'Inbox', a.channels.sms.enabled && 'SMS', a.channels.email.enabled && 'Email'].filter(Boolean).join(' · ') || '—'}</Kv>
         <Kv k="Window">{windowText(a)}</Kv>
         <Kv k="Approval">{s.settings.approvalEnabled ? (approvals.length ? (role.can.approve ? 'Not needed (you approve)' : 'Required') : 'Not needed') : 'Workflow off'}</Kv>
@@ -368,7 +368,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
         <div className="flex flex-col gap-3">
           <div className="rounded-[5px] border border-lp-line">
             <Kv k="Recipients">{audRes.users.length.toLocaleString()} · {audienceSummary(a.audience)}</Kv>
-            <Kv k="Priority">{PRIORITY_META[a.priority].label}</Kv>
+            <Kv k="Severity">{PRIORITY_META[a.priority].label}</Kv>
             <Kv k="Presentation">{FORMAT_META[a.appearance.format].label} · {DISMISS_META[a.behavior.dismissal].label}</Kv>
             <Kv k="Window">{windowText(a)}</Kv>
             <Kv k="Push">{a.channels.push.enabled ? 'Sent once, cannot be recalled' : 'Off'}</Kv>
@@ -492,7 +492,7 @@ function ReviewStep({ a, issues, go, recipients, inWindow, approvals, needsAppro
           <Kv k="Frequency">{FREQUENCY_META[a.behavior.frequency]}</Kv>
           <Kv k="Ends">{ENDS_META[a.behavior.ends]}</Kv>
           <Kv k="Where">{a.behavior.placements.map(placementLabel).join(', ')}</Kv>
-          <Kv k="Priority">{PRIORITY_META[a.priority].label}</Kv>
+          <Kv k="Severity">{PRIORITY_META[a.priority].label}</Kv>
         </Section>
         <Section title="Governance" step="setup">
           <Kv k="Approval">{!approvalOn ? 'Workflow off' : approvals.length === 0 ? 'Not needed' : canApprove ? `Not needed: you are an approver (${approvals.join(', ')})` : `Required: ${approvals.join(', ')}`}</Kv>

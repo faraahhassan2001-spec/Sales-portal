@@ -145,6 +145,11 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
             {Object.entries(CATEGORY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </Select>
         </Field>
+        <Field label="Severity" className="md:col-span-2"
+          hint={a.priority === 'critical' ? 'Critical is always shown first and may need approval.' : 'Sets the order on screen: Critical first, then by severity, then newest.'}>
+          <Segmented value={a.priority} onChange={(v) => set((x) => ({ ...x, priority: v as Priority }))} ariaLabel="Severity"
+            options={(Object.keys(PRIORITY_META) as Priority[]).map((p) => ({ value: p, label: PRIORITY_META[p].label }))} />
+        </Field>
       </div>
 
       {a.type === 'maintenance' && (
@@ -570,9 +575,6 @@ export function BehaviorStep({ a, set }: StepProps) {
           <Select value={b.frequency} onChange={(e) => setB({ frequency: e.target.value as Announcement['behavior']['frequency'] })}>
             {Object.entries(FREQUENCY_META).map(([k, v]) => <option key={k} value={k} disabled={freqDisabled(k)}>{v}{freqDisabled(k) ? ' (needs acknowledgement)' : ''}</option>)}
           </Select>
-        </Field>
-        <Field label="Priority" hint={a.priority === 'critical' ? 'Critical shows above everything and may need approval.' : undefined}>
-          <Segmented value={a.priority} onChange={(v) => set((x) => ({ ...x, priority: v as Priority }))} options={(Object.keys(PRIORITY_META) as Priority[]).map((p) => ({ value: p, label: PRIORITY_META[p].label }))} ariaLabel="Priority" />
         </Field>
       </div>
       <Field label="Where it appears" hint="Pick one or more places in the app.">
