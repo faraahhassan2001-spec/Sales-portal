@@ -63,7 +63,6 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
   const [surface, setSurface] = useState<Surface>('inapp');
   const [userId, setUserId] = useState(SAMPLE_USERS[0].id);
   const [placement, setPlacement] = useState(a.behavior.placements[0] ?? 'home_top');
-  const [moment, setMoment] = useState<number | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
 
   // modals
@@ -117,8 +116,10 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
 
   const user = SAMPLE_USERS.find((u) => u.id === userId) ?? SAMPLE_USERS[0];
   const realNow = usePreviewClock(null);
+  // Always preview a moment when the announcement is actually on screen:
+  // now if it's visible, otherwise the first moment in its lifecycle where it is.
   const mlist = moments(a, user, realNow);
-  const at = moment === null ? realNow : mlist[moment]?.at ?? realNow;
+  const at = [realNow, ...mlist.map((m) => m.at)].find((t) => visibilityAt(a, user, t).visible) ?? realNow;
   const vis = visibilityAt(a, user, at);
   const sampleInAudience = audRes.users.some((u) => u.id === user.id);
 
@@ -207,13 +208,6 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
         <Select aria-label="Place in app" value={placement} onChange={(e) => setPlacement(e.target.value)} className="!h-[30px] text-[12px]" disabled={surface !== 'inapp'}>
           {a.behavior.placements.map((p) => <option key={p} value={p}>{placementLabel(p)}</option>)}
         </Select>
-      </div>
-      <div>
-        <p className="mb-1.5 text-[11px] font-medium text-lp-ink-3">Preview moment</p>
-        <div className="flex flex-wrap gap-1">
-          <button onClick={() => setMoment(null)} className={cx('h-[24px] rounded-full border px-2.5 text-[11.5px]', moment === null ? 'border-lp-brand bg-lp-brand text-lp-brand-ink' : 'border-lp-line text-lp-ink-2 hover:border-lp-line-strong')}>Live</button>
-          {mlist.map((m, i) => <button key={m.label} onClick={() => setMoment(i)} className={cx('h-[24px] rounded-full border px-2.5 text-[11.5px]', moment === i ? 'border-lp-brand bg-lp-brand text-lp-brand-ink' : 'border-lp-line text-lp-ink-2 hover:border-lp-line-strong')}>{m.label}</button>)}
-        </div>
       </div>
       <div className="flex justify-center py-1"><PhonePreview a={a} user={user} lang={lang} dark={dark} at={at} surface={surface} placement={placement} /></div>
       <p className={cx('flex items-start gap-1.5 text-[11.5px] leading-snug', vis.visible ? 'text-lp-ok' : 'text-lp-ink-3')}>
