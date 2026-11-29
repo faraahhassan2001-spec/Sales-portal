@@ -244,7 +244,6 @@ export function ContentStep({ a, set, refs, insert }: StepProps & { refs: StepRe
   const fileRef = useRef<HTMLInputElement>(null);
   return (
     <div className="flex flex-col gap-6">
-      <PlaceholderBar type={a.type} onInsert={insert} />
       <BilingualRow label="Title" value={a.title} max={lim.title} keyBase="title" refFor={refs.refFor} onFocusKey={refs.onFocusKey}
         onChange={(v) => set((x) => ({ ...x, title: v }))} hint="English is primary. Arabic is optional and falls back to English." />
       <BilingualRow label="Message" value={a.message} max={lim.message} multiline keyBase="message" refFor={refs.refFor} onFocusKey={refs.onFocusKey}
