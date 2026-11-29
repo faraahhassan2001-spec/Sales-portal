@@ -328,7 +328,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
             <div className="mt-8 flex items-center justify-between border-t border-lp-line pt-4">
               <Button variant="ghost" icon={<ChevronLeft size={15} />} disabled={idx === 0} onClick={() => go(STEPS[idx - 1].id)}>Back</Button>
               {step !== 'review'
-                ? <Button variant="secondary" onClick={() => go(STEPS[idx + 1].id)}>Next: {STEPS[idx + 1].label}<ChevronRight size={15} /></Button>
+                ? <Button variant="secondary" onClick={() => go(STEPS[idx + 1].id)}>Next<ChevronRight size={15} /></Button>
                 : isLive
                   ? <Button variant="primary" disabled={!dirty} onClick={() => setImpactOpen(true)}>Save changes</Button>
                   : <Button variant="primary" disabled={!role.can.publish} onClick={requestPublish}>{publishLabel}</Button>}
