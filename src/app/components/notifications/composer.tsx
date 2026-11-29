@@ -266,9 +266,6 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
             <Badge tone={STATUS_META[effectiveStatus(a)].tone} dot>{statusLabel}</Badge>
             <Badge tone="brand">{TYPE_META[a.type].label}</Badge>
           </div>
-          <p className="px-1 text-[11px] text-lp-ink-3">
-            {isLive ? (dirty ? `Unsaved changes: ${changes.join(', ') || 'edits'}` : 'Live: edits need an explicit save') : savedAt ? `Draft saved in this browser · ${fmt(savedAt)}` : 'Draft: autosaves as you type'}
-          </p>
         </div>
         <div className="hidden items-center gap-2 md:flex">
           <SimTag />
