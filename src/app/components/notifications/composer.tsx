@@ -28,12 +28,11 @@ type Step = StepId | 'review';
 const STEPS: { id: Step; label: string; icon: React.ReactNode }[] = [
   { id: 'setup', label: 'Type & content', icon: <Settings2 size={15} /> },
   { id: 'audience', label: 'Audience', icon: <Users size={15} /> },
-  { id: 'behavior', label: 'Behavior', icon: <SlidersHorizontal size={15} /> },
   { id: 'delivery', label: 'Channels', icon: <Send size={15} /> },
   { id: 'review', label: 'Review & publish', icon: <ClipboardCheck size={15} /> },
 ];
-// Type, Content, Look and Button are sections of one merged first step.
-const MERGED: Step[] = ['setup', 'timing', 'content', 'look', 'actions'];
+// Type, Schedule, Content, Look, Button and Interaction are sections of one merged first step.
+const MERGED: Step[] = ['setup', 'timing', 'content', 'look', 'actions', 'behavior'];
 const stepOf = (s: Step): Step => (MERGED.includes(s) ? 'setup' : s);
 
 interface Props {
@@ -332,10 +331,12 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
                 <SubSection id="sec-actions" title="Button" description="What opens when users tap the card’s button: details in a bottom sheet, details on a new page, or a direct link.">
                   <ActionsStep a={a} set={set} locked={locked} goContent={() => go('content')} />
                 </SubSection>
+                <SubSection id="sec-behavior" title="Interaction & display">
+                  <BehaviorStep a={a} set={set} locked={locked} />
+                </SubSection>
               </Card>
             )}
             {step === 'audience' && <Card><SubSection title="Recipients"><AudienceEditor audience={a.audience} onChange={(aud) => set((x) => ({ ...x, audience: aud }))} role={role} type={a.type} result={audRes} /></SubSection></Card>}
-            {step === 'behavior' && <Card><SubSection title="Interaction & display"><BehaviorStep a={a} set={set} locked={locked} /></SubSection></Card>}
             {step === 'delivery' && <Card><SubSection title="Delivery channels"><DeliveryStep a={a} set={set} locked={locked} /></SubSection></Card>}
             {step === 'review' && <ReviewStep a={a} issues={issues} go={go} recipients={audRes.users.length} inWindow={inWindow} approvals={approvals} needsApproval={needsApproval} canApprove={role.can.approve} approvalOn={s.settings.approvalEnabled} onRecipients={() => setRecipientsOpen(true)} />}
 
