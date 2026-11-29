@@ -61,7 +61,6 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
   const kpis: { k: AnnStatus | 'all' | 'pending_ack'; label: string; value: string; sub: string; onClick: () => void; tone?: string }[] = [
     { k: 'active', label: 'Live now', value: String(counts.active ?? 0), sub: `${live.reduce((n, e) => n + e.m.targeted, 0).toLocaleString()} recipients`, onClick: () => setStatus('active') },
     { k: 'scheduled', label: 'Scheduled', value: String(counts.scheduled ?? 0), sub: nextStart(scoped.filter((e) => e.eff === 'scheduled').map((e) => e.a)), onClick: () => setStatus('scheduled') },
-    { k: 'draft', label: 'Drafts & review', value: String((counts.draft ?? 0) + (counts.in_review ?? 0)), sub: counts.in_review ? `${counts.in_review} waiting for approval` : 'None waiting for approval', onClick: () => setStatus(counts.in_review ? 'in_review' : 'draft') },
     { k: 'pending_ack', label: 'Pending acknowledgements', value: pendingAck.toLocaleString(), sub: overdue ? `${overdue.toLocaleString()} overdue` : 'None overdue', onClick: () => { setStatus('active'); setType('policy'); }, tone: overdue ? 'bad' : undefined },
     { k: 'all', label: 'View rate · live', value: delivered ? pct(views / delivered) : '—', sub: `${views.toLocaleString()} of ${delivered.toLocaleString()} delivered`, onClick: () => { setStatus('active'); setSort('reach'); } },
   ];
@@ -73,7 +72,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
     <div className="lp-scope lp-scroll h-full overflow-y-auto bg-lp-canvas text-lp-ink">
       <div className="mx-auto max-w-[1360px] px-6 py-5">
         {/* overview */}
-        <div className="grid grid-cols-2 overflow-hidden rounded-[6px] border border-lp-line bg-lp-surface md:grid-cols-5">
+        <div className="grid grid-cols-2 overflow-hidden rounded-[6px] border border-lp-line bg-lp-surface md:grid-cols-4">
           {kpis.map((k, i) => (
             <button key={k.label} onClick={k.onClick} className={cx('group px-4 py-3.5 text-left transition-colors hover:bg-lp-brand-tint', i > 0 && 'md:border-l md:border-lp-line', i % 2 === 1 && 'border-l border-lp-line md:border-l')}>
               <p className="text-[11.5px] text-lp-ink-3 group-hover:text-lp-brand">{k.label}</p>
