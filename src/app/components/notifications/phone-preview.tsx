@@ -2,8 +2,9 @@
 // It does not touch the real app: it reproduces its surfaces for review.
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Wallet, Smartphone, RefreshCw, Package, MapPin, Home, Inbox, User, ChevronLeft, FileText, Signal, Wifi,
+  Wallet, Smartphone, Home, User, ChevronLeft, ChevronRight, FileText, Signal, Wifi,
   BatteryFull, X, CircleCheck, MessageSquare, ExternalLink, Headphones,
+  History, Boxes, ArrowLeftRight, ReceiptText, Ban, Printer, Gift, BarChart3, QrCode, Bell, LayoutGrid, Settings, MoreHorizontal,
 } from 'lucide-react';
 import type { Announcement, DirUser, Lang } from './types';
 import {
@@ -15,8 +16,18 @@ import { AnnIcon, RichText, cx } from './ui';
 export type Surface = 'inapp' | 'push' | 'inbox' | 'sms';
 
 const T = {
-  en: { hi: 'Good evening', wallet: 'Wallet balance', activate: 'Activate', reload: 'E-Reload', orders: 'Orders', visits: 'Visits', recent: 'Recent orders', home: 'Home', inbox: 'Inbox', profile: 'Profile', back: 'Back', notifs: 'Notifications', now: 'now', confirm: 'Confirm', earlier: 'Earlier', center: 'Announcement Center', overdue: 'Overdue' },
-  ar: { hi: 'مساء الخير', wallet: 'رصيد المحفظة', activate: 'تفعيل', reload: 'شحن', orders: 'الطلبات', visits: 'الزيارات', recent: 'أحدث الطلبات', home: 'الرئيسية', inbox: 'الوارد', profile: 'حسابي', back: 'رجوع', notifs: 'الإشعارات', now: 'الآن', confirm: 'تأكيد', earlier: 'سابقًا', center: 'مركز الإعلانات', overdue: 'متأخر' },
+  en: {
+    hello: 'Hello', heroTitle: 'Unlock Your Potential', heroSub: 'Drive Sales, Expand Reach, Achieve Success', seeAll: 'See all',
+    reload: 'E-Reload', eVoucher: 'E-Voucher', history: 'History', bundles: 'Bundle subs.', credit: 'Credit transfer', bill: 'Bill Payment', void: 'Void Voucher', reprint: 'Re-print Voucher', cvm: 'CVM offer',
+    wallets: 'E-Wallets', shared: 'Shared', operator: 'Operator', manager: 'Manager name', custRecharge: 'Customer recharge', walletTopup: 'Wallet Topup', txHistory: 'Transaction History', analytics: 'Analytics',
+    home: 'Home', services: 'Services', settings: 'Settings', profile: 'Profile', back: 'Back', notifs: 'Notifications', now: 'now', confirm: 'Confirm', earlier: 'Earlier', center: 'Announcement Center', overdue: 'Overdue',
+  },
+  ar: {
+    hello: 'مرحبًا', heroTitle: 'أطلق إمكاناتك', heroSub: 'زد مبيعاتك، وسّع انتشارك، وحقق النجاح', seeAll: 'عرض الكل',
+    reload: 'الشحن الإلكتروني', eVoucher: 'قسيمة إلكترونية', history: 'السجل', bundles: 'اشتراك الباقات', credit: 'تحويل رصيد', bill: 'دفع الفواتير', void: 'إلغاء قسيمة', reprint: 'إعادة طباعة', cvm: 'عروض CVM',
+    wallets: 'المحافظ الإلكترونية', shared: 'مشتركة', operator: 'المشغّل', manager: 'اسم المدير', custRecharge: 'شحن عميل', walletTopup: 'تعبئة المحفظة', txHistory: 'سجل العمليات', analytics: 'التحليلات',
+    home: 'الرئيسية', services: 'الخدمات', settings: 'الإعدادات', profile: 'حسابي', back: 'رجوع', notifs: 'الإشعارات', now: 'الآن', confirm: 'تأكيد', earlier: 'سابقًا', center: 'مركز الإعلانات', overdue: 'متأخر',
+  },
 };
 
 export interface Visibility { visible: boolean; reason: string; overdue: boolean }
@@ -108,9 +119,10 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
   const rtl = lang === 'ar';
   const fallback = title.fallback || message.fallback;
 
+  // SalesPoint dealer app palette (light blue canvas, white sections, round icon buttons).
   const C = dark
-    ? { bg: '#0B0F17', card: '#161C27', ink: '#E8EDF5', ink2: '#9AA6B8', line: '#232B39', brand: '#4BA3EC', tab: '#111722' }
-    : { bg: '#F2F4F8', card: '#FFFFFF', ink: '#0B1530', ink2: '#5B6578', line: '#E4E8EF', brand: '#0072CE', tab: '#FFFFFF' };
+    ? { bg: '#0B1422', card: '#142033', ink: '#E8EEF7', ink2: '#9AA9BE', line: '#22324A', brand: '#4BA3EC', tab: '#172438', chip: '#1C2B42', teal: '#0E5A4D', tealIcon: '#3FC2A8', hero: '#0B4F9C' }
+    : { bg: '#E7F0FA', card: '#FFFFFF', ink: '#0B1530', ink2: '#5B6578', line: '#E4E8EF', brand: '#0072CE', tab: '#FFFFFF', chip: '#F1F4F8', teal: '#0B6B5C', tealIcon: '#0E8F78', hero: '#0A5CB8' };
 
   const act = a.primaryAction;
   const actLabel = pickLang(act.label, lang).text;
@@ -176,29 +188,59 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
   const placeIsCenter = placement === 'announcement_center';
   const featurePage = ['e_reload', 'orders', 'commission'].includes(placement);
 
+  const sectionHead = (label: string) => (
+    <div className="mb-2.5 flex items-center justify-between">
+      <p className="text-[12px] font-bold" style={{ color: C.ink }}>{label}</p>
+      <span className="flex items-center gap-1.5 text-[10px] font-semibold" style={{ color: C.brand }}>
+        <MoreHorizontal size={13} /><span className="h-[10px] w-px" style={{ background: C.line }} />{t.seeAll}<ChevronRight size={11} className={rtl ? 'rotate-180' : ''} />
+      </span>
+    </div>
+  );
+  const roundAction = (I: React.ComponentType<{ size?: number; color?: string }>, label: string, color: string) => (
+    <div key={label} className="flex flex-col items-center gap-1">
+      <span className="inline-flex size-[40px] items-center justify-center rounded-full" style={{ background: C.chip }}><I size={16} color={color} /></span>
+      <span className="text-center text-[8.5px] leading-tight" style={{ color: C.ink }}>{label}</span>
+    </div>
+  );
+
   const homeContent = (
     <>
       {showAnn && !placeIsCenter && (fmt === 'banner' || ((fmt === 'card') && placement === 'home_top')) && <div className="mb-3">{bannerLike(fmt === 'card')}</div>}
-      <div className="rounded-[14px] p-3.5" style={{ background: C.brand, color: '#fff' }}>
-        <div className="flex items-center gap-1.5 text-[10.5px] opacity-85"><Wallet size={12} />{t.wallet}</div>
-        <p className="mt-1 text-[20px] font-bold tracking-tight">SAR 12,480.50</p>
+      {/* promo hero */}
+      <div className="relative overflow-hidden rounded-[12px] px-3.5 py-3.5 text-white" style={{ background: C.hero }}>
+        <p className="text-[13px] font-bold">{t.heroTitle}</p>
+        <p className="mt-1 max-w-[62%] text-[9.5px] leading-snug opacity-90">{t.heroSub}</p>
+        <span className={cx('absolute -bottom-6 size-[96px] rounded-full bg-white/10', rtl ? '-left-4' : '-right-4')} />
+        <span className={cx('absolute top-3 inline-flex size-[44px] items-center justify-center rounded-[12px] bg-white/15', rtl ? 'left-3' : 'right-3')}><Smartphone size={20} /></span>
+        <div className="mt-3 flex gap-1"><span className="h-[3px] w-[12px] rounded-full bg-white" /><span className="h-[3px] w-[8px] rounded-full bg-white/50" /><span className="h-[3px] w-[8px] rounded-full bg-white/50" /></div>
       </div>
-      <div className="mt-3 grid grid-cols-4 gap-2">
-        {[{ i: Smartphone, l: t.activate }, { i: RefreshCw, l: t.reload }, { i: Package, l: t.orders }, { i: MapPin, l: t.visits }].map(({ i: I, l }) => (
-          <div key={l} className="flex flex-col items-center gap-1 rounded-[12px] py-2.5" style={{ background: C.card }}>
-            <I size={16} color={C.brand} />
-            <span className="text-[9.5px]" style={{ color: C.ink2 }}>{l}</span>
-          </div>
-        ))}
+      {/* E-Reload */}
+      <div className="mt-3 rounded-[12px] p-3" style={{ background: C.card }}>
+        {sectionHead(t.reload)}
+        <div className="grid grid-cols-4 gap-y-2.5">
+          {[
+            { i: Smartphone, l: t.eVoucher }, { i: History, l: t.history }, { i: Boxes, l: t.bundles }, { i: ArrowLeftRight, l: t.credit },
+            { i: ReceiptText, l: t.bill }, { i: Ban, l: t.void }, { i: Printer, l: t.reprint }, { i: Gift, l: t.cvm },
+          ].map(({ i, l }) => roundAction(i, l, C.brand))}
+        </div>
       </div>
       {showAnn && fmt === 'card' && placement !== 'home_top' && <div className="mt-3">{bannerLike(true)}</div>}
-      <p className="mb-1.5 mt-3.5 text-[11px] font-semibold" style={{ color: C.ink }}>{t.recent}</p>
-      <div className="overflow-hidden rounded-[12px]" style={{ background: C.card }}>
-        {['#A-20931 · 5G Router', '#A-20927 · Postpaid 120', '#A-20911 · Prepaid SIM'].map((o, i) => (
-          <div key={o} className="flex items-center justify-between px-3 py-2.5 text-[10.5px]" style={{ borderTop: i ? `1px solid ${C.line}` : undefined, color: C.ink }}>
-            <span>{o}</span><span style={{ color: C.ink2 }}>{['Delivered', 'Active', 'Pending'][i]}</span>
+      {/* E-Wallets */}
+      <div className="mt-3 rounded-[12px] p-3" style={{ background: C.card }}>
+        {sectionHead(t.wallets)}
+        {[0, 1].map((k) => (
+          <div key={k} className="mb-2 flex items-center justify-between rounded-[10px] px-3 py-2.5 text-white" style={{ background: C.teal }}>
+            <div>
+              <p className="flex items-center gap-1.5 text-[11px] font-bold">E-Voucher <span className="rounded-full bg-white/20 px-1.5 text-[8px] font-medium">{t.shared}</span></p>
+              <p className="text-[8.5px] opacity-80">{t.operator}</p>
+              <p className="text-[8.5px] opacity-80">{t.manager}</p>
+            </div>
+            <p className="text-[13px] font-bold tabular-nums" dir="ltr">456.789 <span className="text-[8px] font-medium opacity-80">USD</span></p>
           </div>
         ))}
+        <div className="mt-1 grid grid-cols-4">
+          {[{ i: User, l: t.custRecharge }, { i: Wallet, l: t.walletTopup }, { i: History, l: t.txHistory }, { i: BarChart3, l: t.analytics }].map(({ i, l }) => roundAction(i, l, C.tealIcon))}
+        </div>
       </div>
     </>
   );
@@ -253,20 +295,33 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
     </div>
   );
 
+  const iconBtn = (I: React.ComponentType<{ size?: number; color?: string }>, key: string, dot = false) => (
+    <span key={key} className="relative inline-flex size-[28px] items-center justify-center rounded-full" style={{ background: C.card }}>
+      <I size={13} color={C.brand} />
+      {dot && <span className="absolute right-[6px] top-[5px] size-[5px] rounded-full bg-[#E5484D]" />}
+    </span>
+  );
   const appHeader = (
-    <div className="flex items-center justify-between px-4 pb-2 pt-1">
-      <div>
-        <p className="text-[10px]" style={{ color: C.ink2 }}>{t.hi},</p>
-        <p className="text-[14px] font-bold" style={{ color: C.ink }}>{user.firstName}</p>
+    <div className="flex items-center justify-between px-4 pb-2.5 pt-1">
+      <div className="min-w-0">
+        <p className="truncate text-[13px] font-bold" style={{ color: C.ink }}>{t.hello}{rtl ? '،' : ','} {user.firstName}</p>
+        <p className="text-[9.5px] tabular-nums" style={{ color: C.ink2 }} dir="ltr">{user.msisdn}</p>
       </div>
-      <span className="inline-flex size-[30px] items-center justify-center rounded-full text-[11px] font-bold text-white" style={{ background: C.brand }}>{user.firstName[0]}</span>
+      <div className="flex shrink-0 items-center gap-1.5">
+        <span className="inline-flex h-[28px] items-center gap-1 rounded-full px-2" style={{ background: C.card }}>
+          <span className="inline-flex size-[18px] items-center justify-center rounded-full text-[7px] font-bold text-white" style={{ background: C.brand }}>SP</span>
+          <ArrowLeftRight size={11} color={C.ink2} />
+        </span>
+        {iconBtn(QrCode, 'qr')}
+        {iconBtn(Bell, 'bell', true)}
+      </div>
     </div>
   );
 
   const body = surface === 'push' ? pushView : surface === 'inbox' ? inboxView : surface === 'sms' ? smsView : (
     <>
       {appHeader}
-      <div className="lp-scroll h-[calc(100%-118px)] overflow-y-auto px-4 pb-4">
+      <div className="lp-scroll h-[calc(100%-46px)] overflow-y-auto px-3 pb-[78px]">
         {placeIsCenter ? centerContent : featurePage ? (
           <>
             {showAnn && (fmt === 'banner' || fmt === 'card') && <div className="mb-3">{bannerLike(fmt === 'card')}</div>}
@@ -275,9 +330,12 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
           </>
         ) : homeContent}
       </div>
-      <div className="absolute inset-x-0 bottom-0 flex h-[54px] items-center justify-around border-t pb-2" style={{ background: C.tab, borderColor: C.line }}>
-        {[{ i: Home, l: t.home, on: true }, { i: Package, l: t.orders }, { i: Inbox, l: t.inbox }, { i: User, l: t.profile }].map(({ i: I, l, on }) => (
-          <div key={l} className="flex flex-col items-center gap-0.5"><I size={16} color={on ? C.brand : C.ink2} /><span className="text-[9px]" style={{ color: on ? C.brand : C.ink2 }}>{l}</span></div>
+      {/* floating bottom nav */}
+      <div className="absolute inset-x-4 bottom-3 flex h-[52px] items-center justify-around rounded-full px-2 shadow-[0_6px_18px_rgba(0,11,37,0.14)]" style={{ background: C.tab }}>
+        {[{ i: Home, l: t.home, on: true }, { i: LayoutGrid, l: t.services }, { i: Settings, l: t.settings }, { i: User, l: t.profile }].map(({ i: I, l, on }) => (
+          <span key={l} aria-label={l} className="inline-flex size-[38px] items-center justify-center rounded-full" style={{ background: on ? C.brand : C.chip }}>
+            <I size={16} color={on ? '#FFFFFF' : C.ink2} />
+          </span>
         ))}
       </div>
     </>
