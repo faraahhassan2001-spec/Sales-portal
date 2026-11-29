@@ -157,12 +157,11 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
 
       {a.type === 'maintenance' && (
         <SubSection title="Maintenance window" description="The banner counts down to the start and removes itself at the end.">
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-4">
             <Field label="Date"><Input type="date" value={a.maintenance.date} onChange={(e) => set((x) => ({ ...x, maintenance: { ...x.maintenance, date: e.target.value } }))} /></Field>
             <Field label="From"><Input type="time" value={a.maintenance.from} onChange={(e) => set((x) => ({ ...x, maintenance: { ...x.maintenance, from: e.target.value } }))} /></Field>
             <Field label="To"><Input type="time" value={a.maintenance.to} onChange={(e) => set((x) => ({ ...x, maintenance: { ...x.maintenance, to: e.target.value } }))} /></Field>
             <Field label="Start showing" hint="Hours before"><Input type="number" min={0} max={72} value={a.maintenance.hoursBefore} onChange={(e) => set((x) => ({ ...x, maintenance: { ...x.maintenance, hoursBefore: Number(e.target.value) } }))} /></Field>
-            <Field label="Time zone"><Select value={tz} onChange={(e) => set((x) => ({ ...x, schedule: { ...x.schedule, timezone: e.target.value } }))}>{TIMEZONES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</Select></Field>
           </div>
           {w && (
             <div className="mt-4 flex flex-wrap items-center gap-2 text-[12.5px] text-lp-ink-2">
