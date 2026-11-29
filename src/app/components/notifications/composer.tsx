@@ -259,19 +259,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
       {/* toolbar */}
       <div className="flex h-[56px] shrink-0 items-center gap-3 border-b border-lp-line bg-lp-surface px-4">
         <Tip label="Back to announcements"><button aria-label="Back" onClick={onClose} className="inline-flex size-[32px] items-center justify-center rounded-[4px] text-lp-ink-2 hover:bg-lp-surface-3"><ArrowLeft size={17} /></button></Tip>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <input aria-label="Internal name" value={a.name} onChange={(e) => set((x) => ({ ...x, name: e.target.value }))} placeholder="Untitled announcement"
-              className="min-w-0 max-w-[420px] flex-1 truncate rounded-[3px] bg-transparent px-1 text-[15px] font-semibold text-lp-ink hover:bg-lp-surface-3 focus:bg-lp-surface-3 focus:outline-none" />
-            <Badge tone={STATUS_META[effectiveStatus(a)].tone} dot>{statusLabel}</Badge>
-            <Badge tone="brand">{TYPE_META[a.type].label}</Badge>
-          </div>
-        </div>
-        <div className="hidden items-center gap-2 md:flex">
-          <SimTag />
-          <Button size="sm" variant="ghost" icon={<Bookmark size={14} />} onClick={() => { setTplName(a.name); setTplDesc(''); setTplOpen(true); }}>Save as template</Button>
-          <Button size="sm" variant="ghost" icon={<FlaskConical size={14} />} onClick={() => setTestOpen(true)}>Send test</Button>
-        </div>
+        <div className="flex-1" />
         <Button size="sm" variant="secondary" className="xl:hidden" icon={<Smartphone size={14} />} onClick={() => setPreviewOpen(true)}>Preview</Button>
         {isLive
           ? <Button variant="primary" disabled={!dirty || !role.can.edit} onClick={() => setImpactOpen(true)}>Save changes</Button>
