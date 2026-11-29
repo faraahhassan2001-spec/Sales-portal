@@ -658,11 +658,6 @@ export function BehaviorStep({ a, set }: StepProps) {
           </Select>
         </Field>
       </div>
-      <Field label="Where it appears" hint="Pick one or more places in the app.">
-        <div className="flex flex-wrap gap-1.5">
-          {PLACEMENTS.map((p) => <Chip key={p.id} title={p.hint} active={b.placements.includes(p.id)} onClick={() => setB({ placements: b.placements.includes(p.id) ? b.placements.filter((x) => x !== p.id) : [...b.placements, p.id] })}>{p.label}</Chip>)}
-        </div>
-      </Field>
       <Note tone="mute" icon={<Info size={14} />}>Never interrupts: {QUIET_SCREENS.filter((q) => s.settings.quietScreens.includes(q.id)).map((q) => q.label).join(', ')}. Pop-ups and full-screen wait until the user leaves these screens.</Note>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Ends for a user">
