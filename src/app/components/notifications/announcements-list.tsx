@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
   Plus, Search, MoreHorizontal, Pencil, Copy, Pause, Play, Ban, Trash2, Bookmark, Eye,
-  Smartphone, Bell, Inbox, MessageSquare, Mail, Megaphone, RotateCcw, Lock, Radio, CalendarClock, ShieldCheck, Hourglass, ArrowRight,
+  Smartphone, Bell, Inbox, MessageSquare, Mail, Megaphone, RotateCcw, Lock, Radio, CalendarClock, ShieldCheck, Hourglass,
 } from 'lucide-react';
 import type { Announcement, AnnStatus, AnnType } from './types';
 import { effectiveStatus, simulate, metrics, windowOf, fmt, pct, rel, audienceSummary, DAY } from './engine';
@@ -99,8 +99,8 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
           {kpis.map((k, i) => (
             <button key={k.label} onClick={k.onClick} aria-pressed={k.active}
-              className={cx('group relative flex min-w-0 flex-col gap-3 overflow-hidden rounded-[12px] border bg-lp-surface px-5 py-4 text-left shadow-[0_1px_2px_rgba(0,11,37,0.04)] transition-[border-color,box-shadow,background-color] hover:shadow-[var(--lp-shadow)]',
-                k.active ? 'border-lp-brand bg-lp-brand-tint' : 'border-lp-line hover:border-lp-line-strong')}>
+              className={cx('group relative flex min-w-0 flex-col gap-3 overflow-hidden rounded-[12px] border bg-lp-surface px-5 py-4 text-left shadow-[0_1px_2px_rgba(0,11,37,0.04)] transition-[border-color,box-shadow,background-color]',
+                k.active ? 'border-lp-brand bg-lp-brand-tint' : 'border-lp-line hover:border-lp-line-strong hover:shadow-[var(--lp-shadow)]')}>
               <span className="flex items-center justify-between gap-2">
                 <span className="flex min-w-0 items-center gap-2.5">
                   <span className={cx('relative inline-flex size-[28px] shrink-0 items-center justify-center rounded-[7px]', TONE[k.tone])}>
@@ -109,7 +109,6 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
                   </span>
                   <span className={cx('truncate text-[12.5px] font-medium', k.active ? 'text-lp-brand' : 'text-lp-ink-2')}>{k.label}</span>
                 </span>
-                {!k.active && <ArrowRight size={14} className="shrink-0 -translate-x-1 text-lp-brand opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />}
               </span>
               <span className="flex items-baseline gap-1.5">
                 <span className="text-[28px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-lp-ink">{k.value}</span>
