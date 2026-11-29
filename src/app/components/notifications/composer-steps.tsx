@@ -560,7 +560,6 @@ export function TimingStep({ a, set, overlaps }: StepProps & { overlaps: { a: An
         <Note tone="info" icon={<Zap size={14} />}>
           {a.type === 'maintenance' ? 'Calculated automatically. Change the date, times or “Start showing” in the maintenance window above.' : `Runs every day while the trigger is active. Change the number of days in Automation above.`}
         </Note>
-        <CoexistPanel overlaps={overlaps} />
       </div>
     );
   }
@@ -595,7 +594,6 @@ export function TimingStep({ a, set, overlaps }: StepProps & { overlaps: { a: An
           })}
         </div>
       </Field>
-      <CoexistPanel overlaps={overlaps} />
     </div>
   );
 }
