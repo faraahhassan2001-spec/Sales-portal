@@ -210,20 +210,37 @@ export function Chip({ active, onClick, children, onRemove, title }: { active?: 
   );
 }
 
+// ---- Portal section layout ----
+// White card → one or more sub-sections, each headed by a light strip with a
+// thin blue left accent (same as the Portal's "SIM Details / Credit Details").
+export function SectionStrip({ title, actions }: { title: React.ReactNode; actions?: React.ReactNode }) {
+  return (
+    <div className="flex min-h-[38px] items-center justify-between gap-3 rounded-[3px] border-l-2 border-[var(--lp-strip-accent)] bg-[var(--lp-strip-bg)] px-3 py-2">
+      <h3 className="text-[13px] font-semibold text-lp-ink">{title}</h3>
+      {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+    </div>
+  );
+}
+export function SubSection({ title, description, actions, children, className, id }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode; className?: string; id?: string }) {
+  return (
+    <div id={id} className={cx('scroll-mt-4', className)}>
+      <SectionStrip title={title} actions={actions} />
+      {description && <p className="mt-2 px-0.5 text-[12px] leading-snug text-lp-ink-3">{description}</p>}
+      <div className="mt-4">{children}</div>
+    </div>
+  );
+}
+export function Card({ children, className, id }: { children: React.ReactNode; className?: string; id?: string }) {
+  return <section id={id} className={cx('rounded-[8px] border border-lp-line bg-lp-surface p-4', className)}>{children}</section>;
+}
+
 export function Panel({ title, description, actions, children, className, bodyClass, id }: { title?: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode; className?: string; bodyClass?: string; id?: string }) {
   return (
-    <section id={id} className={cx('rounded-[6px] border border-lp-line bg-lp-surface', className)}>
-      {(title || actions) && (
-        <header className="flex items-start justify-between gap-4 border-b border-lp-line px-5 py-3.5">
-          <div className="min-w-0">
-            {title && <h3 className="text-[13.5px] font-semibold text-lp-ink">{title}</h3>}
-            {description && <p className="mt-0.5 text-[12px] leading-snug text-lp-ink-3">{description}</p>}
-          </div>
-          {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
-        </header>
-      )}
-      <div className={cx('p-5', bodyClass)}>{children}</div>
-    </section>
+    <Card id={id} className={className}>
+      {title || actions ? (
+        <SubSection title={title ?? ''} description={description} actions={actions}><div className={bodyClass}>{children}</div></SubSection>
+      ) : <div className={bodyClass}>{children}</div>}
+    </Card>
   );
 }
 

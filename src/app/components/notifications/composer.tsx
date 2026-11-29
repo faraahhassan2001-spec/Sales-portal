@@ -22,7 +22,7 @@ import {
   SetupStep, ContentStep, LookStep, ActionsStep, TimingStep, BehaviorStep, DeliveryStep,
 } from './composer-steps';
 import { AudienceEditor, RecipientsModal } from './audience';
-import { Button, Badge, Segmented, Select, Modal, Note, Input, Field, Textarea, cx, Kv, Meter, Tip, AnnIcon, SimTag } from './ui';
+import { Button, Badge, Segmented, Select, Modal, Note, Input, Field, Textarea, cx, Kv, Meter, Tip, AnnIcon, SimTag, Card, SubSection, SectionStrip } from './ui';
 
 type Step = StepId | 'review';
 const STEPS: { id: Step; label: string; icon: React.ReactNode }[] = [
@@ -309,27 +309,25 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
             )}
 
             {step === 'setup' && (
-              <div className="flex flex-col">
-                <section id="sec-setup" className="scroll-mt-4">
+              <Card className="flex flex-col gap-8">
+                <SubSection id="sec-setup" title="Type & setup">
                   <SetupStep a={a} set={set} locked={false} onGoTrigger={onGoTrigger} onTypeChange={(t) => applyType(t)} />
-                </section>
-                {([
-                  { id: 'content', title: 'Content', hint: 'What users read. Write in English; Arabic is translated automatically.', node: <ContentStep a={a} set={set} locked={locked} refs={stepRefs} insert={insert} /> },
-                  { id: 'look', title: 'Look', hint: 'Style and icon of the pinned card. Presets keep it readable in light and dark mode.', node: <LookStep a={a} set={set} locked={locked} /> },
-                  { id: 'actions', title: 'Button', hint: 'What opens when users tap the card’s button: details in a bottom sheet, details on a new page, or a direct link.', node: <ActionsStep a={a} set={set} locked={locked} goContent={() => go('content')} /> },
-                ]).map((sec) => (
-                  <section key={sec.id} id={`sec-${sec.id}`} className="mt-10 scroll-mt-4 border-t border-lp-line pt-8">
-                    <h3 className="text-[15px] font-semibold text-lp-ink">{sec.title}</h3>
-                    <p className="mb-5 mt-0.5 text-[12.5px] text-lp-ink-3">{sec.hint}</p>
-                    {sec.node}
-                  </section>
-                ))}
-              </div>
+                </SubSection>
+                <SubSection id="sec-content" title="Content" description="What users read. Write in English; Arabic is translated automatically.">
+                  <ContentStep a={a} set={set} locked={locked} refs={stepRefs} insert={insert} />
+                </SubSection>
+                <SubSection id="sec-look" title="Look" description="Style and icon of the pinned card. Presets keep it readable in light and dark mode.">
+                  <LookStep a={a} set={set} locked={locked} />
+                </SubSection>
+                <SubSection id="sec-actions" title="Button" description="What opens when users tap the card’s button: details in a bottom sheet, details on a new page, or a direct link.">
+                  <ActionsStep a={a} set={set} locked={locked} goContent={() => go('content')} />
+                </SubSection>
+              </Card>
             )}
-            {step === 'audience' && <AudienceEditor audience={a.audience} onChange={(aud) => set((x) => ({ ...x, audience: aud }))} role={role} type={a.type} result={audRes} />}
-            {step === 'timing' && <TimingStep a={a} set={set} locked={locked} overlaps={overlaps} />}
-            {step === 'behavior' && <BehaviorStep a={a} set={set} locked={locked} />}
-            {step === 'delivery' && <DeliveryStep a={a} set={set} locked={locked} />}
+            {step === 'audience' && <Card><SubSection title="Recipients"><AudienceEditor audience={a.audience} onChange={(aud) => set((x) => ({ ...x, audience: aud }))} role={role} type={a.type} result={audRes} /></SubSection></Card>}
+            {step === 'timing' && <Card><SubSection title="Timing"><TimingStep a={a} set={set} locked={locked} overlaps={overlaps} /></SubSection></Card>}
+            {step === 'behavior' && <Card><SubSection title="Interaction & display"><BehaviorStep a={a} set={set} locked={locked} /></SubSection></Card>}
+            {step === 'delivery' && <Card><SubSection title="Delivery channels"><DeliveryStep a={a} set={set} locked={locked} /></SubSection></Card>}
             {step === 'review' && <ReviewStep a={a} issues={issues} go={go} recipients={audRes.users.length} inWindow={inWindow} approvals={approvals} needsApproval={needsApproval} canApprove={role.can.approve} approvalOn={s.settings.approvalEnabled} onRecipients={() => setRecipientsOpen(true)} />}
 
             <div className="mt-8 flex items-center justify-between border-t border-lp-line pt-4">
@@ -440,13 +438,10 @@ function ReviewStep({ a, issues, go, recipients, inWindow, approvals, needsAppro
   const warns = issues.filter((i) => i.severity === 'warning');
   const infos = issues.filter((i) => i.severity === 'info');
   const Section = ({ title, step, children }: { title: string; step: Step; children: React.ReactNode }) => (
-    <div className="rounded-[6px] border border-lp-line bg-lp-surface">
-      <div className="flex items-center justify-between border-b border-lp-line px-4 py-2.5">
-        <p className="text-[13px] font-semibold text-lp-ink">{title}</p>
-        <button onClick={() => go(step)} className="text-[12px] font-medium text-lp-brand hover:underline">Edit</button>
-      </div>
-      <div className="px-4 py-1">{children}</div>
-    </div>
+    <Card>
+      <SectionStrip title={title} actions={<button onClick={() => go(step)} className="text-[12px] font-medium text-lp-brand hover:underline">Edit</button>} />
+      <div className="mt-2 px-1">{children}</div>
+    </Card>
   );
   return (
     <div className="flex flex-col gap-4">

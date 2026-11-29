@@ -15,7 +15,7 @@ import {
 import { useNotif, actions } from './store';
 import { toArabic, autoLt } from './translate';
 import {
-  AnnIcon, Button, Check, Chip, Field, Input, Note, Radio, Segmented, Select, Textarea, Toggle, Tip, cx, Badge, Panel,
+  AnnIcon, Button, Check, Chip, Field, Input, Note, Radio, Segmented, Select, Textarea, Toggle, Tip, cx, Badge, Panel, SubSection,
 } from './ui';
 
 export interface StepProps {
@@ -153,7 +153,7 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
       </div>
 
       {a.type === 'maintenance' && (
-        <Panel title="Maintenance window" description="The banner counts down to the start and removes itself at the end.">
+        <SubSection title="Maintenance window" description="The banner counts down to the start and removes itself at the end.">
           <div className="grid gap-4 sm:grid-cols-4">
             <Field label="Date"><Input type="date" value={a.maintenance.date} onChange={(e) => set((x) => ({ ...x, maintenance: { ...x.maintenance, date: e.target.value } }))} /></Field>
             <Field label="From"><Input type="time" value={a.maintenance.from} onChange={(e) => set((x) => ({ ...x, maintenance: { ...x.maintenance, from: e.target.value } }))} /></Field>
@@ -171,11 +171,11 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
               <span>removed automatically at {fmtTime(w.end, tz)}</span>
             </div>
           )}
-        </Panel>
+        </SubSection>
       )}
 
       {a.type === 'password_expiry' && (
-        <Panel title="Automation" description="Each user gets their own reminder; nobody is notified twice.">
+        <SubSection title="Automation" description="Each user gets their own reminder; nobody is notified twice.">
           <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
             <Field label="Days before expiry"><Input type="number" min={1} max={30} value={a.password.daysBefore} onChange={(e) => set((x) => ({ ...x, password: { ...x.password, daysBefore: Number(e.target.value) } }))} /></Field>
             <div className="rounded-[5px] border border-lp-line bg-lp-surface-2 p-3 text-[12.5px]">
@@ -195,11 +195,11 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
           <Note tone="warn" className="mt-4" icon={<Info size={14} />} title="Backend prerequisite">
             Password expiry date must be a stored field on Users (last password update + the company’s expiry days from password_security). Today expiry is only checked at login. Until then this runs in simulation.
           </Note>
-        </Panel>
+        </SubSection>
       )}
 
       {a.type === 'new_feature' && (
-        <Panel title="Feature" description="The button opens this screen. Reuses Link Types from push notifications.">
+        <SubSection title="Feature" description="The button opens this screen. Reuses Link Types from push notifications.">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Opens screen" hint="Add a Link Type when a new screen ships and it becomes selectable here.">
               <Select value={a.feature.linkType} onChange={(e) => set((x) => ({ ...x, feature: { ...x.feature, linkType: e.target.value }, primaryAction: { ...x.primaryAction, kind: 'screen', linkType: e.target.value } }))}>
@@ -210,11 +210,11 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
             <div className="pt-6"><Toggle checked={a.feature.clearWhenTried} onChange={(v) => set((x) => ({ ...x, feature: { ...x.feature, clearWhenTried: v } }))} label="End for a user once they tap it" hint="Shown as “Cleared · tried it” in tracking." /></div>
           </div>
           <Note tone="info" className="mt-4" icon={<Info size={14} />}>We record a <b>button tap</b>, not proof the feature was used. Measuring real usage needs the app to send a feature-used event (backend prerequisite).</Note>
-        </Panel>
+        </SubSection>
       )}
 
       {a.type === 'policy' && (
-        <Panel title="Acknowledgement" description="Pinned until each user confirms. Every confirmation is stored with its policy version.">
+        <SubSection title="Acknowledgement" description="Pinned until each user confirms. Every confirmation is stored with its policy version.">
           <div className="flex flex-col gap-4">
             <Toggle checked={a.policy.requiresAck} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, requiresAck: v }, behavior: { ...x.behavior, dismissal: v ? 'ack' : 'dismissible', frequency: v ? 'until_ack' : 'session' }, primaryAction: v ? { ...x.primaryAction, kind: 'acknowledge' } : { ...x.primaryAction, kind: 'details' } }))} label="Requires acknowledgement" hint="Users can’t dismiss it; it clears when they confirm." />
             <BilingualRow label="Checkbox text" value={a.policy.checkboxText} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, checkboxText: v } }))} />
@@ -239,7 +239,7 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
               <Check checked={a.policy.reackOnChange} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, reackOnChange: v } }))} label="Ask again if the policy text changes" hint={`Editing the text after publishing starts v${a.policy.version + 1}.`} />
             </div>
           </div>
-        </Panel>
+        </SubSection>
       )}
     </div>
   );
@@ -532,7 +532,7 @@ export function TimingStep({ a, set, overlaps }: StepProps & { overlaps: { a: An
 function CoexistPanel({ overlaps }: { overlaps: { a: Announcement; shared: number }[] }) {
   if (!overlaps.length) return <Note tone="ok" icon={<Info size={14} />}>No other live or scheduled announcement shares these users and places in this window.</Note>;
   return (
-    <Panel title="Shares the screen with" description="Order on screen: Critical first, then by severity, then newest. At most one pop-up per session; others wait.">
+    <SubSection title="Shares the screen with" description="Order on screen: Critical first, then by severity, then newest. At most one pop-up per session; others wait.">
       <ul className="flex flex-col divide-y divide-lp-line">
         {overlaps.map((o) => (
           <li key={o.a.id} className="flex items-center justify-between gap-3 py-2 text-[12.5px]">
@@ -541,7 +541,7 @@ function CoexistPanel({ overlaps }: { overlaps: { a: Announcement; shared: numbe
           </li>
         ))}
       </ul>
-    </Panel>
+    </SubSection>
   );
 }
 
