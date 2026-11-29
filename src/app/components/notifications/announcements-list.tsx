@@ -83,10 +83,15 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
 
         {/* toolbar */}
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <div className="relative w-full max-w-[320px]">
+          <div className="relative w-full max-w-[280px]">
             <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lp-ink-3" />
             <Input aria-label="Search announcements" placeholder="Search name, title or author" value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" />
           </div>
+          <Select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as AnnStatus | 'all')} className="w-[160px]">
+            {statuses.filter((st) => st === 'all' || counts[st] || st === status).map((st) => (
+              <option key={st} value={st}>{st === 'all' ? 'All statuses' : STATUS_META[st].label} ({counts[st] ?? 0})</option>
+            ))}
+          </Select>
           <Select aria-label="Type" value={type} onChange={(e) => setType(e.target.value as AnnType | 'all')} className="w-[170px]">
             <option value="all">All types</option>{TYPE_ORDER.map((t) => <option key={t} value={t}>{TYPE_META[t].label}</option>)}
           </Select>
@@ -94,26 +99,15 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
             <option value="all">Any priority</option>{Object.entries(PRIORITY_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
           </Select>
           {(q || type !== 'all' || prio !== 'all' || status !== 'all' || sort !== 'updated') && <Button variant="ghost" size="sm" icon={<RotateCcw size={13} />} onClick={() => { setQ(''); setType('all'); setPrio('all'); setStatus('all'); setSort('updated'); }}>Clear filters</Button>}
-          <div className="ms-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-3">
+            {role.id === 'channel_manager' && <span className="inline-flex items-center gap-1 text-[11.5px] text-lp-ink-3"><Lock size={12} />Your scope: {role.scopeLabel}</span>}
+            <SimTag />
             {role.can.create && (
               <MenuRoot trigger={<Button variant="primary" icon={<Plus size={15} />}>New announcement</Button>}>
                 {TYPE_ORDER.map((t) => <MenuItem key={t} icon={<AnnIcon name={TYPE_META[t].icon} size={14} />} hint={TYPE_META[t].automated ? 'Auto' : undefined} onSelect={() => onNew(t)}>{TYPE_META[t].label}</MenuItem>)}
               </MenuRoot>
             )}
           </div>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          {statuses.filter((st) => st === 'all' || counts[st]).map((st) => (
-            <button key={st} onClick={() => setStatus(st)} aria-pressed={status === st}
-              className={cx('inline-flex h-[28px] items-center gap-1.5 rounded-full border px-3 text-[12px] transition-colors', status === st ? 'border-lp-brand bg-lp-brand text-lp-brand-ink' : 'border-lp-line bg-lp-surface text-lp-ink-2 hover:border-lp-line-strong')}>
-              {st === 'all' ? 'All' : STATUS_META[st].label}<span className="tabular-nums opacity-75">{counts[st] ?? 0}</span>
-            </button>
-          ))}
-          <span className="ms-auto flex items-center gap-2 text-[11.5px] text-lp-ink-3">
-            {role.id === 'channel_manager' && <span className="inline-flex items-center gap-1"><Lock size={12} />Showing your scope: {role.scopeLabel}</span>}
-            <SimTag />
-          </span>
         </div>
 
         {(
