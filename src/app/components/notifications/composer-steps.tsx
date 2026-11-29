@@ -137,7 +137,7 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
       </Field>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Field label="Internal name" hint="Only admins see this name.">
+        <Field label="Notification name" hint="Only admins see this name.">
           <Input value={a.name} onChange={(e) => set((x) => ({ ...x, name: e.target.value }))} placeholder="e.g. Core billing upgrade – maintenance" />
         </Field>
         <Field label="Category" hint="Used for filtering and reporting.">
