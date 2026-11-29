@@ -477,22 +477,27 @@ export function ActionsStep({ a, set, goContent }: StepProps & { goContent: () =
         </div>
       </Field>
       {mode === 'link' && (
-        <Field label="Link to">
-          <Select value={act.kind} onChange={(e) => setAct({ kind: e.target.value as ActionKind, linkType: e.target.value === 'change_password' ? 'change_password' : act.linkType })}>
-            {LINK_KINDS.map((k) => <option key={k} value={k}>{ACTION_META[k].label}</option>)}
+        <Field label="Link to" hint="App screens are the same Link Types push notifications use.">
+          <Select aria-label="Link to"
+            value={act.kind === 'screen' ? `screen:${act.linkType ?? ''}` : act.kind}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v.startsWith('screen:')) setAct({ kind: 'screen', linkType: v.slice(7) });
+              else setAct({ kind: v as ActionKind, linkType: v === 'change_password' ? 'change_password' : act.linkType });
+            }}>
+            <option value="screen:">Choose where the button goes…</option>
+            <optgroup label="App screen">
+              {LINK_TYPES.filter((l) => l.id !== 'change_password').map((l) => <option key={l.id} value={`screen:${l.id}`}>{l.label}</option>)}
+            </optgroup>
+            <optgroup label="Other">
+              {LINK_KINDS.filter((k) => k !== 'screen').map((k) => <option key={k} value={k}>{ACTION_META[k].label}</option>)}
+            </optgroup>
           </Select>
         </Field>
       )}
       {act.kind !== 'none' && (
         <>
           <BilingualRow label="Button label" value={act.label} max={20} onChange={(v) => setAct({ label: v })} />
-          {act.kind === 'screen' && (
-            <Field label="Link Type" hint="Same destinations push notifications use. Screens show their first app version.">
-              <Select value={act.linkType ?? ''} onChange={(e) => setAct({ linkType: e.target.value })}>
-                <option value="">Choose a screen…</option>{LINK_TYPES.map((l) => <option key={l.id} value={l.id}>{l.label} · {l.area} · app {l.minVersion}+</option>)}
-              </Select>
-            </Field>
-          )}
           {act.kind === 'url' && <Field label="Web address"><Input value={act.url ?? ''} placeholder="https://" onChange={(e) => setAct({ url: e.target.value.trim() })} /></Field>}
           {act.kind === 'document' && (
             <Field label="Document">
