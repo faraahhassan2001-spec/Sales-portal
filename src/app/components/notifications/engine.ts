@@ -364,18 +364,19 @@ export function validate(a: Announcement, ctx: { role: AdminRole; recipients: nu
   if (a.type !== 'maintenance' && a.type !== 'password_expiry') {
     const w = windowOf(a);
     if (a.schedule.mode === 'scheduled') {
-      if (w.start === null) add('timing', 'error', 'start', 'Choose a start date and time.');
-      else if (w.start < now - 5 * 60000 && (a.status === 'draft' || a.status === 'in_review')) add('timing', 'error', 'start-past', 'The start time is in the past.');
+      if (w.start === null) add('timing', 'error', 'start', 'Choose when it shows (“Show from”).');
+      else if (w.start < now - 5 * 60000 && (a.status === 'draft' || a.status === 'in_review')) add('timing', 'info', 'start-past', '“Show from” is in the past, so it shows as soon as it is published.');
     }
     if (!a.schedule.noEnd) {
       const end = localToUtc(a.schedule.end, a.schedule.timezone);
-      if (end === null) add('timing', 'error', 'end', 'Choose an end date, or turn on “No end date”.');
-      else if ((w.start ?? now) >= end) add('timing', 'error', 'end-before', 'The end must be after the start.');
+      if (end === null) add('timing', 'error', 'end', 'Choose when it hides (“Hide at”).');
+      else if ((w.start ?? now) >= end) add('timing', 'error', 'end-before', '“Hide at” must be after “Show from”.');
     }
     if (a.schedule.recurrence !== 'none') {
       if (!a.schedule.recurrenceUntil) add('timing', 'warning', 'rec-until', 'Recurring without an end repeats indefinitely.');
       if (a.schedule.noEnd) add('timing', 'error', 'rec-noend', 'A recurring announcement needs an end time for each occurrence.');
     }
+    if (a.schedule.days && a.schedule.days.length === 0) add('timing', 'error', 'days', 'Choose at least one day for it to show.');
   }
 
   // behavior

@@ -122,7 +122,7 @@ export function newAnnouncement(type: AnnType, now = Date.now()): Announcement {
       break;
     case 'general':
       Object.assign(a, { name: 'General notice', category: 'general' });
-      a.schedule = { ...a.schedule, mode: 'now', noEnd: false };
+      a.schedule = { ...a.schedule, mode: 'scheduled', noEnd: false };
       break;
   }
   return a;

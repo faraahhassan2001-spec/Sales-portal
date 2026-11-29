@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import type { Announcement, DirUser, Lang } from './types';
 import {
-  resolveText, pickLang, paletteFor, maintenanceWindow, localToUtc, fmtTime, windowOf, DAY, HOUR,
+  resolveText, pickLang, paletteFor, maintenanceWindow, localToUtc, fmtTime, windowOf, tzOffset, DAY, HOUR,
 } from './engine';
 import { AFTER_DISMISS_META, linkLabel, DOCUMENTS, placementLabel } from './catalog';
 import { AnnIcon, RichText, cx } from './ui';
@@ -50,6 +50,12 @@ export function visibilityAt(a: Announcement, user: DirUser, at: number): Visibi
   const w = windowOf(a);
   if (w.start !== null && at < w.start && a.schedule.mode === 'scheduled') return { visible: false, reason: 'Before the scheduled start.', overdue: false };
   if (w.end !== null && at > w.end) return { visible: false, reason: 'After the end date: expired.', overdue: false };
+  const days = a.schedule.days;
+  if (days && days.length < 7) {
+    const dow = new Date(at + tzOffset(tz)).getUTCDay();
+    const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    if (!days.includes(dow)) return { visible: false, reason: `Hidden on ${names[dow]}: shows only on ${days.map((d) => names[d]).join(', ')}.`, overdue: false };
+  }
   const due = a.type === 'policy' ? localToUtc(a.policy.dueBy, tz) : null;
   const overdue = !!(due && at > due && a.policy.requiresAck);
   return { visible: true, reason: overdue ? 'Past the due date and not acknowledged.' : 'Live for this user.', overdue };

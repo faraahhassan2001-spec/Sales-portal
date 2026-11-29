@@ -527,6 +527,8 @@ export function ActionsStep({ a, set, goContent }: StepProps & { goContent: () =
 }
 
 // ---------- 6. Schedule ----------
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 export function TimingStep({ a, set, overlaps }: StepProps & { overlaps: { a: Announcement; shared: number }[] }) {
   const tz = a.schedule.timezone;
   const sch = a.schedule;
@@ -562,24 +564,29 @@ export function TimingStep({ a, set, overlaps }: StepProps & { overlaps: { a: An
       </div>
     );
   }
+  // Simple schedule: when it shows, when it hides, and on which days.
+  const startValue = sch.mode === 'now' && a.publishedAt ? utcToLocal(Date.parse(a.publishedAt), tz) : sch.start;
+  const days = sch.days ?? ALL_DAYS;
+  const setTimes = (patch: Partial<Announcement['schedule']>) => setS({ mode: 'scheduled', noEnd: false, recurrence: 'none', start: startValue, ...patch });
   return (
     <div className="flex flex-col gap-5">
-      <Segmented value={sch.mode} onChange={(v) => setS({ mode: v })} options={[{ value: 'now', label: 'Publish immediately' }, { value: 'scheduled', label: 'Schedule for later' }]} ariaLabel="When" />
-      <div className="grid gap-4 sm:grid-cols-3">
-        {sch.mode === 'scheduled' && <Field label="Start"><Input type="datetime-local" value={sch.start} onChange={(e) => setS({ start: e.target.value })} /></Field>}
-        <Field label="End"><Input type="datetime-local" disabled={sch.noEnd} value={sch.noEnd ? '' : sch.end} onChange={(e) => setS({ end: e.target.value })} /></Field>
-        <Field label="Time zone"><Select value={tz} onChange={(e) => setS({ timezone: e.target.value })}>{TIMEZONES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</Select></Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Show from"><Input type="datetime-local" value={startValue} onChange={(e) => setTimes({ start: e.target.value })} /></Field>
+        <Field label="Hide at"><Input type="datetime-local" value={sch.noEnd ? '' : sch.end} onChange={(e) => setTimes({ end: e.target.value })} /></Field>
       </div>
-      <Check checked={sch.noEnd} onChange={(v) => setS({ noEnd: v, end: v ? '' : utcToLocal(Date.now() + 7 * DAY, tz), recurrence: v ? 'none' : sch.recurrence })} label="No end date" hint="Stays live until you pause or cancel it." />
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="Repeat">
-          <Select value={sch.recurrence} disabled={sch.noEnd} onChange={(e) => setS({ recurrence: e.target.value as Announcement['schedule']['recurrence'] })}>
-            <option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
-          </Select>
-        </Field>
-        {sch.recurrence !== 'none' && <Field label="Repeat until"><Input type="date" value={sch.recurrenceUntil} onChange={(e) => setS({ recurrenceUntil: e.target.value })} /></Field>}
-      </div>
-      {occurrences.length > 0 && <p className="text-[12px] text-lp-ink-2">Next occurrences: {occurrences.map((o) => fmt(o, tz)).join(' · ')}</p>}
+      <Field label="Days" hint={days.length === 7 ? 'Shows every day between these dates.' : `Shows only on ${days.map((d) => DAY_NAMES[d]).join(', ')}.`} error={days.length === 0 ? 'Choose at least one day.' : undefined}>
+        <div role="group" aria-label="Days" className="flex flex-wrap gap-1.5">
+          {DAY_NAMES.map((n, d) => {
+            const on = days.includes(d);
+            return (
+              <button key={n} type="button" aria-pressed={on} onClick={() => setS({ days: on ? days.filter((x) => x !== d) : [...days, d].sort() })}
+                className={cx('h-[34px] min-w-[52px] rounded-[6px] border px-3 text-[12.5px] font-medium transition-colors', on ? 'border-lp-brand bg-lp-brand-tint text-lp-brand' : 'border-lp-line bg-lp-surface text-lp-ink-2 hover:border-lp-line-strong')}>
+                {n}
+              </button>
+            );
+          })}
+        </div>
+      </Field>
       <CoexistPanel overlaps={overlaps} />
     </div>
   );

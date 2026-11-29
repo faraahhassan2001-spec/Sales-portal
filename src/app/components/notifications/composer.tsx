@@ -120,7 +120,10 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
   // Always preview a moment when the announcement is actually on screen:
   // now if it's visible, otherwise the first moment in its lifecycle where it is.
   const mlist = moments(a, user, realNow);
-  const at = [realNow, ...mlist.map((m) => m.at)].find((t) => visibilityAt(a, user, t).visible) ?? realNow;
+  const base = [realNow, ...mlist.map((m) => m.at)];
+  // Also try the same moments on the following days, so a schedule limited to certain weekdays still previews.
+  const candidates = [...base, ...[1, 2, 3, 4, 5, 6].flatMap((d) => base.map((t) => t + d * 86400000))];
+  const at = candidates.find((t) => visibilityAt(a, user, t).visible) ?? realNow;
   const vis = visibilityAt(a, user, at);
   const sampleInAudience = audRes.users.some((u) => u.id === user.id);
 

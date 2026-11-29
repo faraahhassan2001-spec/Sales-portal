@@ -74,6 +74,8 @@ export interface Schedule {
   timezone: string;
   recurrence: Recurrence;
   recurrenceUntil: string;
+  /** Days of the week it shows (0 = Sunday … 6 = Saturday). Missing = every day. */
+  days?: number[];
 }
 
 export interface MaintenanceCfg { date: string; from: string; to: string; hoursBefore: number; detailsLink?: boolean }
