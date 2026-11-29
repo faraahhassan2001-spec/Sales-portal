@@ -80,7 +80,6 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
     },
     {
       label: 'Unacknowledged', value: pendingAck.toLocaleString(), unit: 'people', icon: <ShieldCheck size={15} />, tone: overdue ? 'bad' : 'warn',
-      extra: <Meter value={ackRate} tone="ok" className="!h-[4px]" />,
       sub: <><b className="font-semibold text-lp-ink">{pct(ackRate)}</b> acknowledged{overdue ? <> · <span className="font-semibold text-lp-bad">{overdue.toLocaleString()} overdue</span></> : null}</>,
       active: status === 'active' && type === 'policy',
       onClick: () => { setStatus('active'); setType('policy'); setSort('updated'); },
