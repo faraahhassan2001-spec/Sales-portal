@@ -145,7 +145,12 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
 
   function applyType(t: AnnType) {
     const fresh = newAnnouncement(t);
-    setA({ ...fresh, id: a.id, createdAt: a.createdAt, createdBy: a.createdBy, ownerScope: a.ownerScope, audience: t === 'password_expiry' || t === 'policy' ? fresh.audience : a.audience });
+    // Keep identity, lifecycle and history; the new type brings its own content and behavior.
+    setA({
+      ...fresh, id: a.id, createdAt: a.createdAt, createdBy: a.createdBy, ownerScope: a.ownerScope, seed: a.seed,
+      status: a.status, publishedAt: a.publishedAt, pausedAt: a.pausedAt, cancelledAt: a.cancelledAt, approval: a.approval,
+      audience: t === 'password_expiry' || t === 'policy' ? fresh.audience : a.audience,
+    });
     setTypeSwitch(null);
   }
   function applyTemplate(id: string) {
@@ -172,6 +177,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
 
   const changes = useMemo(() => {
     const o = original.current; const c: string[] = [];
+    if (o.type !== a.type) c.push(`Type (${TYPE_META[o.type].label} → ${TYPE_META[a.type].label})`);
     if (JSON.stringify(o.title) !== JSON.stringify(a.title) || JSON.stringify(o.message) !== JSON.stringify(a.message)) c.push('Content');
     if (JSON.stringify(o.appearance) !== JSON.stringify(a.appearance)) c.push('Look');
     if (JSON.stringify(o.primaryAction) !== JSON.stringify(a.primaryAction)) c.push('Button');
@@ -294,7 +300,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
               </div>
             )}
 
-            {step === 'setup' && <SetupStep a={a} set={set} locked={locked} onGoTrigger={onGoTrigger} onTypeChange={(t) => (userEdited.current ? setTypeSwitch(t) : applyType(t))} />}
+            {step === 'setup' && <SetupStep a={a} set={set} locked={false} onGoTrigger={onGoTrigger} onTypeChange={(t) => (userEdited.current ? setTypeSwitch(t) : applyType(t))} />}
             {step === 'content' && <ContentStep a={a} set={set} locked={locked} refs={stepRefs} insert={insert} />}
             {step === 'look' && <LookStep a={a} set={set} locked={locked} />}
             {step === 'actions' && <ActionsStep a={a} set={set} locked={locked} goContent={() => go('content')} />}
@@ -327,7 +333,9 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
       <RecipientsModal open={recipientsOpen} onOpenChange={setRecipientsOpen} users={audRes.users} title="Recipients" />
 
       <Modal open={!!typeSwitch} onOpenChange={(v) => !v && setTypeSwitch(null)} title={`Switch to ${typeSwitch ? TYPE_META[typeSwitch].label : ''}?`}
-        description="Switching type loads that type’s business logic, content and behavior. Your current content for this announcement will be replaced."
+        description={isLive
+          ? 'This announcement is already published. Switching type replaces its content, behavior and tracking with the new type’s. Nothing changes for users until you click Save changes; pushes already sent can’t be recalled.'
+          : 'Switching type loads that type’s business logic, content and behavior. Your current content for this announcement will be replaced.'}
         footer={<><Button variant="ghost" onClick={() => setTypeSwitch(null)}>Keep {TYPE_META[a.type].label}</Button><Button variant="primary" onClick={() => typeSwitch && applyType(typeSwitch)}>Switch type</Button></>}>
         {typeSwitch && <ul className="list-disc space-y-1 ps-5 text-[12.5px] text-lp-ink-2">{TYPE_META[typeSwitch].logic.map((l) => <li key={l}>{l}</li>)}</ul>}
       </Modal>
