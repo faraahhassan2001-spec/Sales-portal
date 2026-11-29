@@ -52,6 +52,8 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
   const original = useRef<Announcement>(structuredClone(initial));
   const [step, setStep] = useState<Step>(isNew ? 'setup' : 'content');
   const [visited, setVisited] = useState<Set<Step>>(new Set([isNew ? 'setup' : 'content']));
+  // A step shows its status only after the admin finishes it with Next.
+  const [completed, setCompleted] = useState<Set<Step>>(new Set());
   const isLive = !['draft', 'in_review'].includes(initial.status);
   const locked = isLive;
   const dirty = JSON.stringify(a) !== JSON.stringify(original.current);
@@ -263,8 +265,8 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
         <nav aria-label="Steps" className="lp-scroll flex gap-1 overflow-x-auto border-b border-lp-line bg-lp-surface px-2 py-2 lg:flex-col lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-2.5 lg:py-4">
           {STEPS.map((st) => {
             const st8 = byStep[st.id as string];
-            const reviewErr = st.id === 'review' && errors.length > 0;
-            const state = st8?.e ? 'error' : st8?.w ? 'warn' : visited.has(st.id) || !isNew ? 'ok' : 'todo';
+            const reviewErr = false;
+            const state = !completed.has(st.id) ? 'todo' : st8?.e ? 'error' : st8?.w ? 'warn' : 'ok';
             const hide = st.id === 'timing' && false;
             if (hide) return null;
             return (
@@ -313,7 +315,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
             <div className="mt-8 flex items-center justify-between border-t border-lp-line pt-4">
               <Button variant="ghost" icon={<ChevronLeft size={15} />} disabled={idx === 0} onClick={() => go(STEPS[idx - 1].id)}>Back</Button>
               {step !== 'review'
-                ? <Button variant="secondary" onClick={() => go(STEPS[idx + 1].id)}>Next<ChevronRight size={15} /></Button>
+                ? <Button variant="secondary" onClick={() => { setCompleted((c) => new Set(c).add(step)); go(STEPS[idx + 1].id); }}>Next<ChevronRight size={15} /></Button>
                 : isLive
                   ? <Button variant="primary" disabled={!dirty} onClick={() => setImpactOpen(true)}>Save changes</Button>
                   : <Button variant="primary" disabled={!role.can.publish} onClick={requestPublish}>{publishLabel}</Button>}
