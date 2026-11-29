@@ -145,12 +145,13 @@ export function Toggle({ checked, onChange, label, hint, disabled, id }: { check
   );
   if (!label) return sw;
   return (
-    <label className={cx('flex items-start gap-3', disabled ? 'opacity-60' : 'cursor-pointer')}>
-      <span className="pt-0.5">{sw}</span>
-      <span className="flex flex-col">
-        <span className="text-[13px] text-lp-ink">{label}</span>
-        {hint && <span className="text-[11.5px] leading-snug text-lp-ink-3">{hint}</span>}
+    // Portal settings row: title + description on the start side, switch on the end side.
+    <label className={cx('flex w-full items-center justify-between gap-4', disabled ? 'opacity-60' : 'cursor-pointer')}>
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-[13px] font-semibold text-lp-ink">{label}</span>
+        {hint && <span className="text-[12px] leading-snug text-lp-ink-3">{hint}</span>}
       </span>
+      {sw}
     </label>
   );
 }
