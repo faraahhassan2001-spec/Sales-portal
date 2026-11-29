@@ -1,0 +1,603 @@
+// Composer step panels. Each panel edits one slice of the announcement.
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  Bold, Italic, List, Link2, Paperclip, Trash2, Braces, Clock, Zap, ArrowRight, Info, Copy, Image as ImageIcon, Save,
+} from 'lucide-react';
+import type { Announcement, Lang, LText, AnnType, Format, StyleKey, ActionKind, Priority, Category, Behavior } from './types';
+import {
+  TYPE_META, TYPE_ORDER, CATEGORY_LABEL, PRIORITY_META, FORMAT_META, FORMAT_ORDER, STYLE_META, STYLE_KEYS, ICONS,
+  ACTION_META, LINK_TYPES, DOCUMENTS, PLACEMENTS, AFTER_DISMISS_META, FREQUENCY_META, ENDS_META, DISMISS_META, TIMEZONES,
+  QUIET_SCREENS, MODELS,
+} from './catalog';
+import {
+  maintenanceWindow, fmt, fmtTime, placeholdersFor, renderedLength, textLimits, contrast, localToUtc, DAY, windowOf, utcToLocal,
+} from './engine';
+import { useNotif, actions } from './store';
+import {
+  AnnIcon, Button, Check, Chip, Field, Input, Note, Radio, Segmented, Select, Textarea, Toggle, Tip, cx, Badge, Panel,
+} from './ui';
+
+export interface StepProps {
+  a: Announcement;
+  set: (fn: (a: Announcement) => Announcement) => void;
+  locked: boolean; // type and identity fixed once published
+  onGoTrigger?: (id: string) => void;
+}
+
+const LANGS: { id: Lang; label: string }[] = [{ id: 'en', label: 'English' }, { id: 'ar', label: 'العربية' }];
+const setLt = (t: LText, l: Lang, v: string): LText => ({ ...t, [l]: v });
+
+// ---------- shared editors ----------
+function BilingualRow({ label, value, onChange, max, multiline, hint, placeholder, refFor, onFocusKey, keyBase, rows = 2 }: {
+  label: string; value: LText; onChange: (v: LText) => void; max?: number; multiline?: boolean; hint?: string; placeholder?: LText;
+  refFor?: (key: string) => (el: HTMLInputElement | HTMLTextAreaElement | null) => void; onFocusKey?: (key: string) => void; keyBase?: string; rows?: number;
+}) {
+  return (
+    <div className="grid gap-3 md:grid-cols-2">
+      {LANGS.map((l) => {
+        const key = keyBase ? `${keyBase}.${l.id}` : undefined;
+        const common = {
+          dir: l.id === 'ar' ? 'rtl' as const : 'ltr' as const,
+          lang: l.id,
+          value: value[l.id],
+          placeholder: placeholder?.[l.id],
+          onFocus: () => key && onFocusKey?.(key),
+          invalid: !!max && renderedLength(value[l.id]) > max,
+        };
+        return (
+          <Field key={l.id} label={<span>{label} <span className="font-normal text-lp-ink-3">· {l.label}</span></span>} counter={max ? { n: renderedLength(value[l.id]), max } : undefined} hint={l.id === 'en' ? hint : undefined}>
+            {multiline
+              ? <Textarea {...common} rows={rows} ref={key && refFor ? refFor(key) : undefined} onChange={(e) => onChange(setLt(value, l.id, e.target.value))} />
+              : <Input {...common} ref={key && refFor ? refFor(key) as (el: HTMLInputElement | null) => void : undefined} onChange={(e) => onChange(setLt(value, l.id, e.target.value))} />}
+          </Field>
+        );
+      })}
+    </div>
+  );
+}
+
+function RichEditor({ value, onChange, label, hint, refFor, onFocusKey, keyBase }: { value: LText; onChange: (v: LText) => void; label: string; hint?: string; refFor?: StepRefs['refFor']; onFocusKey?: (k: string) => void; keyBase: string }) {
+  const local = useRef<Record<string, HTMLTextAreaElement | null>>({});
+  const wrap = (l: Lang, before: string, after = before, placeholder = 'text') => {
+    const el = local.current[l]; const v = value[l];
+    const s = el?.selectionStart ?? v.length, e = el?.selectionEnd ?? v.length;
+    const sel = v.slice(s, e) || placeholder;
+    onChange(setLt(value, l, v.slice(0, s) + before + sel + after + v.slice(e)));
+    requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(s + before.length, s + before.length + sel.length); });
+  };
+  const bullet = (l: Lang) => { const el = local.current[l]; const v = value[l]; const s = el?.selectionStart ?? v.length; const ls = v.lastIndexOf('\n', s - 1) + 1; onChange(setLt(value, l, v.slice(0, ls) + '- ' + v.slice(ls))); };
+  return (
+    <div className="grid gap-3 md:grid-cols-2">
+      {LANGS.map((l) => (
+        <Field key={l.id} label={<span>{label} <span className="font-normal text-lp-ink-3">· {l.label}</span></span>} hint={l.id === 'en' ? hint : undefined}>
+          <div className="overflow-hidden rounded-[4px] border border-lp-line focus-within:border-lp-brand focus-within:ring-2 focus-within:ring-lp-brand-soft">
+            <div className="flex items-center gap-0.5 border-b border-lp-line bg-lp-surface-2 px-1.5 py-1">
+              {[{ i: <Bold size={13} />, t: 'Bold', f: () => wrap(l.id, '**') }, { i: <Italic size={13} />, t: 'Italic', f: () => wrap(l.id, '*') }, { i: <List size={13} />, t: 'Bullet', f: () => bullet(l.id) }, { i: <Link2 size={13} />, t: 'Link', f: () => wrap(l.id, '[', '](https://)', 'link text') }].map((b) => (
+                <Tip key={b.t} label={b.t}><button type="button" aria-label={b.t} onClick={b.f} className="inline-flex size-[26px] items-center justify-center rounded-[3px] text-lp-ink-2 hover:bg-lp-surface-3 hover:text-lp-ink">{b.i}</button></Tip>
+              ))}
+            </div>
+            <textarea dir={l.id === 'ar' ? 'rtl' : 'ltr'} lang={l.id} rows={6} value={value[l.id]}
+              ref={(el) => { local.current[l.id] = el; refFor?.(`${keyBase}.${l.id}`)(el); }}
+              onFocus={() => onFocusKey?.(`${keyBase}.${l.id}`)}
+              onChange={(e) => onChange(setLt(value, l.id, e.target.value))}
+              className="block w-full resize-y bg-lp-surface px-3 py-2 text-[13px] leading-relaxed text-lp-ink focus:outline-none" />
+          </div>
+        </Field>
+      ))}
+    </div>
+  );
+}
+
+export interface StepRefs { refFor: (key: string) => (el: HTMLInputElement | HTMLTextAreaElement | null) => void; onFocusKey: (key: string) => void }
+
+function PlaceholderBar({ type, onInsert }: { type: AnnType; onInsert: (token: string) => void }) {
+  const list = placeholdersFor(type);
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 rounded-[5px] border border-dashed border-lp-line-strong bg-lp-surface-2 px-3 py-2">
+      <span className="me-1 inline-flex items-center gap-1.5 text-[12px] font-medium text-lp-ink-2"><Braces size={13} />Insert at cursor</span>
+      {list.map((p) => (
+        <Tip key={p.key} label={<span><b>{p.label}</b><br />Source: {p.source}<br />Example: {p.example}{p.live ? <><br />Counts down live in the app.</> : null}{p.prerequisite ? <><br />Prerequisite: {p.prerequisite}</> : null}</span>}>
+          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => onInsert(`{${p.key}}`)}
+            className="inline-flex h-[24px] items-center gap-1 rounded-[3px] border border-lp-line bg-lp-surface px-2 font-mono text-[11.5px] text-lp-brand hover:border-lp-brand">
+            {`{${p.key}}`}{p.live && <Clock size={10} className="text-lp-ink-3" />}
+          </button>
+        </Tip>
+      ))}
+    </div>
+  );
+}
+
+// ---------- 1. Setup ----------
+export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepProps & { onTypeChange: (t: AnnType) => void }) {
+  const s = useNotif();
+  const tz = a.schedule.timezone;
+  const w = a.type === 'maintenance' ? maintenanceWindow(a) : null;
+  const trigger = s.triggers.find((t) => t.id === a.password.triggerId);
+  return (
+    <div className="flex flex-col gap-6">
+      <Field label="Announcement type" hint={locked ? 'The type can’t change after publishing. Duplicate it to start a new one.' : 'Each type brings its own business logic. You can still adjust everything after.'}>
+        <div role="radiogroup" aria-label="Announcement type" className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
+          {TYPE_ORDER.map((t) => {
+            const m = TYPE_META[t]; const on = a.type === t;
+            return (
+              <button key={t} role="radio" aria-checked={on} disabled={locked && !on} onClick={() => !on && onTypeChange(t)}
+                className={cx('flex gap-3 rounded-[6px] border p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-45',
+                  on ? 'border-lp-brand bg-lp-brand-tint ring-1 ring-lp-brand' : 'border-lp-line bg-lp-surface hover:border-lp-line-strong')}>
+                <span className={cx('mt-0.5 inline-flex size-[32px] shrink-0 items-center justify-center rounded-[6px]', on ? 'bg-lp-brand text-white' : 'bg-lp-surface-3 text-lp-ink-2')}><AnnIcon name={m.icon} size={16} /></span>
+                <span className="min-w-0">
+                  <span className="flex items-center gap-1.5 text-[13px] font-semibold text-lp-ink">{m.label}{m.automated && <Badge tone="violet">Automated</Badge>}</span>
+                  <span className="mt-0.5 block text-[11.5px] leading-snug text-lp-ink-3">{m.short}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </Field>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Field label="Internal name" hint="Only admins see this name.">
+          <Input value={a.name} onChange={(e) => set((x) => ({ ...x, name: e.target.value }))} placeholder="e.g. Core billing upgrade – maintenance" />
+        </Field>
+        <Field label="Category" hint="Used for filtering and reporting.">
+          <Select value={a.category} onChange={(e) => set((x) => ({ ...x, category: e.target.value as Category }))}>
+            {Object.entries(CATEGORY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </Select>
+        </Field>
+      </div>
+
+      {a.type === 'maintenance' && (
+        <Panel title="Maintenance window" description="The banner counts down to the start and removes itself at the end.">
+          <div className="grid gap-4 sm:grid-cols-4">
+            <Field label="Date"><Input type="date" value={a.maintenance.date} onChange={(e) => set((x) => ({ ...x, maintenance: { ...x.maintenance, date: e.target.value } }))} /></Field>
+            <Field label="From"><Input type="time" value={a.maintenance.from} onChange={(e) => set((x) => ({ ...x, maintenance: { ...x.maintenance, from: e.target.value } }))} /></Field>
+            <Field label="To"><Input type="time" value={a.maintenance.to} onChange={(e) => set((x) => ({ ...x, maintenance: { ...x.maintenance, to: e.target.value } }))} /></Field>
+            <Field label="Start showing" hint="Hours before"><Input type="number" min={0} max={72} value={a.maintenance.hoursBefore} onChange={(e) => set((x) => ({ ...x, maintenance: { ...x.maintenance, hoursBefore: Number(e.target.value) } }))} /></Field>
+          </div>
+          {w && (
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-[12.5px] text-lp-ink-2">
+              <span className="inline-flex items-center gap-1.5 rounded-[4px] bg-lp-brand-tint px-2 py-1 font-medium text-lp-brand"><Clock size={13} />Appears {fmt(w.show, tz)}</span>
+              <ArrowRight size={13} className="text-lp-ink-3" />
+              <span>counts down {'{hours}'} each hour</span>
+              <ArrowRight size={13} className="text-lp-ink-3" />
+              <span className="rounded-[4px] bg-lp-bad-soft px-2 py-1 font-medium text-lp-bad">Maintenance {fmtTime(w.start, tz)}–{fmtTime(w.end, tz)}{w.crossesMidnight ? ' (+1 day)' : ''}</span>
+              <ArrowRight size={13} className="text-lp-ink-3" />
+              <span>removed automatically at {fmtTime(w.end, tz)}</span>
+            </div>
+          )}
+        </Panel>
+      )}
+
+      {a.type === 'password_expiry' && (
+        <Panel title="Automation" description="Each user gets their own reminder; nobody is notified twice.">
+          <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
+            <Field label="Days before expiry"><Input type="number" min={1} max={30} value={a.password.daysBefore} onChange={(e) => set((x) => ({ ...x, password: { ...x.password, daysBefore: Number(e.target.value) } }))} /></Field>
+            <div className="rounded-[5px] border border-lp-line bg-lp-surface-2 p-3 text-[12.5px]">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-semibold text-lp-ink">{trigger?.name ?? 'Trigger'}</p>
+                {trigger && <Badge tone={trigger.active ? 'ok' : 'mute'} dot>{trigger.active ? 'Active' : 'Inactive'}</Badge>}
+              </div>
+              <p className="mt-1 text-lp-ink-2">Time-based · {MODELS.user.label} · Password expiry date − {a.password.daysBefore} days · dedup {a.behavior.dedup.windowDays} day</p>
+              {onGoTrigger && trigger && <button onClick={() => onGoTrigger(trigger.id)} className="mt-2 inline-flex items-center gap-1 text-[12px] font-medium text-lp-brand hover:underline">Open trigger <ArrowRight size={12} /></button>}
+            </div>
+          </div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-3">
+            {[{ t: 'Fires once', d: `${a.password.daysBefore} days before expiry, one banner per user (deduplicated).` }, { t: 'Counts down live', d: '“Countdown to” keeps {days_left} current in the app; the trigger doesn’t re-run daily.' }, { t: 'Clears itself', d: 'When the password changes the user stops matching and the banner is cleared.' }].map((c) => (
+              <div key={c.t} className="rounded-[5px] bg-lp-surface-2 p-3"><p className="text-[12.5px] font-semibold text-lp-ink">{c.t}</p><p className="mt-0.5 text-[11.5px] leading-snug text-lp-ink-3">{c.d}</p></div>
+            ))}
+          </div>
+          <Note tone="warn" className="mt-4" icon={<Info size={14} />} title="Backend prerequisite">
+            Password expiry date must be a stored field on Users (last password update + the company’s expiry days from password_security). Today expiry is only checked at login. Until then this runs in simulation.
+          </Note>
+        </Panel>
+      )}
+
+      {a.type === 'new_feature' && (
+        <Panel title="Feature" description="The button opens this screen. Reuses Link Types from push notifications.">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Opens screen" hint="Add a Link Type when a new screen ships and it becomes selectable here.">
+              <Select value={a.feature.linkType} onChange={(e) => set((x) => ({ ...x, feature: { ...x.feature, linkType: e.target.value }, primaryAction: { ...x.primaryAction, kind: 'screen', linkType: e.target.value } }))}>
+                <option value="">Choose a screen…</option>
+                {LINK_TYPES.map((l) => <option key={l.id} value={l.id}>{l.label} · app {l.minVersion}+</option>)}
+              </Select>
+            </Field>
+            <div className="pt-6"><Toggle checked={a.feature.clearWhenTried} onChange={(v) => set((x) => ({ ...x, feature: { ...x.feature, clearWhenTried: v } }))} label="End for a user once they tap it" hint="Shown as “Cleared · tried it” in tracking." /></div>
+          </div>
+          <Note tone="info" className="mt-4" icon={<Info size={14} />}>We record a <b>button tap</b>, not proof the feature was used. Measuring real usage needs the app to send a feature-used event (backend prerequisite).</Note>
+        </Panel>
+      )}
+
+      {a.type === 'policy' && (
+        <Panel title="Acknowledgement" description="Pinned until each user confirms. Every confirmation is stored with its policy version.">
+          <div className="flex flex-col gap-4">
+            <Toggle checked={a.policy.requiresAck} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, requiresAck: v }, behavior: { ...x.behavior, dismissal: v ? 'ack' : 'dismissible', frequency: v ? 'until_ack' : 'session' }, primaryAction: v ? { ...x.primaryAction, kind: 'acknowledge' } : { ...x.primaryAction, kind: 'details' } }))} label="Requires acknowledgement" hint="Users can’t dismiss it; it clears when they confirm." />
+            <BilingualRow label="Checkbox text" value={a.policy.checkboxText} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, checkboxText: v } }))} />
+            <BilingualRow label="Confirm button" value={a.policy.buttonLabel} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, buttonLabel: v } }))} />
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field label="Due by"><Input type="datetime-local" value={a.policy.dueBy} onChange={(e) => set((x) => ({ ...x, policy: { ...x.policy, dueBy: e.target.value } }))} /></Field>
+              <Field label="After the due date">
+                <Select value={a.policy.afterDue} onChange={(e) => set((x) => ({ ...x, policy: { ...x.policy, afterDue: e.target.value as Announcement['policy']['afterDue'] } }))}>
+                  <option value="overdue_style">Turn the banner red (overdue)</option>
+                  <option value="escalate_popup">Escalate to a pop-up at launch</option>
+                  <option value="keep">Keep the same look</option>
+                </Select>
+              </Field>
+              <Field label="Reminder push">
+                <Select value={a.policy.reminder} onChange={(e) => set((x) => ({ ...x, policy: { ...x.policy, reminder: e.target.value as Announcement['policy']['reminder'] } }))}>
+                  <option value="none">No reminders</option><option value="24h">Every 24 hours while pending</option><option value="48h">Every 48 hours while pending</option><option value="weekly">Weekly while pending</option>
+                </Select>
+              </Field>
+            </div>
+            <div className="flex flex-wrap items-center gap-4 rounded-[5px] bg-lp-surface-2 px-3 py-2.5">
+              <span className="text-[12.5px] text-lp-ink">Policy version <b>v{a.policy.version}</b></span>
+              <Check checked={a.policy.reackOnChange} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, reackOnChange: v } }))} label="Ask again if the policy text changes" hint={`Editing the text after publishing starts v${a.policy.version + 1}.`} />
+            </div>
+          </div>
+        </Panel>
+      )}
+    </div>
+  );
+}
+
+// ---------- 2. Content ----------
+export function ContentStep({ a, set, refs, insert }: StepProps & { refs: StepRefs; insert: (token: string) => void }) {
+  const lim = textLimits(a);
+  const fileRef = useRef<HTMLInputElement>(null);
+  return (
+    <div className="flex flex-col gap-6">
+      <PlaceholderBar type={a.type} onInsert={insert} />
+      <BilingualRow label="Title" value={a.title} max={lim.title} keyBase="title" refFor={refs.refFor} onFocusKey={refs.onFocusKey}
+        onChange={(v) => set((x) => ({ ...x, title: v }))} hint="English is primary. Arabic is optional and falls back to English." />
+      <BilingualRow label="Message" value={a.message} max={lim.message} multiline keyBase="message" refFor={refs.refFor} onFocusKey={refs.onFocusKey}
+        onChange={(v) => set((x) => ({ ...x, message: v }))} hint={lim.title === 40 ? 'App Banner limits: 40 characters for the title, 90 for the message (placeholders count as their typical value).' : undefined} />
+      {a.type === 'policy' ? (
+        <>
+          <BilingualRow label="Policy summary" value={a.policy.summary} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, summary: v } }))} />
+          <RichEditor label="Full policy text" keyBase="policy" value={a.policy.body} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, body: v } }))} hint="Shown in the app’s bottom sheet before the acknowledgement checkbox." refFor={refs.refFor} onFocusKey={refs.onFocusKey} />
+        </>
+      ) : (
+        <RichEditor label="Details" keyBase="details" value={a.details} onChange={(v) => set((x) => ({ ...x, details: v }))} hint="Shown when the user taps “Open details”, and as the inbox body." refFor={refs.refFor} onFocusKey={refs.onFocusKey} />
+      )}
+      <Field label="Attachments" hint="PDFs and images users can open from details. (Stored locally in this build.)">
+        <div className="flex flex-wrap items-center gap-2">
+          {a.attachments.map((f) => (
+            <span key={f.id} className="inline-flex items-center gap-2 rounded-[4px] border border-lp-line bg-lp-surface-2 px-2.5 py-1.5 text-[12px] text-lp-ink">
+              <Paperclip size={13} className="text-lp-ink-3" />{f.name}<span className="text-lp-ink-3">{Math.round(f.size / 1024)} KB</span>
+              <button aria-label={`Remove ${f.name}`} onClick={() => set((x) => ({ ...x, attachments: x.attachments.filter((y) => y.id !== f.id) }))} className="text-lp-ink-3 hover:text-lp-bad"><Trash2 size={13} /></button>
+            </span>
+          ))}
+          <input ref={fileRef} type="file" multiple accept=".pdf,image/*,.doc,.docx" className="hidden"
+            onChange={(e) => { const files = Array.from(e.target.files ?? []); set((x) => ({ ...x, attachments: [...x.attachments, ...files.map((f) => ({ id: `${f.name}-${f.size}`, name: f.name, size: f.size, kind: f.type.includes('pdf') ? 'pdf' as const : f.type.startsWith('image') ? 'image' as const : 'doc' as const }))] })); e.target.value = ''; }} />
+          <Button size="sm" icon={<Paperclip size={14} />} onClick={() => fileRef.current?.click()}>Attach files</Button>
+        </div>
+      </Field>
+    </div>
+  );
+}
+
+// ---------- 3. Look ----------
+function FormatThumb({ f, active }: { f: Format; active: boolean }) {
+  const c = active ? 'var(--lp-brand)' : 'var(--lp-ink-3)';
+  return (
+    <svg viewBox="0 0 40 64" className="h-[52px] w-[32px]" aria-hidden>
+      <rect x="1" y="1" width="38" height="62" rx="7" fill="none" stroke="var(--lp-line-strong)" strokeWidth="1.5" />
+      {f === 'banner' && <rect x="5" y="8" width="30" height="9" rx="2.5" fill={c} />}
+      {f === 'card' && <rect x="5" y="26" width="30" height="13" rx="2.5" fill={c} />}
+      {f === 'bottom_sheet' && <><rect x="1.8" y="1.8" width="36.4" height="60.4" rx="6" fill="var(--lp-ink)" opacity=".12" /><rect x="2" y="40" width="36" height="22" rx="5" fill={c} /></>}
+      {f === 'popup' && <><rect x="1.8" y="1.8" width="36.4" height="60.4" rx="6" fill="var(--lp-ink)" opacity=".12" /><rect x="7" y="22" width="26" height="20" rx="3" fill={c} /></>}
+      {f === 'fullscreen' && <rect x="2" y="2" width="36" height="60" rx="6" fill={c} />}
+      {(f === 'banner' || f === 'card') && <><rect x="5" y={f === 'banner' ? 21 : 9} width="30" height="5" rx="1.5" fill="var(--lp-line-strong)" /><rect x="5" y="44" width="30" height="5" rx="1.5" fill="var(--lp-line-strong)" /></>}
+    </svg>
+  );
+}
+
+export function LookStep({ a, set }: StepProps) {
+  const s = useNotif();
+  const [presetName, setPresetName] = useState('');
+  const ap = a.appearance;
+  const setAp = (patch: Partial<Announcement['appearance']>) => set((x) => ({ ...x, appearance: { ...x.appearance, ...patch } }));
+  const ratio = contrast(ap.custom.bg, ap.custom.fg);
+  return (
+    <div className="flex flex-col gap-6">
+      <Field label="Presentation" hint={FORMAT_META[ap.format].hint}>
+        <div role="radiogroup" aria-label="Presentation" className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+          {FORMAT_ORDER.map((f) => (
+            <button key={f} role="radio" aria-checked={ap.format === f} onClick={() => setAp({ format: f })}
+              className={cx('flex flex-col items-center gap-2 rounded-[6px] border px-2 py-3 transition-colors', ap.format === f ? 'border-lp-brand bg-lp-brand-tint ring-1 ring-lp-brand' : 'border-lp-line bg-lp-surface hover:border-lp-line-strong')}>
+              <FormatThumb f={f} active={ap.format === f} />
+              <span className="text-[12px] font-medium text-lp-ink">{FORMAT_META[f].label}</span>
+            </button>
+          ))}
+        </div>
+      </Field>
+      {ap.format === 'banner'
+        ? <Note tone="info" icon={<Info size={14} />}>App Banner sits at the top of Home, above other content. When several are live: Critical first, then by severity, then newest.</Note>
+        : <Note tone="mute" icon={<Info size={14} />}>{FORMAT_META[ap.format].label} is an extended format beyond the App Banner. {ap.format === 'popup' || ap.format === 'fullscreen' ? 'It is held back on transaction screens and limited per session.' : ''}</Note>}
+
+      <Field label="Style">
+        <div className="flex flex-wrap gap-2">
+          {[...STYLE_KEYS, 'custom' as const].map((k) => {
+            const pal = k === 'custom' ? { bg: ap.custom.bg, fg: ap.custom.fg } : STYLE_META[k].light;
+            return (
+              <button key={k} onClick={() => setAp({ style: k as StyleKey })} aria-pressed={ap.style === k}
+                className={cx('inline-flex h-[34px] items-center gap-2 rounded-full border pl-1.5 pr-3 text-[12.5px] transition-colors', ap.style === k ? 'border-lp-brand ring-1 ring-lp-brand' : 'border-lp-line hover:border-lp-line-strong')}>
+                <span className="inline-flex size-[22px] items-center justify-center rounded-full text-[10px] font-bold" style={{ background: pal.bg, color: pal.fg, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,.08)' }}>Aa</span>
+                <span className="text-lp-ink">{k === 'custom' ? 'Custom' : STYLE_META[k].label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </Field>
+      {ap.style === 'custom' && (
+        <div className="grid gap-4 rounded-[6px] border border-lp-line p-4 sm:grid-cols-4">
+          {(['bg', 'fg', 'accent'] as const).map((k) => (
+            <Field key={k} label={k === 'bg' ? 'Background' : k === 'fg' ? 'Text' : 'Button & icon'}>
+              <div className="flex items-center gap-2">
+                <input type="color" aria-label={k} value={ap.custom[k]} onChange={(e) => setAp({ custom: { ...ap.custom, [k]: e.target.value } })} className="h-[36px] w-[44px] cursor-pointer rounded-[4px] border border-lp-line bg-lp-surface p-1" />
+                <Input value={ap.custom[k]} onChange={(e) => setAp({ custom: { ...ap.custom, [k]: e.target.value } })} className="font-mono text-[12px]" />
+              </div>
+            </Field>
+          ))}
+          <div className="flex flex-col justify-end">
+            <Badge tone={ratio >= 4.5 ? 'ok' : ratio >= 3 ? 'warn' : 'bad'} className="self-start">{ratio.toFixed(1)}:1 {ratio >= 4.5 ? 'AA pass' : 'Too low'}</Badge>
+            <p className="mt-1 text-[11px] text-lp-ink-3">Dark mode uses the same custom colors.</p>
+          </div>
+        </div>
+      )}
+
+      <Field label="Icon">
+        <div className="flex flex-wrap gap-1.5">
+          {ICONS.map((i) => (
+            <Tip key={i} label={i}>
+              <button aria-label={i} aria-pressed={ap.icon === i} onClick={() => setAp({ icon: i })}
+                className={cx('inline-flex size-[38px] items-center justify-center rounded-[6px] border transition-colors', ap.icon === i ? 'border-lp-brand bg-lp-brand-tint text-lp-brand' : 'border-lp-line text-lp-ink-2 hover:border-lp-line-strong')}>
+                <AnnIcon name={i} size={17} />
+              </button>
+            </Tip>
+          ))}
+        </div>
+      </Field>
+
+      {ap.format !== 'banner' && (
+        <Field label="Image (optional)" hint="Used by Card, Pop-up and Full screen. Paste an https:// image address.">
+          <div className="flex gap-2">
+            <Input value={ap.imageUrl ?? ''} placeholder="https://…" onChange={(e) => setAp({ imageUrl: e.target.value || undefined })} />
+            <Button icon={<ImageIcon size={14} />} onClick={() => setAp({ imageUrl: 'https://images.unsplash.com/photo-1556656793-08538906a9f8?w=800&q=70' })}>Sample</Button>
+          </div>
+        </Field>
+      )}
+
+      <Field label="Saved looks" hint="Reuse an appearance across announcements.">
+        <div className="flex flex-wrap items-center gap-2">
+          {s.appearancePresets.map((p) => <Chip key={p.id} onClick={() => setAp(structuredClone(p.appearance))} onRemove={() => actions.deleteAppearance(p.id)}>{p.name}</Chip>)}
+          <span className="flex items-center gap-1.5">
+            <Input aria-label="Look name" placeholder="Name this look" value={presetName} onChange={(e) => setPresetName(e.target.value)} className="!h-[30px] w-[170px]" />
+            <Button size="sm" icon={<Save size={13} />} disabled={!presetName.trim()} onClick={() => { actions.saveAppearance(presetName.trim(), ap); setPresetName(''); }}>Save look</Button>
+          </span>
+        </div>
+      </Field>
+    </div>
+  );
+}
+
+// ---------- 4. Actions ----------
+const ACTION_ORDER: ActionKind[] = ['none', 'details', 'screen', 'url', 'document', 'support', 'change_password', 'acknowledge'];
+export function ActionsStep({ a, set, goContent }: StepProps & { goContent: () => void }) {
+  const act = a.primaryAction;
+  const setAct = (patch: Partial<Announcement['primaryAction']>) => set((x) => ({ ...x, primaryAction: { ...x.primaryAction, ...patch } }));
+  const allowed = (k: ActionKind) => k !== 'acknowledge' || a.type === 'policy' || a.behavior.dismissal === 'ack';
+  return (
+    <div className="flex flex-col gap-6">
+      <Field label="Button" hint="One clear action per announcement converts best.">
+        <div className="grid gap-2 sm:grid-cols-2">
+          {ACTION_ORDER.map((k) => (
+            <label key={k} className={cx('flex cursor-pointer items-start gap-2.5 rounded-[6px] border p-3 transition-colors', act.kind === k ? 'border-lp-brand bg-lp-brand-tint' : 'border-lp-line hover:border-lp-line-strong', !allowed(k) && 'cursor-not-allowed opacity-45')}>
+              <input type="radio" name="act" checked={act.kind === k} disabled={!allowed(k)} onChange={() => setAct({ kind: k, linkType: k === 'change_password' ? 'change_password' : act.linkType, label: act.label.en || act.label.ar ? act.label : { en: ACTION_META[k].label, ar: '' } })} className="mt-[2px] accent-[var(--lp-brand)]" />
+              <span><span className="block text-[13px] font-medium text-lp-ink">{ACTION_META[k].label}</span><span className="block text-[11.5px] leading-snug text-lp-ink-3">{ACTION_META[k].hint}{!allowed(k) ? ' Needs the acknowledgement dismissal mode.' : ''}</span></span>
+            </label>
+          ))}
+        </div>
+      </Field>
+      {act.kind !== 'none' && (
+        <>
+          <BilingualRow label="Button label" value={act.label} max={20} onChange={(v) => setAct({ label: v })} />
+          {act.kind === 'screen' && (
+            <Field label="Link Type" hint="Same destinations push notifications use. Screens show their first app version.">
+              <Select value={act.linkType ?? ''} onChange={(e) => setAct({ linkType: e.target.value })}>
+                <option value="">Choose a screen…</option>{LINK_TYPES.map((l) => <option key={l.id} value={l.id}>{l.label} · {l.area} · app {l.minVersion}+</option>)}
+              </Select>
+            </Field>
+          )}
+          {act.kind === 'url' && <Field label="Web address"><Input value={act.url ?? ''} placeholder="https://" onChange={(e) => setAct({ url: e.target.value.trim() })} /></Field>}
+          {act.kind === 'document' && (
+            <Field label="Document">
+              <Select value={act.documentId ?? ''} onChange={(e) => setAct({ documentId: e.target.value })}>
+                <option value="">Choose a document…</option>{DOCUMENTS.map((d) => <option key={d.id} value={d.id}>{d.name} · {d.size}</option>)}
+              </Select>
+            </Field>
+          )}
+          {act.kind === 'details' && <Note tone="info" icon={<Info size={14} />}>The bottom sheet shows the Details text from Content. <button className="font-semibold underline" onClick={goContent}>Edit details</button></Note>}
+          <Toggle checked={a.behavior.clearOnTap} onChange={(v) => set((x) => ({ ...x, behavior: { ...x.behavior, clearOnTap: v } }))} label="Clear after the button is tapped" hint="Recorded as “Cleared after action”, separate from dismissals." />
+        </>
+      )}
+    </div>
+  );
+}
+
+// ---------- 6. Schedule ----------
+export function TimingStep({ a, set, overlaps }: StepProps & { overlaps: { a: Announcement; shared: number }[] }) {
+  const tz = a.schedule.timezone;
+  const sch = a.schedule;
+  const setS = (patch: Partial<Announcement['schedule']>) => set((x) => ({ ...x, schedule: { ...x.schedule, ...patch } }));
+  const occurrences = useMemo(() => {
+    if (sch.recurrence === 'none') return [];
+    const start = (sch.mode === 'now' ? Date.now() : localToUtc(sch.start, tz)) ?? Date.now();
+    const step = sch.recurrence === 'daily' ? DAY : sch.recurrence === 'weekly' ? 7 * DAY : 30 * DAY;
+    const until = localToUtc(sch.recurrenceUntil, tz) ?? Infinity;
+    return Array.from({ length: 4 }, (_, i) => start + i * step).filter((t) => t <= until);
+  }, [sch, tz]);
+  if (a.type === 'maintenance' || a.type === 'password_expiry') {
+    const w = maintenanceWindow(a);
+    return (
+      <div className="flex flex-col gap-5">
+        <Note tone="info" icon={<Zap size={14} />} title={a.type === 'maintenance' ? 'Timing comes from the maintenance window' : 'Timing comes from each user’s record'}>
+          {a.type === 'maintenance' && w ? `Visible ${fmt(w.show, tz)} → removed ${fmt(w.end, tz)}. Change it in Setup.` : `Runs every day while the trigger is active, ${a.password.daysBefore} days before each user’s password expiry. Ends at the record date or when cleared.`}
+        </Note>
+        <Field label="Time zone" className="max-w-[280px]"><Select value={tz} onChange={(e) => setS({ timezone: e.target.value })}>{TIMEZONES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</Select></Field>
+        <CoexistPanel overlaps={overlaps} />
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-5">
+      <Segmented value={sch.mode} onChange={(v) => setS({ mode: v })} options={[{ value: 'now', label: 'Publish immediately' }, { value: 'scheduled', label: 'Schedule for later' }]} ariaLabel="When" />
+      <div className="grid gap-4 sm:grid-cols-3">
+        {sch.mode === 'scheduled' && <Field label="Start"><Input type="datetime-local" value={sch.start} onChange={(e) => setS({ start: e.target.value })} /></Field>}
+        <Field label="End"><Input type="datetime-local" disabled={sch.noEnd} value={sch.noEnd ? '' : sch.end} onChange={(e) => setS({ end: e.target.value })} /></Field>
+        <Field label="Time zone"><Select value={tz} onChange={(e) => setS({ timezone: e.target.value })}>{TIMEZONES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</Select></Field>
+      </div>
+      <Check checked={sch.noEnd} onChange={(v) => setS({ noEnd: v, end: v ? '' : utcToLocal(Date.now() + 7 * DAY, tz), recurrence: v ? 'none' : sch.recurrence })} label="No end date" hint="Stays live until you pause or cancel it." />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field label="Repeat">
+          <Select value={sch.recurrence} disabled={sch.noEnd} onChange={(e) => setS({ recurrence: e.target.value as Announcement['schedule']['recurrence'] })}>
+            <option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
+          </Select>
+        </Field>
+        {sch.recurrence !== 'none' && <Field label="Repeat until"><Input type="date" value={sch.recurrenceUntil} onChange={(e) => setS({ recurrenceUntil: e.target.value })} /></Field>}
+      </div>
+      {occurrences.length > 0 && <p className="text-[12px] text-lp-ink-2">Next occurrences: {occurrences.map((o) => fmt(o, tz)).join(' · ')}</p>}
+      <CoexistPanel overlaps={overlaps} />
+    </div>
+  );
+}
+
+function CoexistPanel({ overlaps }: { overlaps: { a: Announcement; shared: number }[] }) {
+  if (!overlaps.length) return <Note tone="ok" icon={<Info size={14} />}>No other live or scheduled announcement shares these users and places in this window.</Note>;
+  return (
+    <Panel title="Shares the screen with" description="Order on screen: Critical first, then by severity, then newest. At most one pop-up per session; others wait.">
+      <ul className="flex flex-col divide-y divide-lp-line">
+        {overlaps.map((o) => (
+          <li key={o.a.id} className="flex items-center justify-between gap-3 py-2 text-[12.5px]">
+            <span className="flex min-w-0 items-center gap-2"><AnnIcon name={o.a.appearance.icon} size={14} className="text-lp-ink-3" /><span className="truncate text-lp-ink">{o.a.name}</span><Badge tone={PRIORITY_META[o.a.priority].tone}>{PRIORITY_META[o.a.priority].label}</Badge></span>
+            <span className="shrink-0 text-lp-ink-3">{o.shared.toLocaleString()} shared users · {FORMAT_META[o.a.appearance.format].label}</span>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
+// ---------- 7. Behavior ----------
+export function BehaviorStep({ a, set }: StepProps) {
+  const s = useNotif();
+  const b = a.behavior;
+  const setB = (patch: Partial<Behavior>) => set((x) => ({ ...x, behavior: { ...x.behavior, ...patch } }));
+  const endsOptions = (Object.keys(ENDS_META) as Announcement['behavior']['ends'][]).filter((k) =>
+    k === 'record_date' ? a.type === 'password_expiry' : k === 'maintenance_end' ? a.type === 'maintenance' : k === 'schedule' ? a.type !== 'password_expiry' && a.type !== 'maintenance' : true);
+  const freqDisabled = (f: string) => (f === 'until_ack' && b.dismissal !== 'ack');
+  return (
+    <div className="flex flex-col gap-6">
+      <Field label="Dismissal">
+        <div className="flex flex-col gap-2.5">
+          {(Object.keys(DISMISS_META) as Announcement['behavior']['dismissal'][]).map((d) => (
+            <Radio key={d} name="dismiss" checked={b.dismissal === d} disabled={d === 'ack' && a.type !== 'policy' && a.primaryAction.kind !== 'acknowledge'}
+              onChange={() => setB({ dismissal: d, frequency: d === 'ack' ? 'until_ack' : b.frequency === 'until_ack' ? 'session' : b.frequency })}
+              label={DISMISS_META[d].label} hint={DISMISS_META[d].hint + (d === 'ack' && a.type !== 'policy' && a.primaryAction.kind !== 'acknowledge' ? ' Choose the Acknowledge button first.' : '')} />
+          ))}
+        </div>
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="After a user dismisses it" hint={b.dismissal !== 'dismissible' ? 'Only applies when users can dismiss it.' : undefined}>
+          <Select disabled={b.dismissal !== 'dismissible'} value={b.afterDismiss} onChange={(e) => setB({ afterDismiss: e.target.value as Announcement['behavior']['afterDismiss'] })}>
+            {Object.entries(AFTER_DISMISS_META).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </Select>
+        </Field>
+        {b.afterDismiss === 'after_hours' && b.dismissal === 'dismissible' && <Field label="Reappear after (hours)"><Input type="number" min={1} max={720} value={b.reappearHours} onChange={(e) => setB({ reappearHours: Number(e.target.value) })} /></Field>}
+        <Field label="How often it shows">
+          <Select value={b.frequency} onChange={(e) => setB({ frequency: e.target.value as Announcement['behavior']['frequency'] })}>
+            {Object.entries(FREQUENCY_META).map(([k, v]) => <option key={k} value={k} disabled={freqDisabled(k)}>{v}{freqDisabled(k) ? ' (needs acknowledgement)' : ''}</option>)}
+          </Select>
+        </Field>
+        <Field label="Priority" hint={a.priority === 'critical' ? 'Critical shows above everything and may need approval.' : undefined}>
+          <Segmented value={a.priority} onChange={(v) => set((x) => ({ ...x, priority: v as Priority }))} options={(Object.keys(PRIORITY_META) as Priority[]).map((p) => ({ value: p, label: PRIORITY_META[p].label }))} ariaLabel="Priority" />
+        </Field>
+      </div>
+      <Field label="Where it appears" hint="Pick one or more places in the app.">
+        <div className="flex flex-wrap gap-1.5">
+          {PLACEMENTS.map((p) => <Chip key={p.id} title={p.hint} active={b.placements.includes(p.id)} onClick={() => setB({ placements: b.placements.includes(p.id) ? b.placements.filter((x) => x !== p.id) : [...b.placements, p.id] })}>{p.label}</Chip>)}
+        </div>
+      </Field>
+      <Note tone="mute" icon={<Info size={14} />}>Never interrupts: {QUIET_SCREENS.filter((q) => s.settings.quietScreens.includes(q.id)).map((q) => q.label).join(', ')}. Pop-ups and full-screen wait until the user leaves these screens.</Note>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Ends for a user">
+          <Select value={b.ends} onChange={(e) => setB({ ends: e.target.value as Announcement['behavior']['ends'] })}>
+            {endsOptions.map((k) => <option key={k} value={k}>{ENDS_META[k]}{k === 'record_date' ? ' (Password expiry date)' : ''}</option>)}
+          </Select>
+        </Field>
+        {b.ends === 'after_days' && <Field label="Days per user"><Input type="number" min={1} value={b.endsAfterDays} onChange={(e) => setB({ endsAfterDays: Number(e.target.value) })} /></Field>}
+        <Field label="Countdown to" hint="Keeps {countdown} live in the app without re-sending.">
+          <Select value={b.countdownTo} onChange={(e) => setB({ countdownTo: e.target.value })}>
+            <option value="">No countdown</option>
+            {a.type === 'maintenance' && <option value="maintenance_start">Maintenance start</option>}
+            {a.type === 'password_expiry' && <option value="password_expiry_date">Password expiry date</option>}
+            {a.type === 'policy' && <option value="policy_due">Acknowledgement due date</option>}
+          </Select>
+        </Field>
+      </div>
+      <div className="flex flex-col gap-3">
+        <Toggle disabled={a.audience.mode !== 'filter'} checked={b.clearWhenNotMatching} onChange={(v) => setB({ clearWhenNotMatching: v })} label="Clear when the user no longer matches" hint={a.audience.mode === 'filter' ? 'e.g. a password change moves the expiry date, so the user stops matching.' : 'Available for filter audiences.'} />
+        <Toggle checked={b.dedup.enabled} onChange={(v) => setB({ dedup: { ...b.dedup, enabled: v } })} label="Deduplicate deliveries" hint="Never deliver this to the same recipient twice inside the window (recipient + announcement ID)." />
+        {b.dedup.enabled && <Field label="Dedup window (days)" className="max-w-[160px]"><Input type="number" min={1} value={b.dedup.windowDays} onChange={(e) => setB({ dedup: { ...b.dedup, windowDays: Number(e.target.value) } })} /></Field>}
+      </div>
+      <div className="rounded-[6px] border border-lp-line p-4">
+        <p className="mb-2 text-[12.5px] font-semibold text-lp-ink">How it can leave a user’s screen</p>
+        <div className="grid gap-x-6 gap-y-1.5 text-[12px] text-lp-ink-2 sm:grid-cols-2">
+          <span><b className="text-lp-ink">Dismissed</b> · user closed it {b.dismissal !== 'dismissible' && <em>(off)</em>}</span>
+          <span><b className="text-lp-ink">Expired</b> · {ENDS_META[b.ends].toLowerCase()}</span>
+          <span><b className="text-lp-ink">Cleared automatically</b> · {b.clearWhenNotMatching ? 'stops matching' : <em>off</em>}</span>
+          <span><b className="text-lp-ink">Cleared after action</b> · {b.clearOnTap || (a.type === 'new_feature' && a.feature.clearWhenTried) ? 'button tapped' : <em>off</em>}</span>
+          <span><b className="text-lp-ink">Acknowledged</b> · {b.dismissal === 'ack' ? 'user confirmed' : <em>off</em>}</span>
+          <span><b className="text-lp-ink">Cancelled</b> · by an admin, any time</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- 8. Channels ----------
+export function DeliveryStep({ a, set }: StepProps) {
+  const c = a.channels;
+  const setC = (patch: Partial<Announcement['channels']>) => set((x) => ({ ...x, channels: { ...x.channels, ...patch } }));
+  const copyFromMain = (k: 'push' | 'inbox') => k === 'push'
+    ? setC({ push: { ...c.push, title: { ...a.title }, body: { ...a.message } } })
+    : setC({ inbox: { ...c.inbox, title: { ...a.title }, summary: { ...a.message } } });
+  const block = (key: 'banner' | 'push' | 'inbox' | 'sms' | 'email', title: string, hint: string, on: boolean, toggle: (v: boolean) => void, body?: React.ReactNode, extra?: React.ReactNode) => (
+    <div className={cx('rounded-[6px] border transition-colors', on ? 'border-lp-line bg-lp-surface' : 'border-lp-line bg-lp-surface-2')}>
+      <div className="flex items-center justify-between gap-3 px-4 py-3">
+        <Toggle id={`ch-${key}`} checked={on} onChange={toggle} label={<span className="font-semibold">{title}</span>} hint={hint} />
+        {on && extra}
+      </div>
+      {on && body && <div className="border-t border-lp-line px-4 py-4">{body}</div>}
+    </div>
+  );
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="mb-1 grid gap-2 text-[11.5px] text-lp-ink-2 sm:grid-cols-3">
+        <div className="rounded-[5px] bg-lp-surface-2 p-2.5"><b className="text-lp-ink">App Banner</b> is temporary: it lives in the app for its window and updates live.</div>
+        <div className="rounded-[5px] bg-lp-surface-2 p-2.5"><b className="text-lp-ink">Push</b> is sent once to the lock screen and can’t be recalled.</div>
+        <div className="rounded-[5px] bg-lp-surface-2 p-2.5"><b className="text-lp-ink">App Inbox</b> keeps a fixed copy after the banner is gone.</div>
+      </div>
+      {block('banner', 'App Banner (in-app)', 'Uses the presentation from Look.', c.banner, (v) => setC({ banner: v }))}
+      {block('push', 'Push notification', 'Its own short text, resolved once at send time.', c.push.enabled, (v) => setC({ push: { ...c.push, enabled: v, title: c.push.title.en || c.push.title.ar ? c.push.title : { ...a.title }, body: c.push.body.en || c.push.body.ar ? c.push.body : { ...a.message } } }),
+        <div className="flex flex-col gap-3"><BilingualRow label="Push title" value={c.push.title} max={50} onChange={(v) => setC({ push: { ...c.push, title: v } })} /><BilingualRow label="Push body" value={c.push.body} max={150} multiline onChange={(v) => setC({ push: { ...c.push, body: v } })} /></div>,
+        <Button size="sm" variant="ghost" icon={<Copy size={13} />} onClick={() => copyFromMain('push')}>Copy from banner</Button>)}
+      {block('inbox', 'Keep a copy in App Inbox', 'Title and summary stay fixed: no live countdown. Details become the body.', c.inbox.enabled, (v) => setC({ inbox: { ...c.inbox, enabled: v, title: c.inbox.title.en || c.inbox.title.ar ? c.inbox.title : { ...a.title }, summary: c.inbox.summary.en || c.inbox.summary.ar ? c.inbox.summary : { ...a.message } } }),
+        <div className="flex flex-col gap-3"><BilingualRow label="Inbox title" value={c.inbox.title} max={60} onChange={(v) => setC({ inbox: { ...c.inbox, title: v } })} /><BilingualRow label="Inbox summary" value={c.inbox.summary} max={140} multiline onChange={(v) => setC({ inbox: { ...c.inbox, summary: v } })} /></div>,
+        <Button size="sm" variant="ghost" icon={<Copy size={13} />} onClick={() => copyFromMain('inbox')}>Copy from banner</Button>)}
+      {block('sms', 'SMS', 'To the registered mobile number. Charged per message.', c.sms.enabled, (v) => setC({ sms: { ...c.sms, enabled: v } }),
+        <BilingualRow label="SMS text" value={c.sms.text} multiline onChange={(v) => setC({ sms: { ...c.sms, text: v } })} />)}
+      {block('email', 'Email', 'To the registered email address.', c.email.enabled, (v) => setC({ email: { ...c.email, enabled: v } }),
+        <div className="flex flex-col gap-3"><BilingualRow label="Subject" value={c.email.subject} onChange={(v) => setC({ email: { ...c.email, subject: v } })} /><BilingualRow label="Body" value={c.email.body} multiline rows={4} onChange={(v) => setC({ email: { ...c.email, body: v } })} /></div>)}
+      <div className="mt-2"><Toggle checked={c.forceSend} onChange={(v) => setC({ forceSend: v })} label="Force send immediately" hint="Skips batching and quiet-hour throttling for push, SMS and email. Use for outages and security notices." /></div>
+    </div>
+  );
+}

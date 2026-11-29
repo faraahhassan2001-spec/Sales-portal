@@ -17,6 +17,7 @@ import { BrandList } from './components/brand-list';
 import { BrandDetails } from './components/brand-management';
 import { OnboardingRejectionReport } from './components/onboarding-rejection-report';
 import { ComponentStates } from './components/component-states';
+import { NotificationsModule, NOTIFICATION_PAGES, NOTIFICATION_DESCRIPTIONS } from './components/notifications/notifications-module';
 import { Toaster } from 'sonner';
 
 export default function App() {
@@ -52,6 +53,10 @@ export default function App() {
           onCreateBrand={() => setSelectedBrandId('new')}
         />
       );
+    }
+
+    if ((NOTIFICATION_PAGES as readonly string[]).includes(currentSubItem)) {
+      return <NotificationsModule page={currentSubItem} onNavigate={handleSubItemClick} />;
     }
 
     if (currentSubItem === 'Component States') {
@@ -163,7 +168,7 @@ export default function App() {
         ) : (currentSubItem !== 'Territory Map' && !selectedPlan) && (
           <Header 
             title={selectedCycle ? 'Cycle Run Details' : (currentSubItem === 'Excluded Members' ? 'Excluded Members' : (currentSubItem === 'Cycle Runs' ? 'Cycles Run' : currentSubItem))} 
-            description={currentSubItem === 'Excluded Members' ? 'Overview of all members excluded across different calculation cycles.' : undefined}
+            description={currentSubItem === 'Excluded Members' ? 'Overview of all members excluded across different calculation cycles.' : NOTIFICATION_DESCRIPTIONS[currentSubItem]}
           />
         )}
         <main className="flex-1 overflow-hidden">

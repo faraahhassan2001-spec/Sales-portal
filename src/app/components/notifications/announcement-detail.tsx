@@ -1,0 +1,405 @@
+// Announcement detail: performance, recipients, configuration, delivery log, activity.
+import React, { useMemo, useState } from 'react';
+import { toast } from 'sonner';
+import {
+  ArrowLeft, Pencil, Pause, Play, Ban, Copy, Bookmark, Download, MoreHorizontal, Search, ShieldCheck, ShieldX, ChevronDown,
+  ChevronRight, Info, Lock, BarChart3,
+} from 'lucide-react';
+import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip } from 'recharts';
+import type { Announcement, Lang } from './types';
+import {
+  simulate, metrics, series, breakdown, effectiveStatus, fmt, pct, REC_STATE, RecState, RecRow, toCsv, download, windowOf,
+  audienceSummary, approvalReasons,
+} from './engine';
+import { TYPE_META, STATUS_META, PRIORITY_META, FORMAT_META, DISMISS_META, FREQUENCY_META, ENDS_META, placementLabel, CHANNEL_META, linkLabel, ACTION_META } from './catalog';
+import { useNotif, actions, currentRole } from './store';
+import { SAMPLE_USERS } from './directory';
+import { PhonePreview } from './phone-preview';
+import { windowText } from './composer';
+import {
+  Badge, Button, Panel, Segmented, Input, Modal, Field, Textarea, MenuRoot, MenuItem, MenuSep, Kv, Note, Empty, cx, AnnIcon, SimTag, Tip,
+} from './ui';
+
+type Tab = 'performance' | 'recipients' | 'config' | 'log' | 'activity';
+
+export function AnnouncementDetail({ id, onBack, onEdit, onOpen }: { id: string; onBack: () => void; onEdit: (id: string) => void; onOpen: (id: string) => void }) {
+  const s = useNotif();
+  const role = currentRole(s);
+  const a = s.announcements.find((x) => x.id === id);
+  const [tab, setTab] = useState<Tab>('performance');
+  const [modal, setModal] = useState<null | 'pause' | 'resume' | 'cancel' | 'template' | 'reject' | 'approve'>(null);
+  const [note, setNote] = useState('');
+  const rows = useMemo(() => (a ? simulate(a, role) : []), [a, role]);
+  const m = useMemo(() => metrics(rows), [rows]);
+  if (!a) return <Empty title="Announcement not found" action={<Button onClick={onBack}>Back to announcements</Button>}>It may have been deleted.</Empty>;
+
+  const eff = effectiveStatus(a);
+  const outOfScope = role.id === 'channel_manager' && a.ownerScope !== 'channel_manager';
+  const canManage = role.can.manage && !outOfScope;
+  const canPause = canManage && (eff === 'active' || eff === 'scheduled');
+  const canResume = canManage && eff === 'paused';
+  const canCancel = canManage && ['active', 'scheduled', 'paused', 'in_review'].includes(eff);
+  const pendingApproval = a.status === 'in_review';
+
+  function exportRecipients(list: RecRow[]) {
+    const head = ['User', 'User ID', 'Mobile', 'Channel', 'Region', 'Branch', 'State', 'Delivered', 'First shown', 'Dismissed', 'Button tapped', 'Acknowledged at', 'Policy version', 'Platform', 'App version'];
+    const body = list.map((r) => [r.user.name, r.user.id, r.user.msisdn, r.user.channel, r.user.region, r.user.branch, REC_STATE[r.state].label, r.deliveredAt ? fmt(r.deliveredAt) : '', r.shownAt ? fmt(r.shownAt) : '', r.dismissedAt ? fmt(r.dismissedAt) : '', r.tappedAt ? fmt(r.tappedAt) : '', r.ackAt ? fmt(r.ackAt) : '', r.ackVersion ? `v${r.ackVersion}` : '', r.user.platform, `${r.user.appVersion}(${r.user.build})`]);
+    download(`${a!.name.replace(/[^\w-]+/g, '_')}_recipients.csv`, toCsv([head, ...body]));
+    toast.success(`Exported ${list.length.toLocaleString()} rows`, { description: 'CSV opens in Excel.' });
+  }
+
+  const statusActions = (
+    <>
+      {canPause && <Button size="sm" icon={<Pause size={14} />} onClick={() => setModal('pause')}>Pause</Button>}
+      {canResume && <Button size="sm" icon={<Play size={14} />} onClick={() => setModal('resume')}>Resume</Button>}
+      {canManage && role.can.edit && !['cancelled', 'expired'].includes(eff) && <Button size="sm" variant="primary" icon={<Pencil size={14} />} onClick={() => onEdit(a.id)}>Edit</Button>}
+      <MenuRoot trigger={<Button size="sm" aria-label="More actions" icon={<MoreHorizontal size={15} />} />}>
+        <MenuItem icon={<Copy size={14} />} disabled={!role.can.create} onSelect={() => { const c = actions.duplicate(a.id); if (c) { toast.success('Duplicated as a draft'); onEdit(c.id); } }}>Duplicate</MenuItem>
+        <MenuItem icon={<Bookmark size={14} />} disabled={!role.can.create} onSelect={() => { setNote(a.name); setModal('template'); }}>Save as template</MenuItem>
+        <MenuItem icon={<Download size={14} />} disabled={!role.can.export} onSelect={() => exportRecipients(rows)}>Export recipients</MenuItem>
+        <MenuSep />
+        <MenuItem icon={<Ban size={14} />} danger disabled={!canCancel} onSelect={() => { setNote(''); setModal('cancel'); }}>Cancel announcement</MenuItem>
+      </MenuRoot>
+    </>
+  );
+
+  return (
+    <div className="lp-scope lp-scroll h-full overflow-y-auto bg-lp-canvas text-lp-ink">
+      <div className="mx-auto max-w-[1280px] px-6 py-5">
+        <button onClick={onBack} className="mb-3 inline-flex items-center gap-1.5 text-[12.5px] text-lp-ink-2 hover:text-lp-brand"><ArrowLeft size={14} />Announcements</button>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="mt-0.5 inline-flex size-[40px] shrink-0 items-center justify-center rounded-[8px] bg-lp-brand-tint text-lp-brand"><AnnIcon name={a.appearance.icon} size={19} /></span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-[19px] font-semibold text-lp-ink">{a.name || 'Untitled'}</h2>
+                <Badge tone={STATUS_META[eff].tone} dot>{STATUS_META[eff].label}</Badge>
+                <Badge tone="brand">{TYPE_META[a.type].label}</Badge>
+                <Badge tone={PRIORITY_META[a.priority].tone}>{PRIORITY_META[a.priority].label}</Badge>
+              </div>
+              <p className="mt-1 text-[12.5px] text-lp-ink-2">{windowText(a)} · {audienceSummary(a.audience)} · by {a.createdBy}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">{statusActions}</div>
+        </div>
+
+        {outOfScope && <Note className="mt-4" tone="mute" icon={<Lock size={14} />}>Created outside your scope ({role.scopeLabel}). You can view results for your users, but not change it.</Note>}
+        {pendingApproval && (
+          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[6px] border border-lp-violet/30 bg-lp-violet-soft px-4 py-3">
+            <ShieldCheck size={18} className="text-lp-violet" />
+            <div className="min-w-0 flex-1 text-[12.5px] text-lp-ink">
+              <b>Waiting for approval</b> · requested by {a.approval?.requestedBy} {a.approval ? fmt(a.approval.requestedAt) : ''} · {approvalReasons(a, s.settings).join(', ') || 'policy'}
+            </div>
+            {role.can.approve
+              ? <><Button size="sm" icon={<ShieldX size={14} />} onClick={() => { setNote(''); setModal('reject'); }}>Reject</Button><Button size="sm" variant="primary" icon={<ShieldCheck size={14} />} onClick={() => { setNote(''); setModal('approve'); }}>Approve & publish</Button></>
+              : <span className="text-[12px] text-lp-ink-2">Only approvers can decide.</span>}
+          </div>
+        )}
+        {a.approval?.decision === 'rejected' && a.status === 'draft' && <Note className="mt-4" tone="bad" icon={<ShieldX size={14} />} title={`Rejected by ${a.approval.decidedBy}`}>{a.approval.note || 'No note left.'}</Note>}
+
+        <div role="tablist" className="mt-5 flex gap-1 border-b border-lp-line">
+          {([['performance', 'Performance'], ['recipients', `Recipients · ${m.targeted.toLocaleString()}`], ['config', 'Configuration'], ['log', 'Delivery log'], ['activity', 'Activity']] as [Tab, string][]).map(([k, l]) => (
+            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+              className={cx('-mb-px border-b-2 px-3 py-2.5 text-[13px] transition-colors', tab === k ? 'border-lp-brand font-semibold text-lp-brand' : 'border-transparent text-lp-ink-2 hover:text-lp-ink')}>{l}</button>
+          ))}
+          <span className="ms-auto self-center"><SimTag /></span>
+        </div>
+
+        <div className="py-5">
+          {tab === 'performance' && <Performance a={a} rows={rows} />}
+          {tab === 'recipients' && (role.can.recipients ? <Recipients a={a} rows={rows} onExport={role.can.export ? exportRecipients : undefined} /> : <Empty icon={<Lock size={18} />} title="Recipient details are restricted">Your role can see totals but not individual recipients.</Empty>)}
+          {tab === 'config' && <Config a={a} />}
+          {tab === 'log' && <DeliveryLog a={a} rows={rows} />}
+          {tab === 'activity' && <Activity a={a} />}
+        </div>
+      </div>
+
+      <Modal open={modal === 'pause'} onOpenChange={(v) => !v && setModal(null)} title="Pause this announcement?"
+        description="It disappears from devices at their next app open. Recipients, stats and settings are kept, and you can resume any time."
+        footer={<><Button variant="ghost" onClick={() => setModal(null)}>Keep live</Button><Button variant="primary" onClick={() => { actions.setStatus(a.id, 'paused', note || undefined); setModal(null); toast.success('Paused'); }}>Pause</Button></>}>
+        <ul className="list-disc space-y-1 ps-5 text-[12.5px] text-lp-ink-2"><li>Pushes already sent stay on lock screens.</li><li>Inbox copies stay in users’ Notifications.</li>{a.type === 'policy' && <li>Acknowledgements already recorded are kept; reminders stop while paused.</li>}{a.type === 'password_expiry' && <li>The trigger keeps running but delivers nothing while paused.</li>}</ul>
+        <Field label="Reason (optional, logged)" className="mt-3"><Input value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+      </Modal>
+      <Modal open={modal === 'resume'} onOpenChange={(v) => !v && setModal(null)} title="Resume this announcement?"
+        description={`It becomes visible again for eligible users at their next app open${windowOf(a).end && windowOf(a).end! < Date.now() ? '. Its end date has passed, so it will expire immediately.' : '.'}`}
+        footer={<><Button variant="ghost" onClick={() => setModal(null)}>Not now</Button><Button variant="primary" onClick={() => { actions.setStatus(a.id, 'active'); setModal(null); toast.success('Resumed'); }}>Resume</Button></>}>
+        <p className="text-[12.5px] text-lp-ink-2">People who dismissed it keep their dismissal. Nobody receives a second push.</p>
+      </Modal>
+      <Modal open={modal === 'cancel'} onOpenChange={(v) => !v && setModal(null)} title="Cancel this announcement?"
+        description="Cancelling is permanent. It is cleared from every device at the next app open and can’t be resumed. Duplicate it if you need it again."
+        footer={<><Button variant="ghost" onClick={() => setModal(null)}>Keep it</Button><Button variant="danger" disabled={!note.trim()} onClick={() => { actions.setStatus(a.id, 'cancelled', note); setModal(null); toast.success('Cancelled'); }}>Cancel announcement</Button></>}>
+        <Field label="Reason" hint="Required. Shown in the activity log."><Textarea autoFocus rows={2} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+      </Modal>
+      <Modal open={modal === 'template'} onOpenChange={(v) => !v && setModal(null)} title="Save as template" description="Keeps type, content, look, button and behavior."
+        footer={<><Button variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button variant="primary" disabled={!note.trim()} onClick={() => { actions.templateFrom(a, note.trim(), `From “${a.name}”`); setModal(null); toast.success('Template saved'); }}>Save template</Button></>}>
+        <Field label="Template name"><Input autoFocus value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+      </Modal>
+      <Modal open={modal === 'approve' || modal === 'reject'} onOpenChange={(v) => !v && setModal(null)} title={modal === 'approve' ? 'Approve and publish?' : 'Reject this announcement?'}
+        description={modal === 'approve' ? 'It goes live at its scheduled time for the full audience.' : 'It returns to the author as a draft with your note.'}
+        footer={<><Button variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button variant={modal === 'approve' ? 'primary' : 'danger'} disabled={modal === 'reject' && !note.trim()} onClick={() => { actions.decide(a.id, modal === 'approve' ? 'approved' : 'rejected', note.trim()); setModal(null); toast.success(modal === 'approve' ? 'Approved' : 'Rejected'); }}>{modal === 'approve' ? 'Approve & publish' : 'Reject'}</Button></>}>
+        <Field label={modal === 'approve' ? 'Note (optional)' : 'What should change?'}><Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+      </Modal>
+    </div>
+  );
+}
+
+// ---------------- Performance ----------------
+function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: 'bad' | 'warn' | 'ok' }) {
+  return (
+    <div className="min-w-0 border-lp-line px-4 py-3 [&:not(:last-child)]:border-r">
+      <p className="truncate text-[11.5px] text-lp-ink-3">{label}</p>
+      <p className={cx('mt-1 text-[20px] font-semibold leading-none tabular-nums', tone === 'bad' ? 'text-lp-bad' : tone === 'warn' ? 'text-lp-warn' : 'text-lp-ink')}>{value}</p>
+      {sub && <p className="mt-1 text-[11px] text-lp-ink-3">{sub}</p>}
+    </div>
+  );
+}
+
+function Performance({ a, rows }: { a: Announcement; rows: RecRow[] }) {
+  const m = metrics(rows);
+  const data = series(rows, a);
+  const [dim, setDim] = useState<'channel' | 'region' | 'platform' | 'hierarchyType' | 'opco'>('channel');
+  const bd = breakdown(rows, dim);
+  const isPolicy = a.type === 'policy' && a.policy.requiresAck;
+  const hasAction = a.primaryAction.kind !== 'none';
+  const actLabel = a.primaryAction.label.en || ACTION_META[a.primaryAction.kind].label;
+  const started = rows.some((r) => r.state !== 'queued');
+  if (!started) {
+    return <Empty icon={<BarChart3 size={18} />} title="No delivery data yet">{a.status === 'draft' ? 'This is a draft. Publish it to start collecting results.' : a.status === 'in_review' ? 'Results start after it is approved and goes live.' : `It goes live ${windowText(a).split('→')[0].trim()}, and ${m.targeted.toLocaleString()} recipients are queued.`}</Empty>;
+  }
+
+  const stats: { label: string; value: string; sub?: string; tone?: 'bad' | 'warn' | 'ok' }[] = [];
+  stats.push({ label: a.type === 'password_expiry' ? 'In window' : 'Targeted', value: m.targeted.toLocaleString() });
+  stats.push({ label: 'Delivered', value: m.delivered.toLocaleString(), sub: m.targeted ? pct(m.delivered / m.targeted) : undefined });
+  if (isPolicy) {
+    stats.push({ label: 'Acknowledged', value: m.acknowledged.toLocaleString(), sub: `${pct(m.ackRate)} acknowledgement rate`, tone: 'ok' });
+    stats.push({ label: 'Pending · seen', value: m.pendingSeen.toLocaleString(), tone: 'warn' });
+    stats.push({ label: 'Pending · not opened', value: m.pendingNotOpened.toLocaleString(), tone: 'warn' });
+    stats.push({ label: 'Overdue', value: m.overdue.toLocaleString(), tone: m.overdue ? 'bad' : undefined });
+  } else {
+    stats.push({ label: 'Unique views', value: m.views.toLocaleString(), sub: `${pct(m.viewRate)} view rate` });
+    stats.push({ label: 'Unread', value: m.unread.toLocaleString() });
+    if (hasAction) stats.push({ label: `Tapped “${actLabel}”`, value: m.clicks.toLocaleString(), sub: `${pct(m.ctr)} click-through` });
+    if (a.type === 'new_feature' || a.type === 'password_expiry' || a.behavior.clearOnTap) stats.push({ label: a.type === 'password_expiry' ? 'Changed password' : 'Cleared after action', value: m.cleared.toLocaleString() });
+    if (a.behavior.dismissal === 'dismissible') stats.push({ label: 'Dismissed', value: m.dismissed.toLocaleString() });
+  }
+  stats.push({ label: 'Delivery failures', value: m.failed.toLocaleString(), tone: m.failed ? 'bad' : undefined });
+
+  const funnel = isPolicy
+    ? [{ l: 'Targeted', v: m.targeted }, { l: 'Delivered', v: m.delivered }, { l: 'Seen', v: m.views }, { l: 'Acknowledged', v: m.acknowledged }]
+    : [{ l: 'Targeted', v: m.targeted }, { l: 'Delivered', v: m.delivered }, { l: 'Viewed', v: m.views }, ...(hasAction ? [{ l: 'Tapped', v: m.clicks }] : [])];
+  const lineKeys = [{ k: 'views', l: 'Views', c: 'var(--lp-s1)' }, ...(isPolicy ? [{ k: 'acks', l: 'Acknowledgements', c: 'var(--lp-s2)' }] : hasAction ? [{ k: 'clicks', l: 'Button taps', c: 'var(--lp-s2)' }] : []), ...(a.behavior.dismissal === 'dismissible' ? [{ k: 'dismissals', l: 'Dismissals', c: 'var(--lp-s3)' }] : [])];
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid overflow-hidden rounded-[6px] border border-lp-line bg-lp-surface" style={{ gridTemplateColumns: `repeat(${Math.min(stats.length, 7)}, minmax(0,1fr))` }}>
+        {stats.slice(0, 7).map((st) => <Stat key={st.label} {...st} />)}
+      </div>
+      {a.type === 'new_feature' && <Note tone="info" icon={<Info size={14} />}>“Tapped” counts button taps. Whether people actually used {linkLabel(a.feature.linkType)} needs a feature-used event from the app (backend prerequisite).</Note>}
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <Panel title="Engagement over time" description="Per day since it went live.">
+          {data.length > 1 ? (
+            <>
+              <div className="mb-2 flex flex-wrap gap-4" aria-hidden>{lineKeys.map((k) => <span key={k.k} className="inline-flex items-center gap-1.5 text-[12px] text-lp-ink-2"><span className="h-[3px] w-[14px] rounded-full" style={{ background: k.c }} />{k.l}</span>)}</div>
+              <div className="h-[230px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={data} margin={{ top: 6, right: 8, bottom: 0, left: -12 }}>
+                    <CartesianGrid stroke="var(--lp-grid)" vertical={false} />
+                    <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--lp-ink-3)' }} tickLine={false} axisLine={{ stroke: 'var(--lp-line)' }} minTickGap={18} />
+                    <YAxis tick={{ fontSize: 11, fill: 'var(--lp-ink-3)' }} tickLine={false} axisLine={false} allowDecimals={false} />
+                    <RTooltip cursor={{ stroke: 'var(--lp-line-strong)' }} contentStyle={{ background: 'var(--lp-surface)', border: '1px solid var(--lp-line)', borderRadius: 6, fontSize: 12, color: 'var(--lp-ink)' }} labelStyle={{ color: 'var(--lp-ink)', fontWeight: 600 }} />
+                    {lineKeys.map((k) => <Line key={k.k} type="monotone" dataKey={k.k} name={k.l} stroke={k.c} strokeWidth={2} dot={false} activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--lp-surface)' }} />)}
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </>
+          ) : <p className="py-10 text-center text-[12.5px] text-lp-ink-3">Less than a day of data. The trend appears after the first full day.</p>}
+        </Panel>
+        <Panel title={isPolicy ? 'Acknowledgement funnel' : 'Delivery funnel'} description="Share of the step before.">
+          <div className="flex flex-col gap-3">
+            {funnel.map((f, i) => (
+              <div key={f.l}>
+                <div className="mb-1 flex items-baseline justify-between text-[12.5px]"><span className="text-lp-ink">{f.l}</span><span className="tabular-nums text-lp-ink-2"><b className="text-lp-ink">{f.v.toLocaleString()}</b>{i > 0 && funnel[i - 1].v ? ` · ${pct(f.v / funnel[i - 1].v)}` : ''}</span></div>
+                <div className="h-[10px] overflow-hidden rounded-[3px] bg-lp-surface-3"><div className="h-full rounded-[3px] bg-lp-brand transition-[width] duration-700" style={{ width: `${funnel[0].v ? (f.v / funnel[0].v) * 100 : 0}%` }} /></div>
+              </div>
+            ))}
+          </div>
+        </Panel>
+      </div>
+
+      <Panel title="Where it lands" description={isPolicy ? 'Acknowledgement rate by segment.' : 'View rate by segment.'}
+        actions={<Segmented size="sm" value={dim} onChange={setDim} ariaLabel="Breakdown" options={[{ value: 'channel', label: 'Channel' }, { value: 'region', label: 'Region' }, { value: 'platform', label: 'Platform' }, { value: 'hierarchyType', label: 'Hierarchy' }, { value: 'opco', label: 'OpCo' }]} />}>
+        <table className="w-full text-[12.5px]">
+          <thead><tr className="text-left text-[11.5px] text-lp-ink-3"><th className="pb-2 font-medium">Segment</th><th className="pb-2 text-right font-medium">Recipients</th><th className="w-[45%] pb-2 pl-6 font-medium">{isPolicy ? 'Acknowledged' : 'Viewed'}</th><th className="pb-2 text-right font-medium">{isPolicy ? 'Acknowledged' : hasAction ? 'Click-through' : 'Views'}</th></tr></thead>
+          <tbody>
+            {bd.map((r) => {
+              const rate = r.targeted ? (isPolicy ? r.acks : r.views) / r.targeted : 0;
+              return (
+                <tr key={r.key} className="border-t border-lp-line">
+                  <td className="py-2 font-medium text-lp-ink">{r.key === 'ios' ? 'iOS' : r.key.charAt(0).toUpperCase() + r.key.slice(1)}</td>
+                  <td className="py-2 text-right tabular-nums text-lp-ink-2">{r.targeted.toLocaleString()}</td>
+                  <td className="py-2 pl-6"><Tip label={`${pct(rate)} of ${r.targeted.toLocaleString()}`}><div className="flex items-center gap-2"><div className="h-[8px] flex-1 overflow-hidden rounded-[3px] bg-lp-surface-3"><div className="h-full rounded-[3px] bg-lp-brand" style={{ width: `${rate * 100}%` }} /></div><span className="w-[38px] text-right tabular-nums text-lp-ink">{pct(rate)}</span></div></Tip></td>
+                  <td className="py-2 text-right tabular-nums text-lp-ink-2">{isPolicy ? r.acks.toLocaleString() : hasAction ? (r.views ? pct(r.clicks / r.views) : '—') : r.views.toLocaleString()}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </Panel>
+    </div>
+  );
+}
+
+// ---------------- Recipients ----------------
+function Recipients({ a, rows, onExport }: { a: Announcement; rows: RecRow[]; onExport?: (r: RecRow[]) => void }) {
+  const [state, setState] = useState<RecState | 'all'>('all');
+  const [q, setQ] = useState('');
+  const [page, setPage] = useState(0);
+  const counts = useMemo(() => { const c: Partial<Record<RecState, number>> = {}; rows.forEach((r) => { c[r.state] = (c[r.state] ?? 0) + 1; }); return c; }, [rows]);
+  const filtered = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    return rows.filter((r) => (state === 'all' || r.state === state) && (!s || r.user.name.toLowerCase().includes(s) || r.user.msisdn.includes(s) || r.user.id.toLowerCase().includes(s)));
+  }, [rows, state, q]);
+  const per = 15; const pages = Math.max(1, Math.ceil(filtered.length / per));
+  const view = filtered.slice(page * per, page * per + per);
+  const isPolicy = a.type === 'policy';
+  const states = (Object.keys(REC_STATE) as RecState[]).filter((k) => counts[k]);
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <button onClick={() => { setState('all'); setPage(0); }} className={cx('h-[28px] rounded-full border px-3 text-[12px]', state === 'all' ? 'border-lp-brand bg-lp-brand text-lp-brand-ink' : 'border-lp-line bg-lp-surface text-lp-ink-2')}>All <span className="tabular-nums opacity-80">{rows.length.toLocaleString()}</span></button>
+        {states.map((k) => (
+          <button key={k} onClick={() => { setState(k); setPage(0); }} className={cx('h-[28px] rounded-full border px-3 text-[12px]', state === k ? 'border-lp-brand bg-lp-brand text-lp-brand-ink' : 'border-lp-line bg-lp-surface text-lp-ink-2 hover:border-lp-line-strong')}>
+            {REC_STATE[k].label} <span className="tabular-nums opacity-80">{counts[k]!.toLocaleString()}</span>
+          </button>
+        ))}
+        <div className="relative ms-auto">
+          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lp-ink-3" />
+          <Input aria-label="Search recipients" placeholder="Name, number or ID" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} className="w-[230px] pl-9" />
+        </div>
+        {onExport && <Button icon={<Download size={14} />} onClick={() => onExport(filtered)}>Export to Excel</Button>}
+      </div>
+      <div className="overflow-x-auto rounded-[6px] border border-lp-line bg-lp-surface">
+        <table className="w-full min-w-[960px] text-[12.5px]">
+          <thead><tr className="bg-lp-head text-left text-[12px] text-lp-ink">
+            {['User', 'Channel', 'State', 'First shown', isPolicy ? 'Acknowledged at' : 'Dismissed', isPolicy ? 'Policy version' : 'Button tapped', 'Platform · app'].map((h) => <th key={h} className="px-4 py-2.5 font-medium">{h}</th>)}
+          </tr></thead>
+          <tbody>
+            {view.map((r) => (
+              <tr key={r.user.id} className="border-t border-lp-line hover:bg-lp-brand-tint">
+                <td className="px-4 py-2.5"><p className="font-medium text-lp-ink">{r.user.name}</p><p className="text-[11px] text-lp-ink-3">{r.user.id} · {r.user.msisdn}</p></td>
+                <td className="px-4 py-2.5 text-lp-ink-2">{r.user.channel}</td>
+                <td className="px-4 py-2.5"><Tip label={r.failReason ?? REC_STATE[r.state].label}><span><Badge tone={REC_STATE[r.state].tone}>{REC_STATE[r.state].label}</Badge></span></Tip></td>
+                <td className="px-4 py-2.5 tabular-nums text-lp-ink-2">{r.shownAt ? fmt(r.shownAt) : '—'}</td>
+                <td className="px-4 py-2.5 tabular-nums text-lp-ink-2">{isPolicy ? (r.ackAt ? fmt(r.ackAt) : '—') : r.dismissedAt ? fmt(r.dismissedAt) : '—'}</td>
+                <td className="px-4 py-2.5 tabular-nums text-lp-ink-2">{isPolicy ? (r.ackVersion ? `v${r.ackVersion}` : `v${a.policy.version}`) : r.tappedAt ? fmt(r.tappedAt) : '—'}</td>
+                <td className="px-4 py-2.5 text-lp-ink-2">{r.user.platform === 'ios' ? 'iOS' : r.user.platform[0].toUpperCase() + r.user.platform.slice(1)} · {r.user.appVersion}</td>
+              </tr>
+            ))}
+            {view.length === 0 && <tr><td colSpan={7} className="px-4 py-10 text-center text-lp-ink-3">No recipients in this state{q ? ` matching “${q}”` : ''}.</td></tr>}
+          </tbody>
+        </table>
+        <div className="flex items-center justify-between border-t border-lp-line px-4 py-2.5 text-[12px] text-lp-ink-3">
+          <span>Showing {filtered.length ? page * per + 1 : 0}–{Math.min(filtered.length, page * per + per)} of {filtered.length.toLocaleString()}</span>
+          <span className="flex gap-2"><Button size="sm" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button><Button size="sm" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Next</Button></span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------- Configuration ----------------
+function Config({ a }: { a: Announcement }) {
+  const [lang, setLang] = useState<Lang>('en');
+  const [dark, setDark] = useState(false);
+  return (
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid gap-4 md:grid-cols-2">
+        <Panel title="Content">
+          <Kv k="Title">{a.title.en || a.title.ar || '—'}</Kv>
+          <Kv k="Arabic"><span dir="rtl">{a.title.ar || 'Falls back to English'}</span></Kv>
+          <Kv k="Category">{a.category.replace('_', ' ')}</Kv>
+          <Kv k="Button">{a.primaryAction.kind === 'none' ? 'None' : `${a.primaryAction.label.en} → ${a.primaryAction.kind === 'screen' ? linkLabel(a.primaryAction.linkType) : ACTION_META[a.primaryAction.kind].label}`}</Kv>
+        </Panel>
+        <Panel title="Look">
+          <Kv k="Presentation">{FORMAT_META[a.appearance.format].label}</Kv>
+          <Kv k="Style">{a.appearance.style}</Kv>
+          <Kv k="Priority">{PRIORITY_META[a.priority].label}</Kv>
+        </Panel>
+        <Panel title="Audience">
+          <Kv k="Who">{audienceSummary(a.audience)}</Kv>
+          {a.audience.mode === 'filter' && <Kv k="Rules">{a.audience.rules.length}</Kv>}
+          <Kv k="Platforms">{(['android', 'ios', 'huawei'] as const).filter((p) => a.audience.platforms[p].enabled).map((p) => `${p === 'ios' ? 'iOS' : p} ${a.audience.platforms[p].minVersion || 'any'}${a.audience.platforms[p].minBuild ? `(${a.audience.platforms[p].minBuild})` : ''}`).join(', ') || 'All'}</Kv>
+        </Panel>
+        <Panel title="Schedule & delivery">
+          <Kv k="Window">{windowText(a)}</Kv>
+          <Kv k="Channels">{(['banner', 'push', 'inbox', 'sms', 'email'] as const).filter((k) => k === 'banner' ? a.channels.banner : a.channels[k].enabled).map((k) => CHANNEL_META[k].label).join(', ')}</Kv>
+          <Kv k="Force send">{a.channels.forceSend ? 'Yes' : 'No'}</Kv>
+        </Panel>
+        <Panel title="Behavior" className="md:col-span-2">
+          <div className="grid gap-x-8 md:grid-cols-2">
+            <Kv k="Dismissal">{DISMISS_META[a.behavior.dismissal].label}</Kv>
+            <Kv k="Frequency">{FREQUENCY_META[a.behavior.frequency]}</Kv>
+            <Kv k="Ends">{ENDS_META[a.behavior.ends]}</Kv>
+            <Kv k="Where">{a.behavior.placements.map(placementLabel).join(', ')}</Kv>
+            <Kv k="Clear when not matching">{a.behavior.clearWhenNotMatching ? 'Yes' : 'No'}</Kv>
+            <Kv k="Dedup">{a.behavior.dedup.enabled ? `${a.behavior.dedup.windowDays} day window` : 'Off'}</Kv>
+          </div>
+        </Panel>
+      </div>
+      <div className="flex flex-col items-center gap-3">
+        <div className="flex gap-2"><Segmented size="sm" value={lang} onChange={setLang} options={[{ value: 'en', label: 'EN' }, { value: 'ar', label: 'AR' }]} /><Segmented size="sm" value={dark ? 'd' : 'l'} onChange={(v) => setDark(v === 'd')} options={[{ value: 'l', label: 'Light' }, { value: 'd', label: 'Dark' }]} /></div>
+        <PhonePreview a={a} user={SAMPLE_USERS[0]} lang={lang} dark={dark} at={Date.now()} surface="inapp" placement={a.behavior.placements[0] ?? 'home_top'} />
+      </div>
+    </div>
+  );
+}
+
+// ---------------- Delivery log ----------------
+function DeliveryLog({ a, rows }: { a: Announcement; rows: RecRow[] }) {
+  const s = useNotif();
+  const [open, setOpen] = useState<string | null>(null);
+  const derived = useMemo(() => {
+    const out: { id: string; at: number; status: string; tone: 'ok' | 'bad' | 'mute' | 'info' | 'violet'; what: string; why: string[] }[] = [];
+    rows.filter((r) => r.state === 'failed').slice(0, 12).forEach((r) => out.push({ id: 'f' + r.user.id, at: r.deliveredAt ?? Date.now(), status: 'Failed', tone: 'bad', what: `${r.user.name} · push`, why: [`Resolved via recipient_partner_ids → ${r.user.partnerId}`, r.failReason ?? 'Unknown', 'Banner still shows at next app open'] }));
+    rows.filter((r) => r.state === 'cleared_not_matching' || r.state === 'cleared_action').slice(0, 8).forEach((r) => out.push({ id: 'c' + r.user.id, at: (r.tappedAt ?? r.shownAt ?? Date.now()) + 1000, status: 'Cleared', tone: 'info', what: `${r.user.name}`, why: [r.state === 'cleared_action' ? 'Button tapped and “clear after action” is on' : 'User no longer matches the filter (password changed)'] }));
+    rows.filter((r) => r.shownAt).slice(0, 14).forEach((r) => out.push({ id: 's' + r.user.id, at: r.deliveredAt!, status: 'Sent', tone: 'ok', what: `${r.user.name} · banner${a.channels.push.enabled ? ' + push' : ''}`, why: [`Matched: ${audienceSummary(a.audience)}`, `Platform ${r.user.platform} ${r.user.appVersion}(${r.user.build}) passes version rules`, a.behavior.dedup.enabled ? `Dedup: first delivery in ${a.behavior.dedup.windowDays}-day window` : 'Dedup off'] }));
+    return out.sort((x, y) => y.at - x.at);
+  }, [rows, a]);
+  const stored = s.logs.filter((l) => l.sourceId === a.id || l.reason.includes(a.name));
+  return (
+    <div className="overflow-hidden rounded-[6px] border border-lp-line bg-lp-surface">
+      <div className="border-b border-lp-line px-4 py-3 text-[12px] text-lp-ink-3">Each row explains why a delivery was sent, skipped, cleared or failed. Uses the shared Execution Logs.</div>
+      {[...stored.map((l) => ({ id: l.id, at: Date.parse(l.at), status: l.status[0].toUpperCase() + l.status.slice(1), tone: (l.status === 'failed' ? 'bad' : l.status === 'sent' ? 'ok' : l.status === 'cleared' ? 'info' : 'mute') as 'ok' | 'bad' | 'mute' | 'info', what: l.event, why: l.trace ?? [l.reason] })), ...derived].slice(0, 60).map((r) => (
+        <div key={r.id} className="border-b border-lp-line last:border-b-0">
+          <button onClick={() => setOpen(open === r.id ? null : r.id)} className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-[12.5px] hover:bg-lp-surface-2">
+            {open === r.id ? <ChevronDown size={14} className="text-lp-ink-3" /> : <ChevronRight size={14} className="text-lp-ink-3" />}
+            <span className="w-[120px] shrink-0 tabular-nums text-lp-ink-3">{fmt(r.at)}</span>
+            <Badge tone={r.tone}>{r.status}</Badge>
+            <span className="min-w-0 flex-1 truncate text-lp-ink">{r.what}</span>
+            <span className="text-[11.5px] text-lp-brand">Why?</span>
+          </button>
+          {open === r.id && <ol className="mb-2 ml-[52px] mr-4 list-decimal space-y-1 rounded-[5px] bg-lp-surface-2 py-2 pl-8 pr-3 text-[12px] text-lp-ink-2">{r.why.map((w, i) => <li key={i}>{w}</li>)}</ol>}
+        </div>
+      ))}
+      {derived.length + stored.length === 0 && <Empty title="Nothing delivered yet">Logs appear once it goes live.</Empty>}
+    </div>
+  );
+}
+
+function Activity({ a }: { a: Announcement }) {
+  const s = useNotif();
+  const list = s.audit.filter((e) => e.targetId === a.id);
+  return (
+    <ol className="relative ml-2 border-l border-lp-line">
+      {list.map((e) => (
+        <li key={e.id} className="mb-4 ml-5">
+          <span className="absolute -left-[5px] mt-1.5 size-[9px] rounded-full border-2 border-lp-surface bg-lp-brand" />
+          <p className="text-[13px] text-lp-ink"><b>{e.action}</b> · {e.actor} <span className="text-lp-ink-3">({e.role})</span></p>
+          <p className="text-[11.5px] text-lp-ink-3">{fmt(e.at)}{e.detail ? ` · ${e.detail}` : ''}</p>
+        </li>
+      ))}
+      {list.length === 0 && <li className="ml-5 text-[12.5px] text-lp-ink-3">No activity yet.</li>}
+    </ol>
+  );
+}

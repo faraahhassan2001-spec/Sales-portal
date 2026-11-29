@@ -14,7 +14,8 @@ import {
   Map,
   LayoutDashboard,
   UserCircle,
-  Palette
+  Palette,
+  Bell
 } from 'lucide-react';
 import logo from 'figma:asset/7a47870d2a1694273f16e4200d2c98592ab1c763.png';
 
@@ -26,7 +27,12 @@ const initialNavItems = [
   { icon: Gauge, label: 'KPI Builder' },
   { icon: FileText, label: 'SFTP File Manager' },
   { icon: Users, label: 'Users' },
-  { 
+  {
+    icon: Bell,
+    label: 'Notifications',
+    subItems: ['Announcements', 'Notification Templates', 'Triggers', 'Execution Logs', 'Notification Settings']
+  },
+  {
     icon: Briefcase, 
     label: 'Commission Engine', 
     subItems: [
