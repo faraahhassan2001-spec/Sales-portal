@@ -129,7 +129,7 @@ Textarea.displayName = 'Textarea';
 export function Select({ className, children, ...rest }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <select className={tw(inputCls, 'h-[36px] pl-3 pr-8 appearance-none bg-no-repeat bg-[right_10px_center] bg-[length:12px] cursor-pointer', className)}
-      style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}
+      style={{ backgroundColor: rest.disabled ? 'var(--lp-surface-2)' : 'var(--lp-surface)', backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}
       {...rest}>
       {children}
     </select>
