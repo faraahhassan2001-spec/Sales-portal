@@ -476,6 +476,8 @@ export function ActionsStep({ a, set, goContent }: StepProps & { goContent: () =
           ))}
         </div>
       </Field>
+      {act.kind !== 'none' && (
+      <div className="grid items-start gap-4 md:grid-cols-2">
       {mode === 'page' && (
         <Field label="Screen" hint="The page that opens when the button is tapped.">
           <Select aria-label="Screen" value={act.linkType ?? ''} onChange={(e) => setAct({ linkType: e.target.value || undefined })}>
@@ -503,9 +505,11 @@ export function ActionsStep({ a, set, goContent }: StepProps & { goContent: () =
           </Select>
         </Field>
       )}
+        <BilingualRow label="Button label" value={act.label} max={20} onChange={(v) => setAct({ label: v })} />
+      </div>
+      )}
       {act.kind !== 'none' && (
         <>
-          <BilingualRow label="Button label" value={act.label} max={20} onChange={(v) => setAct({ label: v })} />
           {act.kind === 'url' && <Field label="Web address"><Input value={act.url ?? ''} placeholder="https://" onChange={(e) => setAct({ url: e.target.value.trim() })} /></Field>}
           {act.kind === 'document' && (
             <Field label="Document">
