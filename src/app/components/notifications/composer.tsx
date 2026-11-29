@@ -201,14 +201,9 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
         <Segmented size="sm" value={lang} onChange={setLang} ariaLabel="Language" options={[{ value: 'en', label: 'EN' }, { value: 'ar', label: 'AR' }]} />
         <Segmented size="sm" value={dark ? 'dark' : 'light'} onChange={(v) => setDark(v === 'dark')} ariaLabel="Theme" options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
       </div>
-      <div className="grid grid-cols-2 gap-2">
-        <Select aria-label="Sample recipient" value={userId} onChange={(e) => setUserId(e.target.value)} className="!h-[30px] text-[12px]">
-          {SAMPLE_USERS.map((u) => <option key={u.id} value={u.id}>{u.firstName} · {u.msisdn}</option>)}
-        </Select>
-        <Select aria-label="Place in app" value={placement} onChange={(e) => setPlacement(e.target.value)} className="!h-[30px] text-[12px]" disabled={surface !== 'inapp'}>
-          {a.behavior.placements.map((p) => <option key={p} value={p}>{placementLabel(p)}</option>)}
-        </Select>
-      </div>
+      <Select aria-label="Sample recipient" value={userId} onChange={(e) => setUserId(e.target.value)} className="!h-[30px] text-[12px]">
+        {SAMPLE_USERS.map((u) => <option key={u.id} value={u.id}>{u.firstName} · {u.msisdn}</option>)}
+      </Select>
       <div className="flex justify-center py-1"><PhonePreview a={a} user={user} lang={lang} dark={dark} at={at} surface={surface} placement={placement} /></div>
       <p className={cx('flex items-start gap-1.5 text-[11.5px] leading-snug', vis.visible ? 'text-lp-ok' : 'text-lp-ink-3')}>
         {vis.visible ? <Eye size={13} className="mt-[1px] shrink-0" /> : <Info size={13} className="mt-[1px] shrink-0" />}{fmt(at, a.schedule.timezone)} · {vis.reason}
