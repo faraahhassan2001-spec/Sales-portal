@@ -10,7 +10,7 @@ import {
   QUIET_SCREENS, MODELS,
 } from './catalog';
 import {
-  maintenanceWindow, fmt, fmtTime, placeholdersFor, renderedLength, textLimits, contrast, localToUtc, DAY, windowOf, utcToLocal,
+  maintenanceWindow, fmt, fmtTime, placeholdersFor, renderedLength, textLimits, contrast, localToUtc, DAY, windowOf, utcToLocal, daysInRange,
 } from './engine';
 import { useNotif, actions } from './store';
 import { toArabic, autoLt } from './translate';
@@ -573,6 +573,14 @@ export function TimingStep({ a, set, overlaps }: StepProps & { overlaps: { a: An
     setS({ mode: 'scheduled', noEnd: false, recurrence: 'none', dailyHours: true, start: df ? `${df}T${tf || '00:00'}` : '', end: dt ? `${dt}T${tt || '23:59'}` : '' });
   const dateErr = dFrom && dTo && dTo < dFrom ? 'Must be on or after “Date From”.' : undefined;
   const timeErr = tFrom && tTo && tTo <= tFrom ? 'Must be after “Time From”.' : undefined;
+  // Weekdays that actually occur in the date range; the others can't be picked.
+  const available = daysInRange(dFrom, dTo) ?? ALL_DAYS;
+  const effective = days.filter((d) => available.includes(d));
+  const daysErr = days.length === 0 ? 'Choose at least one day.'
+    : effective.length === 0 ? 'None of the selected days fall between Date From and Date To.' : undefined;
+  const daysHint = effective.length === available.length
+    ? (available.length === 7 ? 'Shows every day in the date range.' : `Shows every day in the date range (${available.map((d) => DAY_NAMES[d]).join(', ')}).`)
+    : `Shows only on ${effective.map((d) => DAY_NAMES[d]).join(', ')}.`;
   return (
     <div className="flex flex-col gap-5">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -581,13 +589,17 @@ export function TimingStep({ a, set, overlaps }: StepProps & { overlaps: { a: An
         <Field label="Time From"><Input type="time" value={tFrom} onChange={(e) => setRange(dFrom, e.target.value, dTo, tTo)} /></Field>
         <Field label="Time To" error={timeErr}><Input type="time" value={tTo} onChange={(e) => setRange(dFrom, tFrom, dTo, e.target.value)} /></Field>
       </div>
-      <Field label="Days" hint={days.length === 7 ? 'Shows every day in the date range.' : `Shows only on ${days.map((d) => DAY_NAMES[d]).join(', ')}.`} error={days.length === 0 ? 'Choose at least one day.' : undefined}>
+      <Field label="Days" hint={daysHint} error={daysErr}>
         <div role="group" aria-label="Days" className="flex flex-wrap gap-1.5">
           {DAY_NAMES.map((n, d) => {
-            const on = days.includes(d);
+            const avail = available.includes(d);
+            const on = avail && days.includes(d);
             return (
-              <button key={n} type="button" aria-pressed={on} onClick={() => setS({ days: on ? days.filter((x) => x !== d) : [...days, d].sort() })}
-                className={cx('h-[34px] min-w-[52px] rounded-[6px] border px-3 text-[12.5px] font-medium transition-colors', on ? 'border-lp-brand bg-lp-brand-tint text-lp-brand' : 'border-lp-line bg-lp-surface text-lp-ink-2 hover:border-lp-line-strong')}>
+              <button key={n} type="button" aria-pressed={on} disabled={!avail} title={avail ? undefined : 'Not in the selected date range'}
+                onClick={() => setS({ days: days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort() })}
+                className={cx('h-[34px] min-w-[52px] rounded-[6px] border px-3 text-[12.5px] font-medium transition-colors',
+                  !avail ? 'cursor-not-allowed border-lp-line bg-lp-surface-2 text-lp-ink-3 opacity-60'
+                    : on ? 'border-lp-brand bg-lp-brand-tint text-lp-brand' : 'border-lp-line bg-lp-surface text-lp-ink-2 hover:border-lp-line-strong')}>
                 {n}
               </button>
             );

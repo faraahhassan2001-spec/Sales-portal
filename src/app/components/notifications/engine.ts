@@ -56,6 +56,16 @@ export function maintenanceWindow(a: Announcement) {
 }
 
 /** Absolute visibility window of an announcement. end === null means open-ended. */
+/** Weekdays (0 = Sun … 6 = Sat) that fall between two local 'YYYY-MM-DD…' dates, inclusive. null when a date is missing or the range is invalid. */
+export function daysInRange(start: string, end: string): number[] | null {
+  const s = Date.parse(`${(start || '').slice(0, 10)}T00:00:00Z`);
+  const e = Date.parse(`${(end || '').slice(0, 10)}T00:00:00Z`);
+  if (isNaN(s) || isNaN(e) || e < s) return null;
+  const out = new Set<number>();
+  for (let t = s; t <= e && out.size < 7; t += 86400000) out.add(new Date(t).getUTCDay());
+  return [...out].sort();
+}
+
 export function windowOf(a: Announcement): { start: number | null; end: number | null } {
   if (a.type === 'maintenance') {
     const w = maintenanceWindow(a);
@@ -383,6 +393,10 @@ export function validate(a: Announcement, ctx: { role: AdminRole; recipients: nu
       if (a.schedule.noEnd) add('timing', 'error', 'rec-noend', 'A recurring announcement needs an end time for each occurrence.');
     }
     if (a.schedule.days && a.schedule.days.length === 0) add('timing', 'error', 'days', 'Choose at least one day for it to show.');
+    else if (a.schedule.days && !a.schedule.noEnd) {
+      const inRange = daysInRange(a.schedule.start, a.schedule.end);
+      if (inRange && !a.schedule.days.some((d) => inRange.includes(d))) add('timing', 'error', 'days-range', 'None of the selected days fall between Date From and Date To.');
+    }
   }
 
   // behavior
