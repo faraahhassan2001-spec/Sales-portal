@@ -28,13 +28,12 @@ type Step = StepId | 'review';
 const STEPS: { id: Step; label: string; icon: React.ReactNode }[] = [
   { id: 'setup', label: 'Type & content', icon: <Settings2 size={15} /> },
   { id: 'audience', label: 'Audience', icon: <Users size={15} /> },
-  { id: 'timing', label: 'Schedule', icon: <CalendarClock size={15} /> },
   { id: 'behavior', label: 'Behavior', icon: <SlidersHorizontal size={15} /> },
   { id: 'delivery', label: 'Channels', icon: <Send size={15} /> },
   { id: 'review', label: 'Review & publish', icon: <ClipboardCheck size={15} /> },
 ];
 // Type, Content, Look and Button are sections of one merged first step.
-const MERGED: Step[] = ['setup', 'content', 'look', 'actions'];
+const MERGED: Step[] = ['setup', 'timing', 'content', 'look', 'actions'];
 const stepOf = (s: Step): Step => (MERGED.includes(s) ? 'setup' : s);
 
 interface Props {
@@ -313,6 +312,10 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
                 <SubSection id="sec-setup" title="Type & setup">
                   <SetupStep a={a} set={set} locked={false} onGoTrigger={onGoTrigger} onTypeChange={(t) => applyType(t)} />
                 </SubSection>
+                <SubSection id="sec-timing" title="Schedule"
+                  description={a.type === 'maintenance' ? 'When the card is visible, calculated from the maintenance window above.' : a.type === 'password_expiry' ? 'Runs automatically for each user before their password expires.' : 'When it goes live, how long it stays, and whether it repeats.'}>
+                  <TimingStep a={a} set={set} locked={locked} overlaps={overlaps} />
+                </SubSection>
                 <SubSection id="sec-content" title="Content" description="What users read. Write in English; Arabic is translated automatically.">
                   <ContentStep a={a} set={set} locked={locked} refs={stepRefs} insert={insert} />
                 </SubSection>
@@ -325,7 +328,6 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
               </Card>
             )}
             {step === 'audience' && <Card><SubSection title="Recipients"><AudienceEditor audience={a.audience} onChange={(aud) => set((x) => ({ ...x, audience: aud }))} role={role} type={a.type} result={audRes} /></SubSection></Card>}
-            {step === 'timing' && <Card><SubSection title="Timing"><TimingStep a={a} set={set} locked={locked} overlaps={overlaps} /></SubSection></Card>}
             {step === 'behavior' && <Card><SubSection title="Interaction & display"><BehaviorStep a={a} set={set} locked={locked} /></SubSection></Card>}
             {step === 'delivery' && <Card><SubSection title="Delivery channels"><DeliveryStep a={a} set={set} locked={locked} /></SubSection></Card>}
             {step === 'review' && <ReviewStep a={a} issues={issues} go={go} recipients={audRes.users.length} inWindow={inWindow} approvals={approvals} needsApproval={needsApproval} canApprove={role.can.approve} approvalOn={s.settings.approvalEnabled} onRecipients={() => setRecipientsOpen(true)} />}

@@ -542,10 +542,22 @@ export function TimingStep({ a, set, overlaps }: StepProps & { overlaps: { a: An
     const w = maintenanceWindow(a);
     return (
       <div className="flex flex-col gap-5">
-        <Note tone="info" icon={<Zap size={14} />} title={a.type === 'maintenance' ? 'Timing comes from the maintenance window' : 'Timing comes from each user’s record'}>
-          {a.type === 'maintenance' && w ? `Visible ${fmt(w.show, tz)} → removed ${fmt(w.end, tz)}. Change it in Setup.` : `Runs every day while the trigger is active, ${a.password.daysBefore} days before each user’s password expiry. Ends at the record date or when cleared.`}
+        {a.type === 'maintenance' ? (
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="Card appears"><Input readOnly value={w ? fmt(w.show, tz) : '—'} className="bg-lp-surface-2" /></Field>
+            <Field label="Card removed"><Input readOnly value={w ? fmt(w.end, tz) : '—'} className="bg-lp-surface-2" /></Field>
+            <Field label="Time zone"><Select value={tz} onChange={(e) => setS({ timezone: e.target.value })}>{TIMEZONES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</Select></Field>
+          </div>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="Starts"><Input readOnly value={`${a.password.daysBefore} days before expiry`} className="bg-lp-surface-2" /></Field>
+            <Field label="Ends"><Input readOnly value="At expiry or password change" className="bg-lp-surface-2" /></Field>
+            <Field label="Time zone"><Select value={tz} onChange={(e) => setS({ timezone: e.target.value })}>{TIMEZONES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</Select></Field>
+          </div>
+        )}
+        <Note tone="info" icon={<Zap size={14} />}>
+          {a.type === 'maintenance' ? 'Calculated automatically. Change the date, times or “Start showing” in the maintenance window above.' : `Runs every day while the trigger is active. Change the number of days in Automation above.`}
         </Note>
-        <Field label="Time zone" className="max-w-[280px]"><Select value={tz} onChange={(e) => setS({ timezone: e.target.value })}>{TIMEZONES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</Select></Field>
         <CoexistPanel overlaps={overlaps} />
       </div>
     );
