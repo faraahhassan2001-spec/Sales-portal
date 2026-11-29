@@ -115,7 +115,7 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
   const trigger = s.triggers.find((t) => t.id === a.password.triggerId);
   return (
     <div className="flex flex-col gap-6">
-      <Field label="Announcement type" hint={locked ? 'The type can’t change after publishing. Duplicate it to start a new one.' : 'Each type brings its own business logic. You can still adjust everything after.'}>
+      <Field label="Announcement type" hint="Each type brings its own business logic. You can still adjust everything after.">
         <div role="radiogroup" aria-label="Announcement type" className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
           {TYPE_ORDER.map((t) => {
             const m = TYPE_META[t]; const on = a.type === t;
