@@ -77,7 +77,9 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
   const [testOpen, setTestOpen] = useState(false);
   const [recipientsOpen, setRecipientsOpen] = useState(false);
 
-  const set = (fn: (x: Announcement) => Announcement) => setA((x) => fn(x));
+  // Until the admin edits something, switching type on a new draft needs no confirmation.
+  const userEdited = useRef(!isNew);
+  const set = (fn: (x: Announcement) => Announcement) => { userEdited.current = true; setA((x) => fn(x)); };
 
   // Draft autosave (silent). Live announcements need an explicit save with impact review.
   useEffect(() => {
@@ -328,7 +330,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
               </div>
             )}
 
-            {step === 'setup' && <SetupStep a={a} set={set} locked={locked} onGoTrigger={onGoTrigger} onTypeChange={(t) => setTypeSwitch(t)} />}
+            {step === 'setup' && <SetupStep a={a} set={set} locked={locked} onGoTrigger={onGoTrigger} onTypeChange={(t) => (userEdited.current ? setTypeSwitch(t) : applyType(t))} />}
             {step === 'content' && <ContentStep a={a} set={set} locked={locked} refs={stepRefs} insert={insert} />}
             {step === 'look' && <LookStep a={a} set={set} locked={locked} />}
             {step === 'actions' && <ActionsStep a={a} set={set} locked={locked} goContent={() => go('content')} />}

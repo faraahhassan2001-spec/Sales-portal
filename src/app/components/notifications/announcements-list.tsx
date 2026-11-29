@@ -130,9 +130,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
             <MenuItem icon={<RotateCcw size={14} />} disabled={!hasFilters} onSelect={clearFilters}>Clear filters</MenuItem>
           </MenuRoot>
           {role.can.create && (
-            <MenuRoot trigger={<button className="h-[32px] rounded-[4px] bg-lp-brand px-4 text-[13px] font-semibold text-lp-brand-ink shadow-sm transition-colors hover:bg-lp-brand-hover active:scale-[0.98]">Create</button>}>
-              {TYPE_ORDER.map((t) => <MenuItem key={t} icon={<AnnIcon name={TYPE_META[t].icon} size={14} />} hint={TYPE_META[t].automated ? 'Auto' : undefined} onSelect={() => onNew(t)}>{TYPE_META[t].label}</MenuItem>)}
-            </MenuRoot>
+            <button onClick={() => onNew()} className="h-[32px] rounded-[4px] bg-lp-brand px-4 text-[13px] font-semibold text-lp-brand-ink shadow-sm transition-colors hover:bg-lp-brand-hover active:scale-[0.98]">Create</button>
           )}
           <div className="ml-2 flex h-[24px] items-center gap-4 border-l border-lp-line pl-4">
             <span className="text-[12px] tabular-nums text-lp-ink-2">{from}-{to} / {filtered.length}</span>
