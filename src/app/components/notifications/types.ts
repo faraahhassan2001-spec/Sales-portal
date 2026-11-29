@@ -33,6 +33,8 @@ export type ActionKind =
 export interface AnnAction {
   kind: ActionKind;
   label: LText;
+  /** For kind 'details': open the details in a bottom sheet (default) or a new page. */
+  detailsView?: 'sheet' | 'page';
   linkType?: string;   // Link Type id (shared with push notifications)
   url?: string;
   documentId?: string;

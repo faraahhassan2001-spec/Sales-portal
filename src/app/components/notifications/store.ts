@@ -16,7 +16,12 @@ function load(): NotifState {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as NotifState;
-      if (parsed.version === VERSION && Array.isArray(parsed.announcements)) return parsed;
+      if (parsed.version === VERSION && Array.isArray(parsed.announcements)) {
+        // Messages are always a card pinned at the top of Home; only the tap action varies.
+        parsed.announcements = parsed.announcements.map((a) => (a.appearance.format === 'banner' ? a : { ...a, appearance: { ...a.appearance, format: 'banner' } }));
+        parsed.appearancePresets = (parsed.appearancePresets ?? []).map((p) => ({ ...p, appearance: { ...p.appearance, format: 'banner' } }));
+        return parsed;
+      }
     }
   } catch { /* storage unavailable: fall back to seed */ }
   return seedState();

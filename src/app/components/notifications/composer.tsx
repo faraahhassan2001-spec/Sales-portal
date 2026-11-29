@@ -314,9 +314,9 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
                   <SetupStep a={a} set={set} locked={false} onGoTrigger={onGoTrigger} onTypeChange={(t) => applyType(t)} />
                 </section>
                 {([
-                  { id: 'content', title: 'Content', hint: 'What users read. English first; Arabic is optional and falls back to English.', node: <ContentStep a={a} set={set} locked={locked} refs={stepRefs} insert={insert} /> },
-                  { id: 'look', title: 'Look', hint: 'How it appears on the phone. Presets keep it readable in light and dark mode.', node: <LookStep a={a} set={set} locked={locked} /> },
-                  { id: 'actions', title: 'Button', hint: 'What happens when users tap the button.', node: <ActionsStep a={a} set={set} locked={locked} goContent={() => go('content')} /> },
+                  { id: 'content', title: 'Content', hint: 'What users read. Write in English; Arabic is translated automatically.', node: <ContentStep a={a} set={set} locked={locked} refs={stepRefs} insert={insert} /> },
+                  { id: 'look', title: 'Look', hint: 'Style and icon of the pinned card. Presets keep it readable in light and dark mode.', node: <LookStep a={a} set={set} locked={locked} /> },
+                  { id: 'actions', title: 'Button', hint: 'What opens when users tap the card’s button: details in a bottom sheet, details on a new page, or a direct link.', node: <ActionsStep a={a} set={set} locked={locked} goContent={() => go('content')} /> },
                 ]).map((sec) => (
                   <section key={sec.id} id={`sec-${sec.id}`} className="mt-10 scroll-mt-4 border-t border-lp-line pt-8">
                     <h3 className="text-[15px] font-semibold text-lp-ink">{sec.title}</h3>

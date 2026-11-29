@@ -336,20 +336,7 @@ export function LookStep({ a, set }: StepProps) {
   const ratio = contrast(ap.custom.bg, ap.custom.fg);
   return (
     <div className="flex flex-col gap-6">
-      <Field label="Presentation" hint={FORMAT_META[ap.format].hint}>
-        <div role="radiogroup" aria-label="Presentation" className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-          {FORMAT_ORDER.map((f) => (
-            <button key={f} role="radio" aria-checked={ap.format === f} onClick={() => setAp({ format: f })}
-              className={cx('flex flex-col items-center gap-2 rounded-[6px] border px-2 py-3 transition-colors', ap.format === f ? 'border-lp-brand bg-lp-brand-tint ring-1 ring-lp-brand' : 'border-lp-line bg-lp-surface hover:border-lp-line-strong')}>
-              <FormatThumb f={f} active={ap.format === f} />
-              <span className="text-[12px] font-medium text-lp-ink">{FORMAT_META[f].label}</span>
-            </button>
-          ))}
-        </div>
-      </Field>
-      {ap.format === 'banner'
-        ? <Note tone="info" icon={<Info size={14} />}>App Banner sits at the top of Home, above other content. When several are live: Critical first, then by severity, then newest.</Note>
-        : <Note tone="mute" icon={<Info size={14} />}>{FORMAT_META[ap.format].label} is an extended format beyond the App Banner. {ap.format === 'popup' || ap.format === 'fullscreen' ? 'It is held back on transaction screens and limited per session.' : ''}</Note>}
+      <Note tone="info" icon={<Info size={14} />}>The message always appears as a card pinned at the top of Home. When several are live: Critical first, then by severity, then newest. What its button opens is set in the Button section.</Note>
 
       <Field label="Style">
         <div className="flex flex-wrap gap-2">
@@ -418,23 +405,52 @@ export function LookStep({ a, set }: StepProps) {
 }
 
 // ---------- 4. Actions ----------
-const ACTION_ORDER: ActionKind[] = ['none', 'details', 'screen', 'url', 'document', 'support', 'change_password', 'acknowledge'];
+// The message is always a pinned card; the button decides what opens on tap.
+type TapMode = 'none' | 'sheet' | 'page' | 'link' | 'ack';
+const LINK_KINDS: ActionKind[] = ['screen', 'url', 'document', 'support', 'change_password'];
+const TAP_MODES: { id: TapMode; label: string; hint: string }[] = [
+  { id: 'sheet', label: 'Details in a bottom sheet', hint: 'Tapping the button slides up a sheet with the details text.' },
+  { id: 'page', label: 'Details on a new page', hint: 'Tapping the button opens a full page with the details text.' },
+  { id: 'link', label: 'Direct link', hint: 'Tapping the button goes straight to an app screen, website or document.' },
+  { id: 'none', label: 'No button', hint: 'The card is read-only.' },
+  { id: 'ack', label: 'Acknowledge', hint: 'Opens the policy and records the user’s confirmation.' },
+];
+const modeOf = (k: ActionKind, view?: 'sheet' | 'page'): TapMode =>
+  k === 'none' ? 'none' : k === 'acknowledge' ? 'ack' : k === 'details' ? (view === 'page' ? 'page' : 'sheet') : 'link';
+
 export function ActionsStep({ a, set, goContent }: StepProps & { goContent: () => void }) {
   const act = a.primaryAction;
   const setAct = (patch: Partial<Announcement['primaryAction']>) => set((x) => ({ ...x, primaryAction: { ...x.primaryAction, ...patch } }));
-  const allowed = (k: ActionKind) => k !== 'acknowledge' || a.type === 'policy' || a.behavior.dismissal === 'ack';
+  const mode = modeOf(act.kind, act.detailsView);
+  const ackAllowed = a.type === 'policy' || a.behavior.dismissal === 'ack';
+  const modes = TAP_MODES.filter((m) => m.id !== 'ack' || ackAllowed);
+  const label = (fallback: string) => (act.label.en || act.label.ar ? act.label : autoLt(fallback));
+  function pick(m: TapMode) {
+    if (m === 'none') setAct({ kind: 'none' });
+    else if (m === 'sheet' || m === 'page') setAct({ kind: 'details', detailsView: m, label: label('Details') });
+    else if (m === 'ack') setAct({ kind: 'acknowledge', label: label('Acknowledge') });
+    else setAct({ kind: LINK_KINDS.includes(act.kind) ? act.kind : 'screen', label: label('Open') });
+  }
   return (
     <div className="flex flex-col gap-6">
-      <Field label="Button" hint="One clear action per announcement converts best.">
-        <div className="grid gap-2 sm:grid-cols-2">
-          {ACTION_ORDER.map((k) => (
-            <label key={k} className={cx('flex cursor-pointer items-start gap-2.5 rounded-[6px] border p-3 transition-colors', act.kind === k ? 'border-lp-brand bg-lp-brand-tint' : 'border-lp-line hover:border-lp-line-strong', !allowed(k) && 'cursor-not-allowed opacity-45')}>
-              <input type="radio" name="act" checked={act.kind === k} disabled={!allowed(k)} onChange={() => setAct({ kind: k, linkType: k === 'change_password' ? 'change_password' : act.linkType, label: act.label.en || act.label.ar ? act.label : autoLt(ACTION_META[k].label) })} className="mt-[2px] accent-[var(--lp-brand)]" />
-              <span><span className="block text-[13px] font-medium text-lp-ink">{ACTION_META[k].label}</span><span className="block text-[11.5px] leading-snug text-lp-ink-3">{ACTION_META[k].hint}{!allowed(k) ? ' Needs the acknowledgement dismissal mode.' : ''}</span></span>
-            </label>
+      <Field label="When the user taps the button">
+        <div role="radiogroup" aria-label="Button action" className="grid gap-2 sm:grid-cols-3">
+          {modes.map((m) => (
+            <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} onClick={() => pick(m.id)}
+              className={cx('flex flex-col items-start gap-1 rounded-[6px] border p-3 text-left transition-colors', mode === m.id ? 'border-lp-brand bg-lp-brand-tint ring-1 ring-lp-brand' : 'border-lp-line bg-lp-surface hover:border-lp-line-strong')}>
+              <span className="text-[13px] font-semibold text-lp-ink">{m.label}</span>
+              <span className="text-[11.5px] leading-snug text-lp-ink-3">{m.hint}</span>
+            </button>
           ))}
         </div>
       </Field>
+      {mode === 'link' && (
+        <Field label="Link to">
+          <Select value={act.kind} onChange={(e) => setAct({ kind: e.target.value as ActionKind, linkType: e.target.value === 'change_password' ? 'change_password' : act.linkType })}>
+            {LINK_KINDS.map((k) => <option key={k} value={k}>{ACTION_META[k].label}</option>)}
+          </Select>
+        </Field>
+      )}
       {act.kind !== 'none' && (
         <>
           <BilingualRow label="Button label" value={act.label} max={20} onChange={(v) => setAct({ label: v })} />
@@ -453,7 +469,7 @@ export function ActionsStep({ a, set, goContent }: StepProps & { goContent: () =
               </Select>
             </Field>
           )}
-          {act.kind === 'details' && <Note tone="info" icon={<Info size={14} />}>The bottom sheet shows the Details text from Content. <button className="font-semibold underline" onClick={goContent}>Edit details</button></Note>}
+          {act.kind === 'details' && <Note tone="info" icon={<Info size={14} />}>The {act.detailsView === 'page' ? 'new page' : 'bottom sheet'} shows the Details text from Content. <button className="font-semibold underline" onClick={goContent}>Edit details</button></Note>}
           <Toggle checked={a.behavior.clearOnTap} onChange={(v) => set((x) => ({ ...x, behavior: { ...x.behavior, clearOnTap: v } }))} label="Clear after the button is tapped" hint="Recorded as “Cleared after action”, separate from dismissals." />
         </>
       )}

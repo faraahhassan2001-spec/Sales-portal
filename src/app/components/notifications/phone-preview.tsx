@@ -99,6 +99,7 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
   const [dismissed, setDismissed] = useState(false);
   const [sheet, setSheet] = useState<null | 'details' | 'ack' | 'doc'>(null);
   const [screen, setScreen] = useState<string | null>(null);
+  const [detailsPage, setDetailsPage] = useState(false);
   const [acked, setAcked] = useState(false);
   const [checked, setChecked] = useState(false);
   const [cleared, setCleared] = useState<string | null>(null);
@@ -106,7 +107,7 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
 
   // Reset interactions when the configuration or simulated moment changes.
   const resetKey = `${a.id}|${a.appearance.format}|${a.behavior.dismissal}|${at}|${surface}|${placement}|${a.primaryAction.kind}`;
-  useEffect(() => { setDismissed(false); setSheet(null); setScreen(null); setAcked(false); setChecked(false); setCleared(null); setToast(null); }, [resetKey]);
+  useEffect(() => { setDismissed(false); setSheet(null); setScreen(null); setDetailsPage(false); setAcked(false); setChecked(false); setCleared(null); setToast(null); }, [resetKey]);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 3200); return () => clearTimeout(t); }, [toast]);
 
   const t = T[lang];
@@ -131,7 +132,7 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
 
   function onAction() {
     switch (act.kind) {
-      case 'details': setSheet('details'); break;
+      case 'details': if (act.detailsView === 'page') setDetailsPage(true); else setSheet('details'); break;
       case 'acknowledge': setSheet('ack'); break;
       case 'document': setSheet('doc'); break;
       case 'screen': case 'change_password': setScreen(linkLabel(act.kind === 'change_password' ? 'change_password' : act.linkType)); break;
@@ -184,7 +185,8 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
     </div>
   );
 
-  const fmt = a.appearance.format;
+  // The message is always a card pinned at the top of Home.
+  const fmt = 'banner' as Announcement['appearance']['format'];
   const placeIsCenter = placement === 'announcement_center';
   const featurePage = ['e_reload', 'orders', 'commission'].includes(placement);
 
@@ -372,6 +374,22 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
             </div>
           )}
 
+          {detailsPage && (
+            <div className="lp-rise absolute inset-x-0 bottom-0 top-[34px] z-50 flex flex-col" style={{ background: C.bg }}>
+              <div className="flex items-center gap-2 px-3 py-2.5" style={{ color: C.ink }}>
+                <button onClick={() => { setDetailsPage(false); if (a.behavior.clearOnTap) setCleared('Cleared after the button was tapped.'); }} aria-label={t.back} className="inline-flex size-[28px] items-center justify-center rounded-full" style={{ background: C.card }}><ChevronLeft size={15} className={rtl ? 'rotate-180' : ''} /></button>
+                <p className="truncate text-[13px] font-bold">{R(title.text)}</p>
+              </div>
+              <div className="lp-scroll flex-1 overflow-y-auto px-4 pb-6">
+                <div className="rounded-[12px] p-4" style={{ background: C.card, color: C.ink }}>
+                  <span className="mb-3 inline-flex size-[36px] items-center justify-center rounded-full" style={{ background: pal.bg }}><AnnIcon name={a.appearance.icon} size={17} color={pal.accent === '#FFFFFF' ? pal.fg : pal.accent} /></span>
+                  <p className="text-[15px] font-bold">{R(title.text)}</p>
+                  <p className="mb-3 mt-1 text-[11.5px] leading-snug" style={{ color: C.ink2 }}>{R(message.text)}</p>
+                  <RichText text={R(pickLang(a.details, lang).text || message.text)} className="space-y-1 text-[11.5px] leading-relaxed" />
+                </div>
+              </div>
+            </div>
+          )}
           {screen && (
             <div className="lp-rise absolute inset-x-0 bottom-0 top-[34px] z-50 flex flex-col" style={{ background: C.bg }}>
               <div className="flex items-center gap-2 px-3 py-2.5" style={{ color: C.ink }}>

@@ -191,7 +191,7 @@ export function seedState(): NotifState {
     primaryAction: { kind: 'document', label: lt('Read rules', 'اقرأ القواعد'), documentId: 'doc-q4' },
     ...by('Faisal Al-Otaibi', 'central_comms'),
   });
-  q4.appearance = { ...q4.appearance, format: 'card', icon: 'megaphone' };
+  q4.appearance = { ...q4.appearance, format: 'banner', icon: 'megaphone' };
   q4.schedule = { ...q4.schedule, mode: 'scheduled', start: local(-9), end: local(32), noEnd: false };
   q4.channels.push = { enabled: true, title: lt('Q4 commission rules are live'), body: lt('Open the app to see the new tiers.') };
   q4.channels.inbox = { enabled: true, title: lt('Q4 commission rules'), summary: lt('New tiers for postpaid and 5G routers.') };
@@ -204,7 +204,7 @@ export function seedState(): NotifState {
     primaryAction: { kind: 'url', label: lt('Sales kit', 'دليل البيع'), url: 'https://salespoint.lp/5g-router-kit' },
     ...by('Faisal Al-Otaibi', 'central_comms'),
   });
-  promo.appearance = { ...promo.appearance, format: 'card', style: 'promotion', icon: 'gift' };
+  promo.appearance = { ...promo.appearance, format: 'banner', style: 'promotion', icon: 'gift' };
   promo.audience.mode = 'groups'; promo.audience.groups = ['Retail champions', 'Store managers'];
   promo.schedule = { ...promo.schedule, mode: 'scheduled', start: local(-14), end: local(16), noEnd: false };
 
@@ -217,7 +217,7 @@ export function seedState(): NotifState {
     primaryAction: { kind: 'details', label: lt('See what’s new', 'شاهد الجديد') },
     ...by('Noura Al-Harbi'),
   });
-  release.appearance = { ...release.appearance, format: 'bottom_sheet', style: 'success', icon: 'sparkles' };
+  release.appearance = { ...release.appearance, format: 'banner', style: 'success', icon: 'sparkles' };
   release.schedule = { ...release.schedule, mode: 'scheduled', start: local(3), end: local(17), noEnd: false };
   release.behavior.placements = ['after_login'];
   release.behavior.frequency = 'once';
@@ -366,7 +366,7 @@ export function seedState(): NotifState {
     ],
     appearancePresets: [
       { id: 'ap-critical', name: 'Critical outage banner', appearance: { format: 'banner', style: 'critical', icon: 'wrench', custom: { bg: '#0B3A66', fg: '#FFFFFF', accent: '#FFD166' } } },
-      { id: 'ap-promo', name: 'Promotion card', appearance: { format: 'card', style: 'promotion', icon: 'gift', custom: { bg: '#0B3A66', fg: '#FFFFFF', accent: '#FFD166' } } },
+      { id: 'ap-promo', name: 'Promotion card', appearance: { format: 'banner', style: 'promotion', icon: 'gift', custom: { bg: '#0B3A66', fg: '#FFFFFF', accent: '#FFD166' } } },
     ],
     settings: {
       approvalEnabled: false,
