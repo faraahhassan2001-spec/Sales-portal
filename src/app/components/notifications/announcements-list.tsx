@@ -1,8 +1,8 @@
-// Announcement Center: overview, filters, list and timeline.
+// Announcement Center: overview, filters and list.
 import React, { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
-  Plus, Search, MoreHorizontal, Pencil, Copy, Pause, Play, Ban, Trash2, Bookmark, Eye, List, GanttChart, ArrowUpDown,
+  Plus, Search, MoreHorizontal, Pencil, Copy, Pause, Play, Ban, Trash2, Bookmark, Eye, ArrowUpDown,
   Smartphone, Bell, Inbox, MessageSquare, Mail, Megaphone, RotateCcw, Lock,
 } from 'lucide-react';
 import type { Announcement, AnnStatus, AnnType } from './types';
@@ -11,7 +11,7 @@ import { STATUS_META, TYPE_META, TYPE_ORDER, PRIORITY_META, ROLES_ADMIN } from '
 import { useNotif, actions, currentRole } from './store';
 import { windowText } from './composer';
 import {
-  Badge, Button, Input, Select, MenuRoot, MenuItem, MenuSep, Modal, Empty, Meter, cx, AnnIcon, Tip, SimTag, Segmented, Textarea, Field,
+  Badge, Button, Input, Select, MenuRoot, MenuItem, MenuSep, Modal, Empty, Meter, cx, AnnIcon, Tip, SimTag, Textarea, Field,
 } from './ui';
 
 type SortKey = 'updated' | 'start' | 'end' | 'priority' | 'name' | 'reach';
@@ -24,7 +24,6 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
   const [type, setType] = useState<AnnType | 'all'>('all');
   const [prio, setPrio] = useState<string>('all');
   const [sort, setSort] = useState<SortKey>('updated');
-  const [view, setView] = useState<'list' | 'timeline'>('list');
   const [confirm, setConfirm] = useState<null | { kind: 'cancel' | 'delete' | 'pause'; a: Announcement }>(null);
   const [reason, setReason] = useState('');
 
@@ -102,7 +101,6 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
           </div>
           {(q || type !== 'all' || prio !== 'all' || status !== 'all') && <Button variant="ghost" size="sm" icon={<RotateCcw size={13} />} onClick={() => { setQ(''); setType('all'); setPrio('all'); setStatus('all'); }}>Clear filters</Button>}
           <div className="ms-auto flex items-center gap-2">
-            <Segmented value={view} onChange={setView} ariaLabel="View" options={[{ value: 'list', label: <span className="inline-flex items-center gap-1.5"><List size={14} />List</span> }, { value: 'timeline', label: <span className="inline-flex items-center gap-1.5"><GanttChart size={14} />Timeline</span> }]} />
             {role.can.create && (
               <MenuRoot trigger={<Button variant="primary" icon={<Plus size={15} />}>New announcement</Button>}>
                 {TYPE_ORDER.map((t) => <MenuItem key={t} icon={<AnnIcon name={TYPE_META[t].icon} size={14} />} hint={TYPE_META[t].automated ? 'Auto' : undefined} onSelect={() => onNew(t)}>{TYPE_META[t].label}</MenuItem>)}
@@ -124,7 +122,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
           </span>
         </div>
 
-        {view === 'timeline' ? <Timeline items={filtered.map((e) => ({ a: e.a, eff: e.eff }))} onOpen={onOpen} /> : (
+        {(
           <div className="mt-3 overflow-x-auto rounded-[6px] border border-lp-line bg-lp-surface">
             <table className="w-full min-w-[1080px]">
               <thead>
@@ -229,48 +227,3 @@ function PerfCell({ a, m, eff }: { a: Announcement; m: ReturnType<typeof metrics
   );
 }
 
-function Timeline({ items, onOpen }: { items: { a: Announcement; eff: AnnStatus }[]; onOpen: (id: string) => void }) {
-  const now = Date.now();
-  const start = now - 7 * DAY; const days = 21; const end = start + days * DAY;
-  const dayLabels = Array.from({ length: days }, (_, i) => start + i * DAY);
-  const rows = items.filter((i) => !['draft', 'in_review'].includes(i.eff));
-  const tone: Partial<Record<AnnStatus, string>> = { active: 'bg-lp-brand', scheduled: 'bg-lp-info/60 border border-dashed border-lp-info', paused: 'bg-lp-warn/70', expired: 'bg-lp-mute/40', cancelled: 'bg-lp-bad/40' };
-  return (
-    <div className="mt-3 overflow-x-auto rounded-[6px] border border-lp-line bg-lp-surface">
-      <div className="min-w-[980px]">
-        <div className="grid border-b border-lp-line" style={{ gridTemplateColumns: `240px repeat(${days}, 1fr)` }}>
-          <div className="px-4 py-2 text-[11.5px] font-medium text-lp-ink-3">Announcement</div>
-          {dayLabels.map((d) => <div key={d} className={cx('py-2 text-center text-[10.5px] tabular-nums', Math.abs(d + DAY / 2 - now) < DAY / 2 ? 'font-bold text-lp-brand' : 'text-lp-ink-3')}>{fmt(d, 'Asia/Riyadh', { time: false }).split(' ')[0]}</div>)}
-        </div>
-        <div className="relative">
-          <div className="pointer-events-none absolute bottom-0 top-0 w-px bg-lp-bad" style={{ left: `calc(240px + (100% - 240px) * ${(now - start) / (end - start)})` }} aria-hidden />
-          {rows.map(({ a, eff }) => {
-            const w = windowOf(a);
-            const s0 = Math.max(start, w.start ?? start), e0 = Math.min(end, w.end ?? end);
-            const visible = e0 > s0;
-            return (
-              <button key={a.id} onClick={() => onOpen(a.id)} className="grid w-full items-center border-b border-lp-line text-left last:border-b-0 hover:bg-lp-brand-tint" style={{ gridTemplateColumns: `240px 1fr` }}>
-                <span className="flex min-w-0 items-center gap-2 px-4 py-2.5 text-[12.5px]"><AnnIcon name={a.appearance.icon} size={13} className="shrink-0 text-lp-ink-3" /><span className="truncate text-lp-ink">{a.name}</span></span>
-                <span className="relative block h-[36px]">
-                  {visible && (
-                    <Tip label={`${STATUS_META[eff].label} · ${windowText(a)}`}>
-                      <span className={cx('absolute top-1/2 flex h-[18px] -translate-y-1/2 items-center overflow-hidden rounded-[4px] px-1.5 text-[10.5px] font-medium text-white', tone[eff] ?? 'bg-lp-mute/40')}
-                        style={{ left: `${((s0 - start) / (end - start)) * 100}%`, width: `${Math.max(1.2, ((e0 - s0) / (end - start)) * 100)}%` }}>
-                        <span className="truncate">{PRIORITY_META[a.priority].rank >= 2 ? PRIORITY_META[a.priority].label : ''}</span>
-                      </span>
-                    </Tip>
-                  )}
-                </span>
-              </button>
-            );
-          })}
-          {rows.length === 0 && <p className="px-4 py-10 text-center text-[12.5px] text-lp-ink-3">Nothing scheduled in these three weeks.</p>}
-        </div>
-        <div className="flex flex-wrap gap-4 border-t border-lp-line px-4 py-2.5 text-[11.5px] text-lp-ink-2">
-          {(['active', 'scheduled', 'paused', 'expired', 'cancelled'] as AnnStatus[]).map((st) => <span key={st} className="inline-flex items-center gap-1.5"><span className={cx('h-[10px] w-[18px] rounded-[3px]', tone[st])} />{STATUS_META[st].label}</span>)}
-          <span className="inline-flex items-center gap-1.5"><span className="h-[12px] w-px bg-lp-bad" />Now</span>
-        </div>
-      </div>
-    </div>
-  );
-}
