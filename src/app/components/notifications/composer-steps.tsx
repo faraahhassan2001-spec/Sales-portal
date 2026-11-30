@@ -451,6 +451,8 @@ export function ActionsStep({ a, set, goContent }: StepProps & { goContent: () =
   const mode = modeOf(act.kind, act.detailsView);
   const ackAllowed = a.type === 'policy' || a.behavior.dismissal === 'ack';
   const modes = TAP_MODES.filter((m) => m.id !== 'ack' || ackAllowed);
+  // Policy: when acknowledgement is required, Acknowledge is the only way to confirm; otherwise it isn't available.
+  const blocked = (m: TapMode) => a.type === 'policy' && (a.policy.requiresAck ? m !== 'ack' : m === 'ack');
   const label = (fallback: string) => (act.label.en || act.label.ar ? act.label : autoLt(fallback));
   function pick(m: TapMode) {
     if (m === 'none') setAct({ kind: 'none' });
@@ -462,13 +464,20 @@ export function ActionsStep({ a, set, goContent }: StepProps & { goContent: () =
     <div className="flex flex-col gap-6">
       <Field label="When the user taps the button">
         <div role="radiogroup" aria-label="Button action" className="grid gap-2 sm:grid-cols-3">
-          {modes.map((m) => (
-            <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} onClick={() => pick(m.id)}
-              className={cx('flex flex-col items-start gap-1 rounded-[6px] border p-3 text-left transition-colors', mode === m.id ? 'border-lp-brand bg-lp-brand-tint ring-1 ring-lp-brand' : 'border-lp-line bg-lp-surface hover:border-lp-line-strong')}>
-              <span className="text-[13px] font-semibold text-lp-ink">{m.label}</span>
-              <span className="text-[11.5px] leading-snug text-lp-ink-3">{m.hint}</span>
-            </button>
-          ))}
+          {modes.map((m) => {
+            const off = blocked(m.id);
+            return (
+              <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} disabled={off} onClick={() => pick(m.id)}
+                className={cx('flex flex-col items-start gap-1 rounded-[6px] border p-3 text-left transition-colors',
+                  off ? 'cursor-not-allowed border-lp-line bg-lp-surface-2 opacity-60'
+                    : mode === m.id ? 'border-lp-brand bg-lp-brand-tint ring-1 ring-lp-brand' : 'border-lp-line bg-lp-surface hover:border-lp-line-strong')}>
+                <span className="text-[13px] font-semibold text-lp-ink">{m.label}</span>
+                <span className="text-[11.5px] leading-snug text-lp-ink-3">
+                  {off ? (m.id === 'ack' ? 'Turn on “Requires acknowledgement” above to use this.' : 'Turn off “Requires acknowledgement” above to use this.') : m.hint}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </Field>
       {act.kind !== 'none' && (
