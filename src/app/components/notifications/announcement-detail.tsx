@@ -339,7 +339,6 @@ function Config({ a }: { a: Announcement }) {
         <Panel title="Behavior" className="md:col-span-2">
           <div className="grid gap-x-8 md:grid-cols-2">
             <Kv k="Dismissal">{DISMISS_META[a.behavior.dismissal].label}</Kv>
-            <Kv k="Frequency">{FREQUENCY_META[a.behavior.frequency]}</Kv>
             <Kv k="Ends">{ENDS_META[a.behavior.ends]}</Kv>
             <Kv k="Where">{a.behavior.placements.map(placementLabel).join(', ')}</Kv>
             <Kv k="Clear when not matching">{a.behavior.clearWhenNotMatching ? 'Yes' : 'No'}</Kv>

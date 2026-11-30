@@ -45,7 +45,7 @@ function base(type: AnnType, now: number): Announcement {
       dueBy: utcToLocal(now + 5 * DAY, TZ), afterDue: 'overdue_style', reminder: '24h', version: 1, reackOnChange: true,
     },
     behavior: {
-      dismissal: 'dismissible', afterDismiss: 'never', reappearHours: 24, frequency: 'session',
+      dismissal: 'dismissible', afterDismiss: 'never', reappearHours: 24, frequency: 'always',
       placements: ['home_top'], ends: 'schedule', endsAfterDays: 7, clearWhenNotMatching: false, clearOnTap: false,
       countdownTo: '', dedup: { enabled: false, windowDays: 1 },
     },
@@ -97,7 +97,7 @@ export function newAnnouncement(type: AnnType, now = Date.now()): Announcement {
         { id: uid('r'), field: 'groups', op: 'contains', value: ['Dealer app users'] },
         { id: uid('r'), field: 'passwordExpiry', op: 'after_now' },
       ];
-      a.behavior = { ...a.behavior, dismissal: 'dismissible', afterDismiss: 'next_login', ends: 'record_date', clearWhenNotMatching: true, countdownTo: 'password_expiry_date', dedup: { enabled: true, windowDays: 1 }, frequency: 'session' };
+      a.behavior = { ...a.behavior, dismissal: 'dismissible', afterDismiss: 'never', ends: 'record_date', clearWhenNotMatching: true, countdownTo: 'password_expiry_date', dedup: { enabled: true, windowDays: 1 }, frequency: 'always' };
       a.channels.push = { enabled: true, title: lt('Password expiring soon', 'كلمة المرور على وشك الانتهاء'), body: lt('Your password expires on {expiry_date}. Change it to keep access.', 'تنتهي كلمة المرور في {expiry_date}. غيّرها للحفاظ على الوصول.') };
       break;
     case 'new_feature':
@@ -221,7 +221,6 @@ export function seedState(): NotifState {
   release.appearance = { ...release.appearance, format: 'banner', style: 'success', icon: 'sparkles' };
   release.schedule = { ...release.schedule, mode: 'scheduled', start: local(3), end: local(17), noEnd: false };
   release.behavior.placements = ['after_login'];
-  release.behavior.frequency = 'once';
 
   const visit = newAnnouncement('general', now);
   Object.assign(visit, {
