@@ -632,11 +632,17 @@ export function BehaviorStep({ a, set }: StepProps) {
     <div className="flex flex-col gap-6">
       <Field label="Dismissal">
         <div className="flex flex-col gap-2.5">
-          {(Object.keys(DISMISS_META) as Announcement['behavior']['dismissal'][]).map((d) => (
-            <Radio key={d} name="dismiss" checked={b.dismissal === d} disabled={d === 'ack' && a.type !== 'policy' && a.primaryAction.kind !== 'acknowledge'}
-              onChange={() => setB({ dismissal: d, frequency: d === 'ack' ? 'until_ack' : b.frequency === 'until_ack' ? 'session' : b.frequency })}
-              label={DISMISS_META[d].label} hint={DISMISS_META[d].hint + (d === 'ack' && a.type !== 'policy' && a.primaryAction.kind !== 'acknowledge' ? ' Choose the Acknowledge button first.' : '')} />
-          ))}
+          {(Object.keys(DISMISS_META) as Announcement['behavior']['dismissal'][]).map((d) => {
+            const needsAckButton = d === 'ack' && a.type !== 'policy' && a.primaryAction.kind !== 'acknowledge';
+            // A policy that requires acknowledgement can only be cleared by confirming it.
+            const lockedByPolicy = d !== 'ack' && a.type === 'policy' && a.policy.requiresAck;
+            return (
+              <Radio key={d} name="dismiss" checked={b.dismissal === d} disabled={needsAckButton || lockedByPolicy}
+                onChange={() => setB({ dismissal: d, frequency: d === 'ack' ? 'until_ack' : b.frequency === 'until_ack' ? 'session' : b.frequency })}
+                label={DISMISS_META[d].label}
+                hint={DISMISS_META[d].hint + (needsAckButton ? ' Choose the Acknowledge button first.' : lockedByPolicy ? ' Turn off “Requires acknowledgement” above to use this.' : '')} />
+            );
+          })}
         </div>
       </Field>
       {/* New feature: its own "End for a user once they tap it" toggle covers this. */}
