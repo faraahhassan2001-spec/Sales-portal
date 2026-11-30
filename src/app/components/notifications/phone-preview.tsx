@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Wallet, Smartphone, Home, User, ChevronLeft, ChevronRight, FileText, Signal, Wifi,
-  BatteryFull, X, CircleCheck, MessageSquare, ExternalLink, Headphones,
+  BatteryFull, X, Pin, CircleCheck, MessageSquare, ExternalLink, Headphones,
   History, Boxes, ArrowLeftRight, ReceiptText, Ban, Printer, Gift, BarChart3, QrCode, Bell, LayoutGrid, Settings, MoreHorizontal,
 } from 'lucide-react';
 import type { Announcement, DirUser, Lang } from './types';
@@ -190,6 +190,10 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
       </div>
       {canDismiss && (
         <button aria-label="Dismiss" onClick={dismiss} className="-m-1 inline-flex size-[24px] shrink-0 items-center justify-center rounded-full" style={{ color: pal.sub }}><X size={14} /></button>
+      )}
+      {a.behavior.dismissal === 'pinned' && (
+        // Pinned cards can't be closed; the pin shows why there is no ×.
+        <span role="img" aria-label="Pinned" title="Pinned" className="-m-1 inline-flex size-[24px] shrink-0 items-center justify-center" style={{ color: pal.sub }}><Pin size={13} className="rotate-45" /></span>
       )}
     </div>
   );
