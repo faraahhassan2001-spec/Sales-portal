@@ -237,10 +237,6 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
                 </Select>
               </Field>
             </div>
-            <div className="flex flex-wrap items-center gap-4 rounded-[5px] bg-lp-surface-2 px-3 py-2.5">
-              <span className="text-[12.5px] text-lp-ink">Policy version <b>v{a.policy.version}</b></span>
-              <Check checked={a.policy.reackOnChange} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, reackOnChange: v } }))} label="Ask again if the policy text changes" hint={`Editing the text after publishing starts v${a.policy.version + 1}.`} />
-            </div>
           </div>
         </SubSection>
       )}
