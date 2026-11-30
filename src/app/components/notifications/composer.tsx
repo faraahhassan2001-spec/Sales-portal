@@ -259,15 +259,6 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
   return (
     <div className="lp-scope flex h-full min-h-0 flex-col bg-lp-canvas text-lp-ink">
       {/* toolbar */}
-      <div className="flex h-[56px] shrink-0 items-center gap-3 border-b border-lp-line bg-lp-surface px-4">
-        <Tip label="Back to announcements"><button aria-label="Back" onClick={onClose} className="inline-flex size-[32px] items-center justify-center rounded-[4px] text-lp-ink-2 hover:bg-lp-surface-3"><ArrowLeft size={17} /></button></Tip>
-        <div className="flex-1" />
-        <Button size="sm" variant="secondary" className="xl:hidden" icon={<Smartphone size={14} />} onClick={() => setPreviewOpen(true)}>Preview</Button>
-        {isLive
-          ? <Button variant="primary" disabled={!dirty || !role.can.edit} onClick={() => setImpactOpen(true)}>Save changes</Button>
-          : <Button variant="primary" disabled={!role.can.publish} onClick={() => (step === 'review' ? requestPublish() : go('review'))}>{step === 'review' ? publishLabel : 'Review & publish'}</Button>}
-      </div>
-
       <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[212px_minmax(0,1fr)] xl:grid-cols-[212px_minmax(0,1fr)_356px]">
         {/* rail */}
         <nav aria-label="Steps" className="lp-scroll flex gap-1 overflow-x-auto border-b border-lp-line bg-lp-surface px-2 py-2 lg:flex-col lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-2.5 lg:py-4">
@@ -341,7 +332,8 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
             {step === 'review' && <ReviewStep a={a} issues={issues} go={go} recipients={audRes.users.length} inWindow={inWindow} approvals={approvals} needsApproval={needsApproval} canApprove={role.can.approve} approvalOn={s.settings.approvalEnabled} onRecipients={() => setRecipientsOpen(true)} />}
 
             <div className="mt-8 flex items-center justify-between border-t border-lp-line pt-4">
-              <Button variant="ghost" icon={<ChevronLeft size={15} />} disabled={idx === 0} onClick={() => go(STEPS[idx - 1].id)}>Back</Button>
+              {/* On the first step, Back leaves the composer (there is no top bar). */}
+              <Button variant="ghost" icon={<ChevronLeft size={15} />} onClick={() => (idx === 0 ? onClose() : go(STEPS[idx - 1].id))}>Back</Button>
               {step !== 'review'
                 ? <Button variant="secondary" onClick={() => { setCompleted((c) => new Set(c).add(step)); go(STEPS[idx + 1].id); }}>Next<ChevronRight size={15} /></Button>
                 : isLive
