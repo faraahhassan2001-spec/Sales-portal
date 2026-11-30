@@ -400,7 +400,9 @@ export function validate(a: Announcement, ctx: { role: AdminRole; recipients: nu
 
   // behavior
   const b = a.behavior;
+  if (b.frequency === 'until_ack' && b.dismissal !== 'ack') add('behavior', 'error', 'freq-ack', '“Until acknowledged” needs the acknowledgement dismissal mode.');
   if (b.dismissal === 'ack' && act.kind !== 'acknowledge' && a.type !== 'policy') add('behavior', 'error', 'ack-btn', 'Acknowledgement mode needs an Acknowledge button.');
+  if (b.afterDismiss === 'after_hours' && (b.reappearHours < 1 || b.reappearHours > 720)) add('behavior', 'error', 'reappear', 'Reappear between 1 and 720 hours later.');
 
   // delivery
   const c = a.channels;

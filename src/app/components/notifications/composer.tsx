@@ -494,6 +494,7 @@ function ReviewStep({ a, issues, go, recipients, inWindow, approvals, needsAppro
         </Section>
         <Section title="Behavior" step="behavior">
           <Kv k="Dismissal">{DISMISS_META[a.behavior.dismissal].label}</Kv>
+          <Kv k="Frequency">{FREQUENCY_META[a.behavior.frequency]}</Kv>
           <Kv k="Ends">{ENDS_META[a.behavior.ends]}</Kv>
           <Kv k="Where">{a.behavior.placements.map(placementLabel).join(', ')}</Kv>
           <Kv k="Severity">{PRIORITY_META[a.priority].label}</Kv>

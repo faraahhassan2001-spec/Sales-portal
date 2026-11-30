@@ -219,7 +219,7 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
       {a.type === 'policy' && (
         <SubSection title="Acknowledgement" description="Pinned until each user confirms. Every confirmation is stored with its policy version.">
           <div className="flex flex-col gap-4">
-            <Toggle checked={a.policy.requiresAck} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, requiresAck: v }, behavior: { ...x.behavior, dismissal: v ? 'ack' : 'dismissible', afterDismiss: 'never', frequency: v ? 'until_ack' : 'always' }, primaryAction: v ? { ...x.primaryAction, kind: 'acknowledge' } : { ...x.primaryAction, kind: 'details' } }))} label="Requires acknowledgement" hint="Users can’t dismiss it; it clears when they confirm." />
+            <Toggle checked={a.policy.requiresAck} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, requiresAck: v }, behavior: { ...x.behavior, dismissal: v ? 'ack' : 'dismissible', frequency: v ? 'until_ack' : 'session' }, primaryAction: v ? { ...x.primaryAction, kind: 'acknowledge' } : { ...x.primaryAction, kind: 'details' } }))} label="Requires acknowledgement" hint="Users can’t dismiss it; it clears when they confirm." />
             <BilingualRow label="Checkbox text" value={a.policy.checkboxText} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, checkboxText: v } }))} />
             <BilingualRow label="Confirm button" value={a.policy.buttonLabel} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, buttonLabel: v } }))} />
             <div className="grid gap-4 sm:grid-cols-3">
@@ -631,17 +631,31 @@ export function BehaviorStep({ a, set }: StepProps) {
   const setB = (patch: Partial<Behavior>) => set((x) => ({ ...x, behavior: { ...x.behavior, ...patch } }));
   const endsOptions = (Object.keys(ENDS_META) as Announcement['behavior']['ends'][]).filter((k) =>
     k === 'record_date' ? a.type === 'password_expiry' : k === 'maintenance_end' ? a.type === 'maintenance' : k === 'schedule' ? a.type !== 'password_expiry' && a.type !== 'maintenance' : true);
+  const freqDisabled = (f: string) => (f === 'until_ack' && b.dismissal !== 'ack');
   return (
     <div className="flex flex-col gap-6">
       <Field label="Dismissal">
         <div className="flex flex-col gap-2.5">
           {(Object.keys(DISMISS_META) as Announcement['behavior']['dismissal'][]).map((d) => (
             <Radio key={d} name="dismiss" checked={b.dismissal === d} disabled={d === 'ack' && a.type !== 'policy' && a.primaryAction.kind !== 'acknowledge'}
-              onChange={() => setB({ dismissal: d, afterDismiss: 'never', frequency: d === 'ack' ? 'until_ack' : 'always' })}
+              onChange={() => setB({ dismissal: d, frequency: d === 'ack' ? 'until_ack' : b.frequency === 'until_ack' ? 'session' : b.frequency })}
               label={DISMISS_META[d].label} hint={DISMISS_META[d].hint + (d === 'ack' && a.type !== 'policy' && a.primaryAction.kind !== 'acknowledge' ? ' Choose the Acknowledge button first.' : '')} />
           ))}
         </div>
       </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="After a user dismisses it" hint={b.dismissal !== 'dismissible' ? 'Only applies when users can dismiss it.' : undefined}>
+          <Select disabled={b.dismissal !== 'dismissible'} value={b.afterDismiss} onChange={(e) => setB({ afterDismiss: e.target.value as Announcement['behavior']['afterDismiss'] })}>
+            {Object.entries(AFTER_DISMISS_META).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </Select>
+        </Field>
+        {b.afterDismiss === 'after_hours' && b.dismissal === 'dismissible' && <Field label="Reappear after (hours)"><Input type="number" min={1} max={720} value={b.reappearHours} onChange={(e) => setB({ reappearHours: Number(e.target.value) })} /></Field>}
+        <Field label="How often it shows">
+          <Select value={b.frequency} onChange={(e) => setB({ frequency: e.target.value as Announcement['behavior']['frequency'] })}>
+            {Object.entries(FREQUENCY_META).map(([k, v]) => <option key={k} value={k} disabled={freqDisabled(k)}>{v}{freqDisabled(k) ? ' (needs acknowledgement)' : ''}</option>)}
+          </Select>
+        </Field>
+      </div>
     </div>
   );
 }

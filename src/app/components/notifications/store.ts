@@ -18,12 +18,7 @@ function load(): NotifState {
       const parsed = JSON.parse(raw) as NotifState;
       if (parsed.version === VERSION && Array.isArray(parsed.announcements)) {
         // Messages are always a card pinned at the top of Home; only the tap action varies.
-        // Dismissal alone decides behaviour: once dismissed it never returns, and the card stays visible for its whole schedule.
-        parsed.announcements = parsed.announcements.map((a) => ({
-          ...a,
-          appearance: { ...a.appearance, format: 'banner' },
-          behavior: { ...a.behavior, afterDismiss: 'never', frequency: a.behavior.dismissal === 'ack' ? 'until_ack' : 'always' },
-        }));
+        parsed.announcements = parsed.announcements.map((a) => (a.appearance.format === 'banner' ? a : { ...a, appearance: { ...a.appearance, format: 'banner' } }));
         parsed.appearancePresets = (parsed.appearancePresets ?? []).map((p) => ({ ...p, appearance: { ...p.appearance, format: 'banner' } }));
         return parsed;
       }
