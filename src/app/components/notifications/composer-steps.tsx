@@ -518,7 +518,6 @@ export function ActionsStep({ a, set, goContent }: StepProps & { goContent: () =
               </Select>
             </Field>
           )}
-          <Toggle checked={a.behavior.clearOnTap} onChange={(v) => set((x) => ({ ...x, behavior: { ...x.behavior, clearOnTap: v } }))} label="Clear after the button is tapped" hint="Recorded as “Cleared after action”, separate from dismissals." />
         </>
       )}
     </div>

@@ -348,7 +348,6 @@ export function validate(a: Announcement, ctx: { role: AdminRole; recipients: nu
   if (act.kind === 'url' && !/^https:\/\/[^\s.]+\.[^\s]+$/.test(act.url || '')) add('actions', 'error', 'act-url', 'Enter a full https:// address.');
   if (act.kind === 'document' && !act.documentId) add('actions', 'error', 'act-doc', 'Choose the document to open.');
   if (act.kind === 'acknowledge' && a.behavior.dismissal !== 'ack') add('behavior', 'error', 'ack-mismatch', 'An Acknowledge button requires the “Requires acknowledgement” dismissal mode.');
-  if (a.behavior.clearOnTap && act.kind === 'none') add('behavior', 'error', 'clear-tap', '“Clear on button tap” needs a button.');
   const screen = act.kind === 'screen' ? act.linkType : a.type === 'new_feature' ? a.feature.linkType : undefined;
   if (screen) {
     const lt = LINK_TYPES.find((l) => l.id === screen);
