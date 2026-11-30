@@ -256,7 +256,6 @@ export function ContentStep({ a, set, refs, insert }: StepProps & { refs: StepRe
         onChange={(v) => set((x) => ({ ...x, message: v }))} hint={lim.title === 40 ? 'App Banner limits: 40 characters for the title, 90 for the message (placeholders count as their typical value).' : undefined} />
       {a.type === 'policy' && (
         <>
-          <BilingualRow label="Policy summary" value={a.policy.summary} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, summary: v } }))} />
           <RichEditor label="Full policy text" keyBase="policy" value={a.policy.body} onChange={(v) => set((x) => ({ ...x, policy: { ...x.policy, body: v } }))} hint="Shown in the app’s bottom sheet before the acknowledgement checkbox." refFor={refs.refFor} onFocusKey={refs.onFocusKey} />
         </>
       )}
