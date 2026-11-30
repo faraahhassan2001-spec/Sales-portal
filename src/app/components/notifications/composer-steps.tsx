@@ -177,30 +177,6 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
         </SubSection>
       )}
 
-      {a.type === 'password_expiry' && (
-        <SubSection title="Automation" description="Each user gets their own reminder; nobody is notified twice.">
-          <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
-            <Field label="Days before expiry"><Input type="number" min={1} max={30} value={a.password.daysBefore} onChange={(e) => set((x) => ({ ...x, password: { ...x.password, daysBefore: Number(e.target.value) } }))} /></Field>
-            <div className="rounded-[5px] border border-lp-line bg-lp-surface-2 p-3 text-[12.5px]">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-semibold text-lp-ink">{trigger?.name ?? 'Trigger'}</p>
-                {trigger && <Badge tone={trigger.active ? 'ok' : 'mute'} dot>{trigger.active ? 'Active' : 'Inactive'}</Badge>}
-              </div>
-              <p className="mt-1 text-lp-ink-2">Time-based · {MODELS.user.label} · Password expiry date − {a.password.daysBefore} days · dedup {a.behavior.dedup.windowDays} day</p>
-              {onGoTrigger && trigger && <button onClick={() => onGoTrigger(trigger.id)} className="mt-2 inline-flex items-center gap-1 text-[12px] font-medium text-lp-brand hover:underline">Open trigger <ArrowRight size={12} /></button>}
-            </div>
-          </div>
-          <div className="mt-4 grid gap-2 sm:grid-cols-3">
-            {[{ t: 'Fires once', d: `${a.password.daysBefore} days before expiry, one banner per user (deduplicated).` }, { t: 'Counts down live', d: '“Countdown to” keeps {days_left} current in the app; the trigger doesn’t re-run daily.' }, { t: 'Clears itself', d: 'When the password changes the user stops matching and the banner is cleared.' }].map((c) => (
-              <div key={c.t} className="rounded-[5px] bg-lp-surface-2 p-3"><p className="text-[12.5px] font-semibold text-lp-ink">{c.t}</p><p className="mt-0.5 text-[11.5px] leading-snug text-lp-ink-3">{c.d}</p></div>
-            ))}
-          </div>
-          <Note tone="warn" className="mt-4" icon={<Info size={14} />} title="Backend prerequisite">
-            Password expiry date must be a stored field on Users (last password update + the company’s expiry days from password_security). Today expiry is only checked at login. Until then this runs in simulation.
-          </Note>
-        </SubSection>
-      )}
-
       {a.type === 'new_feature' && (
         <SubSection title="Feature" description="The button opens this screen. Reuses Link Types from push notifications.">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -554,13 +530,13 @@ export function TimingStep({ a, set, overlaps }: StepProps & { overlaps: { a: An
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Starts"><Input readOnly value={`${a.password.daysBefore} days before expiry`} className="bg-lp-surface-2" /></Field>
+            <Field label="Days before expiry" hint="When the reminder starts for each user."><Input type="number" min={1} max={30} value={a.password.daysBefore} onChange={(e) => set((x) => ({ ...x, password: { ...x.password, daysBefore: Number(e.target.value) } }))} /></Field>
             <Field label="Ends"><Input readOnly value="At expiry or password change" className="bg-lp-surface-2" /></Field>
             <Field label="Time zone"><Select value={tz} onChange={(e) => setS({ timezone: e.target.value })}>{TIMEZONES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</Select></Field>
           </div>
         )}
         <Note tone="info" icon={<Zap size={14} />}>
-          {a.type === 'maintenance' ? 'Calculated automatically. Change the date, times or “Start showing” in the maintenance window above.' : `Runs every day while the trigger is active. Change the number of days in Automation above.`}
+          {a.type === 'maintenance' ? 'Calculated automatically. Change the date, times or “Start showing” in the maintenance window above.' : 'Runs automatically for each user; nobody is notified twice.'}
         </Note>
       </div>
     );
