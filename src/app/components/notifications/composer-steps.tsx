@@ -529,10 +529,9 @@ export function TimingStep({ a, set, overlaps }: StepProps & { overlaps: { a: An
             <Field label="Time zone"><Select value={tz} onChange={(e) => setS({ timezone: e.target.value })}>{TIMEZONES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</Select></Field>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Days before expiry" hint="When the reminder starts for each user."><Input type="number" min={1} max={30} value={a.password.daysBefore} onChange={(e) => set((x) => ({ ...x, password: { ...x.password, daysBefore: Number(e.target.value) } }))} /></Field>
             <Field label="Ends"><Input readOnly value="At expiry or password change" className="bg-lp-surface-2" /></Field>
-            <Field label="Time zone"><Select value={tz} onChange={(e) => setS({ timezone: e.target.value })}>{TIMEZONES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</Select></Field>
           </div>
         )}
         <Note tone="info" icon={<Zap size={14} />}>
