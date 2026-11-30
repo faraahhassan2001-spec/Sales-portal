@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import type { Announcement, DirUser, Lang } from './types';
 import {
-  resolveText, pickLang, paletteFor, maintenanceWindow, localToUtc, fmtTime, windowOf, tzOffset, DAY, HOUR,
+  resolveText, pickLang, paletteFor, maintenanceWindow, localToUtc, fmtTime, windowOf, tzOffset, DAY, HOUR, channelTexts,
 } from './engine';
 import { AFTER_DISMISS_META, linkLabel, DOCUMENTS, placementLabel } from './catalog';
 import { AnnIcon, RichText, cx } from './ui';
@@ -292,8 +292,8 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
       {a.channels.push.enabled ? (
         <div className="lp-rise mt-6 w-full rounded-[16px] bg-white/90 p-3 text-[#0b1530] backdrop-blur" dir={rtl ? 'rtl' : 'ltr'}>
           <div className="flex items-center gap-2 text-[10px] text-[#5b6578]"><span className="inline-flex size-[18px] items-center justify-center rounded-[5px] bg-[#0072CE] text-[8px] font-bold text-white">SP</span>SalesPoint · {t.now}</div>
-          <p className="mt-1.5 text-[12.5px] font-semibold">{R(pickLang(a.channels.push.title, lang).text) || 'Push title'}</p>
-          <p className="text-[11.5px] leading-snug text-[#2c3650]">{R(pickLang(a.channels.push.body, lang).text)}</p>
+          <p className="mt-1.5 text-[12.5px] font-semibold">{R(pickLang(channelTexts(a).push.title, lang).text) || 'Push title'}</p>
+          <p className="text-[11.5px] leading-snug text-[#2c3650]">{R(pickLang(channelTexts(a).push.body, lang).text)}</p>
         </div>
       ) : <p className="mt-10 px-6 text-center text-[11.5px] text-white/70">Push is off for this announcement.</p>}
     </div>
@@ -304,8 +304,8 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
       <p className="mb-2 text-[13px] font-bold" style={{ color: C.ink }}>{t.notifs}</p>
       {a.channels.inbox.enabled ? (
         <button onClick={() => setSheet('details')} className="w-full rounded-[12px] p-3 text-start" style={{ background: C.card }}>
-          <div className="flex items-center gap-2"><span className="size-2 rounded-full" style={{ background: C.brand }} /><p className="text-[12px] font-semibold" style={{ color: C.ink }}>{R(pickLang(a.channels.inbox.title, lang).text) || 'Inbox title'}</p></div>
-          <p className="mt-1 text-[11px] leading-snug" style={{ color: C.ink2 }}>{R(pickLang(a.channels.inbox.summary, lang).text)}</p>
+          <div className="flex items-center gap-2"><span className="size-2 rounded-full" style={{ background: C.brand }} /><p className="text-[12px] font-semibold" style={{ color: C.ink }}>{R(pickLang(channelTexts(a).inbox.title, lang).text) || 'Inbox title'}</p></div>
+          <p className="mt-1 text-[11px] leading-snug" style={{ color: C.ink2 }}>{R(pickLang(channelTexts(a).inbox.summary, lang).text)}</p>
           <p className="mt-1.5 text-[9.5px]" style={{ color: C.ink2 }}>{t.now} · stays after the banner ends</p>
         </button>
       ) : <p className="rounded-[12px] p-4 text-center text-[11px]" style={{ background: C.card, color: C.ink2 }}>App Inbox copy is off.</p>}
@@ -320,7 +320,7 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
     <div className="px-3 pt-3">
       <p className="mb-3 text-center text-[11px] font-semibold" style={{ color: C.ink2 }}>SalesPoint</p>
       {a.channels.sms.enabled ? (
-        <div className="lp-rise max-w-[85%] rounded-[16px] rounded-bl-[4px] px-3 py-2 text-[11.5px] leading-snug" style={{ background: C.card, color: C.ink }}>{R(pickLang(a.channels.sms.text, lang).text) || 'SMS text'}</div>
+        <div className="lp-rise max-w-[85%] rounded-[16px] rounded-bl-[4px] px-3 py-2 text-[11.5px] leading-snug" style={{ background: C.card, color: C.ink }}>{R(pickLang(channelTexts(a).sms.text, lang).text) || 'SMS text'}</div>
       ) : <p className="text-center text-[11px]" style={{ color: C.ink2 }}>SMS is off for this announcement.</p>}
     </div>
   );
@@ -356,7 +356,7 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
       </div>
       {a.channels.email.enabled ? (
         <div className="lp-rise lp-scroll flex-1 overflow-y-auto px-4 pb-6">
-          <p className="text-[15px] font-bold leading-snug" style={{ color: C.ink }}>{R(pickLang(a.channels.email.subject, lang).text) || 'Email subject'}</p>
+          <p className="text-[15px] font-bold leading-snug" style={{ color: C.ink }}>{R(pickLang(channelTexts(a).email.subject, lang).text) || 'Email subject'}</p>
           <div className="mt-3 flex items-center gap-2.5">
             <span className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white" style={{ background: C.brand }}>SP</span>
             <div className="min-w-0 text-[10.5px] leading-tight" dir="ltr">
@@ -366,7 +366,7 @@ export function PhonePreview({ a, user, lang, dark, at, surface, placement, scal
             <span className="ms-auto text-[9.5px]" style={{ color: C.ink2 }}>{fmtTime(at, a.schedule.timezone)}</span>
           </div>
           <div className="mt-4 rounded-[12px] p-3.5" style={{ background: C.card, color: C.ink }}>
-            <RichText text={R(pickLang(a.channels.email.body, lang).text || message.text)} className="space-y-1.5 text-[11.5px] leading-relaxed" />
+            <RichText text={R(pickLang(channelTexts(a).email.body, lang).text || message.text)} className="space-y-1.5 text-[11.5px] leading-relaxed" />
           </div>
           <p className="mt-3 text-center text-[9px]" style={{ color: C.ink2 }}>SalesPoint · Leading Point</p>
         </div>

@@ -56,6 +56,19 @@ export function maintenanceWindow(a: Announcement) {
 }
 
 /** Absolute visibility window of an announcement. end === null means open-ended. */
+/** Channel texts with empty ones filled from the announcement's Title and Message. */
+export function channelTexts(a: Announcement): Announcement['channels'] {
+  const or = (x: LText, y: LText): LText => (x.en.trim() || x.ar.trim() ? x : y);
+  const c = a.channels;
+  return {
+    ...c,
+    push: { ...c.push, title: or(c.push.title, a.title), body: or(c.push.body, a.message) },
+    inbox: { ...c.inbox, title: or(c.inbox.title, a.title), summary: or(c.inbox.summary, a.message) },
+    sms: { ...c.sms, text: or(c.sms.text, a.message) },
+    email: { ...c.email, subject: or(c.email.subject, a.title), body: or(c.email.body, a.message) },
+  };
+}
+
 /** Weekdays (0 = Sun … 6 = Sat) that fall between two local 'YYYY-MM-DD…' dates, inclusive. null when a date is missing or the range is invalid. */
 export function daysInRange(start: string, end: string): number[] | null {
   const s = Date.parse(`${(start || '').slice(0, 10)}T00:00:00Z`);
@@ -404,22 +417,25 @@ export function validate(a: Announcement, ctx: { role: AdminRole; recipients: nu
   if (b.dismissal === 'ack' && act.kind !== 'acknowledge' && a.type !== 'policy') add('behavior', 'error', 'ack-btn', 'Acknowledgement mode needs an Acknowledge button.');
   if (b.afterDismiss === 'after_hours' && (b.reappearHours < 1 || b.reappearHours > 720)) add('behavior', 'error', 'reappear', 'Reappear between 1 and 720 hours later.');
 
-  // delivery
-  const c = a.channels;
-  if (!c.banner && !c.push.enabled && !c.inbox.enabled && !c.sms.enabled && !c.email.enabled) add('delivery', 'error', 'chan', 'Turn on at least one channel.');
+  // delivery — channel texts fall back to the Title and Message from Content.
+  const own = a.channels;
+  const c = channelTexts(a);
+  const anyText = (t: LText) => hasLang(t, 'en') || hasLang(t, 'ar');
+  if (!c.banner && !c.push.enabled && !c.inbox.enabled && !c.sms.enabled && !c.email.enabled) add('delivery', 'error', 'chan', 'Choose at least one channel in “Send via”.');
   if (c.push.enabled) {
-    if (!hasLang(c.push.title, 'en') && !hasLang(c.push.title, 'ar')) add('delivery', 'error', 'push-title', 'Push is on but has no title.');
-    (['en', 'ar'] as Lang[]).forEach((l) => { checkTokens(c.push.title[l] + ' ' + c.push.body[l], a.type, 'the push text', 'delivery', out, { fixed: true }); if (c.push.body[l].length > 150) add('delivery', 'warning', `push-len-${l}`, 'Push body over 150 characters is truncated on most phones.'); });
+    if (!anyText(c.push.title)) add('delivery', 'error', 'push-title', 'Push needs a title: add the Title in Content.');
+    if (anyText(own.push.title) || anyText(own.push.body)) (['en', 'ar'] as Lang[]).forEach((l) => checkTokens(own.push.title[l] + ' ' + own.push.body[l], a.type, 'the push text', 'delivery', out, { fixed: true }));
+    (['en', 'ar'] as Lang[]).forEach((l) => { if (c.push.body[l].length > 150) add('delivery', 'warning', `push-len-${l}`, 'Push body over 150 characters is truncated on most phones.'); });
   }
   if (c.inbox.enabled) {
-    if (!hasLang(c.inbox.title, 'en') && !hasLang(c.inbox.title, 'ar')) add('delivery', 'error', 'inbox-title', 'App Inbox is on but has no title.');
-    (['en', 'ar'] as Lang[]).forEach((l) => checkTokens(c.inbox.title[l] + ' ' + c.inbox.summary[l], a.type, 'the inbox text', 'delivery', out, { fixed: true }));
+    if (!anyText(c.inbox.title)) add('delivery', 'error', 'inbox-title', 'App Inbox needs a title: add the Title in Content.');
+    if (anyText(own.inbox.title) || anyText(own.inbox.summary)) (['en', 'ar'] as Lang[]).forEach((l) => checkTokens(own.inbox.title[l] + ' ' + own.inbox.summary[l], a.type, 'the inbox text', 'delivery', out, { fixed: true }));
   }
   if (c.sms.enabled) {
-    if (!hasLang(c.sms.text, 'en') && !hasLang(c.sms.text, 'ar')) add('delivery', 'error', 'sms', 'SMS is on but has no text.');
+    if (!anyText(c.sms.text)) add('delivery', 'error', 'sms', 'SMS needs text: add the Message in Content.');
     if (c.sms.text.en.length > 160 || c.sms.text.ar.length > 70) add('delivery', 'warning', 'sms-len', 'SMS text is split into several messages (160 Latin / 70 Arabic characters each).');
   }
-  if (c.email.enabled && !hasLang(c.email.subject, 'en') && !hasLang(c.email.subject, 'ar')) add('delivery', 'error', 'email', 'Email is on but has no subject.');
+  if (c.email.enabled && !anyText(c.email.subject)) add('delivery', 'error', 'email', 'Email needs a subject: add the Title in Content.');
   if (a.type === 'password_expiry' && !c.banner && !c.push.enabled) add('delivery', 'warning', 'pwd-chan', 'Password reminders usually use App Banner and Push.');
 
   return out;

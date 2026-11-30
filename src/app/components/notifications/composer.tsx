@@ -28,11 +28,10 @@ type Step = StepId | 'review';
 const STEPS: { id: Step; label: string; icon: React.ReactNode }[] = [
   { id: 'setup', label: 'Type & content', icon: <Settings2 size={15} /> },
   { id: 'audience', label: 'Audience', icon: <Users size={15} /> },
-  { id: 'delivery', label: 'Channels', icon: <Send size={15} /> },
   { id: 'review', label: 'Review & publish', icon: <ClipboardCheck size={15} /> },
 ];
 // Type, Schedule, Content, Look, Button and Interaction are sections of one merged first step.
-const MERGED: Step[] = ['setup', 'timing', 'content', 'look', 'actions', 'behavior'];
+const MERGED: Step[] = ['setup', 'timing', 'content', 'look', 'actions', 'behavior', 'delivery'];
 const stepOf = (s: Step): Step => (MERGED.includes(s) ? 'setup' : s);
 
 interface Props {
@@ -151,7 +150,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
     if (target !== next) requestAnimationFrame(() => document.getElementById(`sec-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     else document.getElementById('composer-form')?.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  const idx = STEPS.findIndex((x) => x.id === step);
+  const idx = Math.max(0, STEPS.findIndex((x) => x.id === stepOf(step)));
 
   function applyType(t: AnnType) {
     const fresh = newAnnouncement(t);
