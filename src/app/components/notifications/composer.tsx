@@ -7,12 +7,12 @@ import {
 } from 'lucide-react';
 import type { Announcement, AnnType, Lang } from './types';
 import {
-  validate, resolveAudience, recipientsOf, interruption, approvalReasons, highImpact, effectiveStatus, windowOf, fmt,
+  validate, resolveAudience, recipientsOf, interruption, approvalReasons, highImpact, effectiveStatus, windowOf, fmt, fmtTime,
   pickLang, resolveText, audienceSummary, blocking, maintenanceWindow, StepId, Issue,
 } from './engine';
 import {
   TYPE_META, FORMAT_META, STYLE_META, PRIORITY_META, ACTION_META, linkLabel, placementLabel, DISMISS_META, FREQUENCY_META,
-  ENDS_META, STATUS_META, CHANNEL_META,
+  ENDS_META, STATUS_META, CHANNEL_META, CATEGORY_LABEL, AFTER_DISMISS_META,
 } from './catalog';
 import { useNotif, actions, currentRole } from './store';
 import { newAnnouncement } from './seed';
@@ -147,7 +147,8 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
     const next = stepOf(target);
     setStep(next); setVisited((v) => new Set(v).add(next));
     // Content, Look and Button live inside the merged first step: scroll to their section.
-    if (target !== next) requestAnimationFrame(() => document.getElementById(`sec-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    // Wait for the step to render before scrolling to its section.
+    if (target !== next) window.setTimeout(() => document.getElementById(`sec-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
     else document.getElementById('composer-form')?.scrollTo({ top: 0, behavior: 'smooth' });
   }
   const idx = Math.max(0, STEPS.findIndex((x) => x.id === stepOf(step)));
@@ -446,7 +447,21 @@ function ReviewStep({ a, issues, go, recipients, inWindow, approvals, needsAppro
   const errs = issues.filter((i) => i.severity === 'error');
   const warns = issues.filter((i) => i.severity === 'warning');
   const infos = issues.filter((i) => i.severity === 'info');
-  const Section = ({ title, step, children }: { title: string; step: Step; children: React.ReactNode }) => (
+  const tz = a.schedule.timezone;
+  const mw = a.type === 'maintenance' ? maintenanceWindow(a) : null;
+  const sendVia = (['sms', 'email', 'push', 'inbox', 'banner'] as const).filter((k) => k === 'banner' ? a.channels.banner : a.channels[k].enabled).map((k) => CHANNEL_META[k].label).join(', ');
+  const dateOf = (v: string) => { const d = (v || '').slice(0, 10); const t = Date.parse(`${d}T00:00:00Z`); return isNaN(t) ? '—' : new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+  const timeOf = (v: string) => (v || '').split('T')[1]?.slice(0, 5) || '—';
+  const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const sel = a.schedule.days ?? [0, 1, 2, 3, 4, 5, 6];
+  const days = sel.length === 7 ? 'Every day' : sel.length === 0 ? '—' : sel.map((d) => DAY_NAMES[d]).join(', ');
+  const k = a.primaryAction.kind;
+  const tapMode = k === 'none' ? 'No button' : k === 'acknowledge' ? 'Acknowledge'
+    : k === 'details' ? (a.primaryAction.detailsView === 'page' ? `Details on a new page${a.primaryAction.linkType ? ` · ${linkLabel(a.primaryAction.linkType)}` : ''}` : 'Details in a bottom sheet')
+    : `Direct link · ${k === 'screen' ? linkLabel(a.primaryAction.linkType) || 'App screen' : ACTION_META[k].label}`;
+  const AFTER_DUE: Record<string, string> = { overdue_style: 'Turn the banner red (overdue)', escalate_popup: 'Escalate to a pop-up at launch', keep: 'Keep the same look' };
+  const REMINDER: Record<string, string> = { none: 'No reminders', '24h': 'Every 24 hours while pending', '48h': 'Every 48 hours while pending', weekly: 'Weekly while pending' };
+  const Section =({ title, step, children }: { title: string; step: Step; children: React.ReactNode }) => (
     <Card>
       <SectionStrip title={title} actions={<button onClick={() => go(step)} className="text-[12px] font-medium text-lp-brand hover:underline">Edit</button>} />
       <div className="mt-2 px-1">{children}</div>
@@ -471,37 +486,60 @@ function ReviewStep({ a, issues, go, recipients, inWindow, approvals, needsAppro
       {infos.length > 0 && <div className="flex flex-col gap-1">{infos.map((i) => <p key={i.id} className="flex items-start gap-2 text-[12px] text-lp-ink-3"><Info size={13} className="mt-[1px] shrink-0" />{i.message}</p>)}</div>}
 
       <div className="grid gap-3 lg:grid-cols-2">
+        <Section title="Type & setup" step="setup">
+          <Kv k="Type">{TYPE_META[a.type].label}</Kv>
+          <Kv k="Notification name">{a.name || '—'}</Kv>
+          <Kv k="Category">{CATEGORY_LABEL[a.category] ?? a.category}</Kv>
+          <Kv k="Severity"><Badge tone={PRIORITY_META[a.priority].tone}>{PRIORITY_META[a.priority].label}</Badge></Kv>
+          <Kv k="Send via">{sendVia || '—'}</Kv>
+          {a.type === 'maintenance' && <Kv k="Maintenance">{mw ? `${fmt(mw.start, tz)} – ${fmtTime(mw.end, tz)}${mw.crossesMidnight ? ' (+1 day)' : ''}` : '—'}</Kv>}
+          {a.type === 'maintenance' && <Kv k="Start showing">{a.maintenance.hoursBefore} hours before</Kv>}
+          {a.type === 'new_feature' && <Kv k="Feature screen">{linkLabel(a.feature.linkType) || '—'}</Kv>}
+          {a.type === 'new_feature' && <Kv k="End once tapped">{a.feature.clearWhenTried ? 'On' : 'Off'}</Kv>}
+          {a.type === 'policy' && <Kv k="Requires acknowledgement">{a.policy.requiresAck ? 'Yes' : 'No'}</Kv>}
+          {a.type === 'policy' && a.policy.requiresAck && <Kv k="Due by">{a.policy.dueBy ? fmt(Date.parse(a.policy.dueBy), tz) : 'No due date'}</Kv>}
+          {a.type === 'policy' && a.policy.requiresAck && <Kv k="After the due date">{AFTER_DUE[a.policy.afterDue]}</Kv>}
+          {a.type === 'policy' && a.policy.requiresAck && <Kv k="Reminder push">{REMINDER[a.policy.reminder]}</Kv>}
+        </Section>
+        <Section title="Schedule" step={a.type === 'maintenance' ? 'setup' : 'timing'}>
+          {a.type === 'maintenance' ? (
+            <>
+              <Kv k="Card appears">{mw ? fmt(mw.show, tz) : '—'}</Kv>
+              <Kv k="Card removed">{mw ? fmt(mw.end, tz) : '—'}</Kv>
+            </>
+          ) : a.type === 'password_expiry' ? (
+            <>
+              <Kv k="Days before expiry">{a.password.daysBefore} days</Kv>
+              <Kv k="Ends">At expiry or password change</Kv>
+            </>
+          ) : (
+            <>
+              <Kv k="Date">{dateOf(a.schedule.start)} → {a.schedule.noEnd ? 'No end' : dateOf(a.schedule.end)}</Kv>
+              <Kv k="Time">{timeOf(a.schedule.start)} – {timeOf(a.schedule.end)}{a.schedule.dailyHours ? ' each day' : ''}</Kv>
+              <Kv k="Days">{days}</Kv>
+            </>
+          )}
+        </Section>
         <Section title="Content" step="content">
           <Kv k="Title (EN)">{R(a.title.en) || '—'}</Kv>
-          <Kv k="Title (AR)"><span dir="rtl">{R(a.title.ar) || 'Falls back to English'}</span></Kv>
+          <Kv k="Title (AR)"><span dir="rtl">{R(a.title.ar) || 'Translated automatically'}</span></Kv>
           <Kv k="Message (EN)">{R(a.message.en) || '—'}</Kv>
-          <Kv k="Attachments">{a.attachments.length || 'None'}</Kv>
+          {a.type === 'policy' && <Kv k="Full policy text">{a.policy.body.en.trim() || a.policy.body.ar.trim() ? `${(a.policy.body.en || a.policy.body.ar).trim().split(/\s+/).length} words` : '—'}</Kv>}
         </Section>
         <Section title="Look & button" step="look">
-          <Kv k="Presentation">{FORMAT_META[a.appearance.format].label}</Kv>
           <Kv k="Style"><span className="inline-flex items-center gap-1.5"><AnnIcon name={a.appearance.icon} size={13} />{a.appearance.style === 'custom' ? 'Custom' : STYLE_META[a.appearance.style].label}</span></Kv>
-          <Kv k="Button">{a.primaryAction.kind === 'none' ? 'No button' : `${pickLang(a.primaryAction.label, 'en').text} → ${a.primaryAction.kind === 'screen' ? linkLabel(a.primaryAction.linkType) : ACTION_META[a.primaryAction.kind].label}`}</Kv>
+          <Kv k="When tapped">{tapMode}</Kv>
+          {a.primaryAction.kind !== 'none' && <Kv k="Button label">{pickLang(a.primaryAction.label, 'en').text || '—'}</Kv>}
+        </Section>
+        <Section title="Interaction & display" step="behavior">
+          <Kv k="Dismissal">{DISMISS_META[a.behavior.dismissal].label}</Kv>
+          {a.type !== 'new_feature' && a.behavior.dismissal === 'dismissible' && <Kv k="After a user dismisses it">{AFTER_DISMISS_META[a.behavior.afterDismiss]}</Kv>}
+          {a.type !== 'new_feature' && <Kv k="How often it shows">{FREQUENCY_META[a.behavior.frequency]}</Kv>}
         </Section>
         <Section title="Audience" step="audience">
           <Kv k="Who">{audienceSummary(a.audience)}</Kv>
           <Kv k="Recipients"><button onClick={onRecipients} className="text-lp-brand hover:underline">{recipients.toLocaleString()}{a.type === 'password_expiry' ? ` (${inWindow} in window today)` : ''}</button></Kv>
-        </Section>
-        <Section title="Schedule & channels" step="timing">
-          <Kv k="Window">{windowText(a)}</Kv>
-          <Kv k="Time zone">{a.schedule.timezone}</Kv>
-          <Kv k="Channels">{(['banner', 'push', 'inbox', 'sms', 'email'] as const).filter((k) => k === 'banner' ? a.channels.banner : a.channels[k].enabled).map((k) => CHANNEL_META[k].label).join(', ') || '—'}</Kv>
-        </Section>
-        <Section title="Behavior" step="behavior">
-          <Kv k="Dismissal">{DISMISS_META[a.behavior.dismissal].label}</Kv>
-          <Kv k="Frequency">{FREQUENCY_META[a.behavior.frequency]}</Kv>
-          <Kv k="Ends">{ENDS_META[a.behavior.ends]}</Kv>
-          <Kv k="Where">{a.behavior.placements.map(placementLabel).join(', ')}</Kv>
-          <Kv k="Severity">{PRIORITY_META[a.priority].label}</Kv>
-        </Section>
-        <Section title="Governance" step="setup">
-          <Kv k="Approval">{!approvalOn ? 'Workflow off' : approvals.length === 0 ? 'Not needed' : canApprove ? `Not needed: you are an approver (${approvals.join(', ')})` : `Required: ${approvals.join(', ')}`}</Kv>
-          <Kv k="Audit">Every change is logged</Kv>
-          <Kv k="Delivery">Through the shared “Announcement published” trigger</Kv>
+          {approvalOn && <Kv k="Approval">{approvals.length === 0 ? 'Not needed' : canApprove ? 'Not needed: you are an approver' : `Required: ${approvals.join(', ')}`}</Kv>}
         </Section>
       </div>
       {needsApproval && <Note tone="violet" icon={<ShieldAlert size={14} />}>This goes to an approver first. You’ll see it as “In review” until they decide.</Note>}
