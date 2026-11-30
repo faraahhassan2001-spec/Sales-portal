@@ -227,22 +227,6 @@ export function AudienceEditor({ audience, onChange, role, type, result }: { aud
         <span className="text-lp-ink-3">· {result.inScopeTotal.toLocaleString()} active users. You can’t target anyone outside it.</span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[12px] text-lp-ink-3">Start from</span>
-        <Select aria-label="Saved audience" value={audience.savedAudienceId ?? ''} className="!h-[32px] w-[280px] text-[12.5px]"
-          onChange={(e) => { const sa = s.savedAudiences.find((x) => x.id === e.target.value); if (sa) onChange({ ...structuredClone(sa.audience), savedAudienceId: sa.id }); else set({ savedAudienceId: undefined }); }}>
-          <option value="">A new audience</option>
-          {s.savedAudiences.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-        </Select>
-        {saving ? (
-          <span className="flex items-center gap-1.5">
-            <Input autoFocus aria-label="Audience name" placeholder="Audience name" value={saveName} onChange={(e) => setSaveName(e.target.value)} className="!h-[32px] w-[200px]" />
-            <Button size="sm" variant="primary" disabled={!saveName.trim()} onClick={() => { const sa = actions.saveAudience(saveName.trim(), audience); set({ savedAudienceId: sa.id }); setSaving(false); setSaveName(''); }}>Save</Button>
-            <Button size="sm" variant="ghost" onClick={() => setSaving(false)}>Cancel</Button>
-          </span>
-        ) : <Button size="sm" variant="ghost" icon={<Save size={14} />} onClick={() => setSaving(true)}>Save for reuse</Button>}
-      </div>
-
       <div role="radiogroup" aria-label="Who receives it" className="grid grid-cols-2 gap-2 xl:grid-cols-4">
         {MODES.map((m) => (
           <button key={m.id} role="radio" aria-checked={audience.mode === m.id} onClick={() => set({ mode: m.id, savedAudienceId: undefined })}
