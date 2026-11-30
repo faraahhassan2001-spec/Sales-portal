@@ -643,6 +643,8 @@ export function BehaviorStep({ a, set }: StepProps) {
           ))}
         </div>
       </Field>
+      {/* New feature: its own "End for a user once they tap it" toggle covers this. */}
+      {a.type !== 'new_feature' && (
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="After a user dismisses it" hint={b.dismissal !== 'dismissible' ? 'Only applies when users can dismiss it.' : undefined}>
           <Select disabled={b.dismissal !== 'dismissible'} value={b.afterDismiss} onChange={(e) => setB({ afterDismiss: e.target.value as Announcement['behavior']['afterDismiss'] })}>
@@ -656,6 +658,7 @@ export function BehaviorStep({ a, set }: StepProps) {
           </Select>
         </Field>
       </div>
+      )}
     </div>
   );
 }
