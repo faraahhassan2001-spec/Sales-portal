@@ -159,7 +159,7 @@ export default function App() {
         {currentSubItem === 'Brand Management' ? (
           <BrandHeader 
             isDetailView={!!selectedBrandId}
-            brandName={selectedBrandId === 'new' ? 'New Brand' : 'Leading Point'}
+            brandName={selectedBrandId === 'new' ? 'New' : 'Leading Point Details'}
             onBack={() => setSelectedBrandId(null)}
             onSave={() => {
               console.log('Save brand');
