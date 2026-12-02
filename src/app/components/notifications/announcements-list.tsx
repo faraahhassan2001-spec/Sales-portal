@@ -174,13 +174,13 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
               <thead>
                 <tr className="bg-lp-head text-left text-[12px] text-lp-ink">
                   <th className="px-4 py-3 font-medium">Announcement</th>
+                  <th className="px-3 py-3 font-medium">Type</th>
                   <th className="px-3 py-3 font-medium">Status</th>
                   <th className="px-3 py-3 font-medium">Severity</th>
-                  <th className="px-3 py-3 font-medium">Audience</th>
                   <th className="px-3 py-3 font-medium">Date</th>
                   <th className="px-3 py-3 font-medium">Time</th>
+                  <th className="px-3 py-3 font-medium">Audience</th>
                   <th className="px-3 py-3 font-medium">Channels</th>
-                  <th className="px-3 py-3 font-medium">Type</th>
                   <th className="w-[52px] px-3 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
@@ -195,15 +195,15 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
                         </div>
                       </div>
                     </td>
+                    <td className="px-3 py-3 whitespace-nowrap text-lp-ink-2">{TYPE_META[a.type].label}</td>
                     <td className="px-3 py-3"><Tip label={STATUS_META[eff].hint}><span><Badge tone={STATUS_META[eff].tone} dot>{STATUS_META[eff].label}</Badge></span></Tip></td>
                     <td className="px-3 py-3"><span className={cx('text-[12px] font-medium', a.priority === 'critical' ? 'text-lp-bad' : a.priority === 'high' ? 'text-lp-warn' : 'text-lp-ink-2')}>{PRIORITY_META[a.priority].label}</span></td>
-                    <td className="px-3 py-3"><p className="max-w-[170px] truncate text-lp-ink" title={audienceSummary(a.audience)}>{audienceSummary(a.audience)}</p><p className="text-[11.5px] tabular-nums text-lp-ink-3">{m.targeted.toLocaleString()} {a.type === 'password_expiry' ? 'in window' : 'recipients'}</p></td>
                     {(() => { const wp = windowParts(a); return (<>
                       <td className="px-3 py-3 text-[12px] whitespace-nowrap text-lp-ink-2" title={windowText(a)}>{wp.date}{wp.note && <span className="block text-[11px] text-lp-ink-3">{wp.note}</span>}</td>
                       <td className="px-3 py-3 text-[12px] whitespace-nowrap tabular-nums text-lp-ink-2">{wp.time}</td>
                     </>); })()}
+                    <td className="px-3 py-3"><p className="max-w-[170px] truncate text-lp-ink" title={audienceSummary(a.audience)}>{audienceSummary(a.audience)}</p><p className="text-[11.5px] tabular-nums text-lp-ink-3">{m.targeted.toLocaleString()} {a.type === 'password_expiry' ? 'in window' : 'recipients'}</p></td>
                     <td className="px-3 py-3"><ChannelIcons a={a} /></td>
-                    <td className="px-3 py-3 whitespace-nowrap text-lp-ink-2">{TYPE_META[a.type].label}</td>
                     <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
                       <MenuRoot trigger={<button aria-label={`Actions for ${a.name}`} className="inline-flex size-[30px] items-center justify-center rounded-[4px] text-lp-ink-2 hover:bg-lp-surface-3"><MoreHorizontal size={16} /></button>}>
                         <MenuItem icon={<Eye size={14} />} onSelect={() => onOpen(a.id)}>Open</MenuItem>
