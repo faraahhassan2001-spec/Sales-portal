@@ -30,7 +30,7 @@ type Step = StepId | 'review';
 // One long form (SalesPoint style): a tab strip jumps to numbered, collapsible sections.
 type SecKey = 'setup' | 'timing' | 'content' | 'look' | 'actions' | 'behavior' | 'audience' | 'review';
 const SECTIONS: { key: SecKey; label: string; Icon: LucideIcon; description?: string }[] = [
-  { key: 'setup', label: 'Type & setup', Icon: Settings2, description: 'Pick the type, then name it. Each type brings its own business logic.' },
+  { key: 'setup', label: 'Type & setup', Icon: Settings2 },
   { key: 'timing', label: 'Schedule', Icon: CalendarClock },
   { key: 'content', label: 'Content', Icon: Type, description: 'What users read. Write in English; Arabic is translated automatically.' },
   { key: 'look', label: 'Look', Icon: Palette, description: 'Style and icon of the pinned card. Presets keep it readable in light and dark mode.' },
