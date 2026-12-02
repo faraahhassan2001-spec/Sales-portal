@@ -203,9 +203,9 @@ export function BrandPhonePreview({ brandName, colors, logoUrl, logoDarkUrl, spl
           ))}
         </div>
       </div>
-      <div role="tablist" aria-label="Preview screen" className="mb-5 grid grid-cols-5 gap-0.5 rounded-[10px] bg-lp-surface-2 p-1">
+      <div role="tablist" aria-label="Preview screen" className="mb-5 flex gap-0.5 rounded-[10px] bg-lp-surface-2 p-1">
         {SCREENS.map((s) => (
-          <button key={s.key} role="tab" aria-selected={screen === s.key} onClick={() => onScreen(s.key)} className={`${segBtn(screen === s.key)} h-[32px] min-w-0 px-1`}>
+          <button key={s.key} role="tab" aria-selected={screen === s.key} onClick={() => onScreen(s.key)} className={`${segBtn(screen === s.key)} h-[32px] min-w-0 flex-auto px-1.5 !text-[12px] 2xl:!text-[13px]`}>
             <span className="truncate">{s.label}</span>
           </button>
         ))}

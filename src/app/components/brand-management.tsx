@@ -161,8 +161,8 @@ export function BrandDetails({ brandId, onBack }: BrandDetailsProps) {
 
       {/* Scrollable Content Area */}
       <div className="custom-scrollbar flex-1 overflow-auto">
-        <div className="grid items-start gap-4 p-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-          <div className="flex min-w-0 flex-col gap-4">
+        <div className="grid items-start gap-4 p-6 lg:grid-cols-[minmax(0,1fr)_330px] 2xl:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="@container flex min-w-0 flex-col gap-4">
             {/* Smart buttons */}
             <div className="rounded-[8px] border border-lp-line bg-lp-surface p-4">
               <button
@@ -183,7 +183,7 @@ export function BrandDetails({ brandId, onBack }: BrandDetailsProps) {
             {/* 1. Brand Specifications */}
             <Section n={num('specs')} title={title('specs')} open={open.specs} onToggle={() => toggle('specs')} sectionRef={refs.specs}>
               <div className="flex flex-col gap-5">
-                <div className="grid items-end gap-4 md:grid-cols-2">
+                <div className="grid items-end gap-4 @xl:grid-cols-2">
                   <div>
                     <label htmlFor="brand-name" className={labelCls}>Brand Name</label>
                     <input id="brand-name" type="text" value={brandName} onChange={(e) => setBrandName(e.target.value)} placeholder="Enter brand name" className={inputCls} />
@@ -206,7 +206,7 @@ export function BrandDetails({ brandId, onBack }: BrandDetailsProps) {
                   </div>
                 </div>
 
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid gap-4 @xl:grid-cols-2">
                   {[
                     { id: 'primary-color', label: 'Primary Color', value: primaryColor, set: setPrimaryColor },
                     { id: 'secondary-color', label: 'Secondary Color (Optional)', value: secondaryColor, set: setSecondaryColor, hint: 'Brand will use primary color as fallback' },
@@ -226,7 +226,7 @@ export function BrandDetails({ brandId, onBack }: BrandDetailsProps) {
 
             {/* 2. Splash Screens */}
             <Section n={num('splash')} title={title('splash')} open={open.splash} onToggle={() => toggle('splash')} sectionRef={refs.splash} aside={countChip(+!!splashLight + +!!splashDark, 2)}>
-              <div className="grid gap-4 md:grid-cols-2" onFocusCapture={() => setScreen('splash')}>
+              <div className="grid gap-4 @xl:grid-cols-2" onFocusCapture={() => setScreen('splash')}>
                 <DropZone title="Light Mode Splash Screen" icon={<Sun size={16} />} accept={IMAGE_ACCEPT} extensions={IMAGE_EXT} file={splashLight} onFile={(f) => { setSplashLight(f); setScreen('splash'); }} />
                 <DropZone title="Dark Mode Splash Screen" icon={<Moon size={16} />} dark accept={IMAGE_ACCEPT} extensions={IMAGE_EXT} file={splashDark} onFile={(f) => { setSplashDark(f); setScreen('splash'); }} />
               </div>
@@ -240,10 +240,10 @@ export function BrandDetails({ brandId, onBack }: BrandDetailsProps) {
 
             {/* 4. Brand Logos & Loading Lotties */}
             <Section n={num('logos')} title={title('logos')} open={open.logos} onToggle={() => toggle('logos')} sectionRef={refs.logos} aside={countChip(+!!logoFile + +!!logoDarkFile + +!!lottieFile, 3)}>
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-4 @xl:grid-cols-2">
                 <DropZone title="Logo · Light Mode" icon={<Sun size={16} />} accept={IMAGE_ACCEPT} extensions={IMAGE_EXT} maxMB={2} file={logoFile} onFile={(f) => { setLogoFile(f); setScreen('loading'); }} />
                 <DropZone title="Logo · Dark Mode" icon={<Moon size={16} />} dark accept={IMAGE_ACCEPT} extensions={IMAGE_EXT} maxMB={2} file={logoDarkFile} onFile={(f) => { setLogoDarkFile(f); setScreen('loading'); }} />
-                <div className="md:col-span-2">
+                <div className="@xl:col-span-2">
                   <DropZone title="Loading Lottie" icon={<Loader size={16} />} accept=".json,.lottie,application/json" extensions={['.json', '.lottie']} file={lottieFile} onFile={(f) => { setLottieFile(f); setScreen('loading'); }} kindLabel="Lottie" />
                 </div>
               </div>
@@ -253,7 +253,7 @@ export function BrandDetails({ brandId, onBack }: BrandDetailsProps) {
             {/* 5. Applicable Models */}
             <Section n={num('models')} title={title('models')} open={open.models} onToggle={() => toggle('models')} sectionRef={refs.models} aside={<span className="rounded-full bg-lp-surface-2 px-2 py-0.5 text-[12px] font-medium tabular-nums text-lp-ink-3">{models.filter((m) => m.isChecked).length} selected</span>}>
               <p className="mb-3 text-[13px] text-lp-ink-2">Sales models that can sell under this brand.</p>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3 @md:grid-cols-2 @3xl:grid-cols-3">
                 {models.map((m) => (
                   // The whole card toggles; the checkbox's own click bubbles up to it (keyboard included).
                   <div key={m.id} onClick={() => toggleModel(m.id)} className={`flex cursor-pointer items-start gap-3 rounded-[8px] border p-3.5 transition-colors ${m.isChecked ? 'border-lp-brand bg-lp-brand-tint' : 'border-lp-line bg-lp-surface hover:border-lp-line-strong'}`}>
@@ -302,7 +302,7 @@ export function BrandDetails({ brandId, onBack }: BrandDetailsProps) {
           </div>
 
           {/* Phone preview: sticky beside the form on wide screens, below it otherwise */}
-          <aside className="xl:sticky xl:top-0">
+          <aside className="custom-scrollbar lg:sticky lg:top-0 lg:max-h-[calc(100vh-172px)] lg:overflow-y-auto">
             <BrandPhonePreview
               brandName={brandName}
               colors={colors}
