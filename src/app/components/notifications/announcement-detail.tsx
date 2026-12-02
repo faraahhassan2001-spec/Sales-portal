@@ -169,7 +169,6 @@ function Performance({ a, rows }: { a: Announcement; rows: RecRow[] }) {
 
   const stats: { label: string; value: string; sub?: string; tone?: 'bad' | 'warn' | 'ok' }[] = [];
   stats.push({ label: a.type === 'password_expiry' ? 'In window' : 'Targeted', value: m.targeted.toLocaleString() });
-  stats.push({ label: 'Delivered', value: m.delivered.toLocaleString(), sub: m.targeted ? pct(m.delivered / m.targeted) : undefined });
   if (isPolicy) {
     stats.push({ label: 'Acknowledged', value: m.acknowledged.toLocaleString(), sub: `${pct(m.ackRate)} acknowledgement rate`, tone: 'ok' });
     stats.push({ label: 'Pending · seen', value: m.pendingSeen.toLocaleString(), tone: 'warn' });
