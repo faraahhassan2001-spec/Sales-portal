@@ -210,7 +210,6 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
   function firstErrorStep(list: Issue[]) { const e = list.find((i) => i.severity === 'error'); return e?.step; }
   function requestPublish() {
     if (errors.length) { const st = firstErrorStep(issues)!; setShowAll(true); go(st); toast.error(`${errors.length} thing${errors.length > 1 ? 's' : ''} to fix before publishing`); return; }
-    if (impact.length || a.priority === 'critical') { setConfirmText(''); setConfirmOpen(true); return; }
     doPublish();
   }
   function doPublish() {
@@ -222,7 +221,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
     if (needsApproval) toast.success('Submitted for approval', { description: `“${name}” goes live once it’s approved (${approvals.join(', ')}).` });
     else if (out.status === 'scheduled') toast.success('Announcement scheduled', { description: `“${name}” will go out to ${n} recipients starting ${windowParts(out).date.split('→')[0].trim()}.` });
     else toast.success('Announcement published', { description: `“${name}” is now live for ${n} recipients.` });
-    onOpenDetail(out.id);
+    onClose();
   }
 
   const changes = useMemo(() => {
