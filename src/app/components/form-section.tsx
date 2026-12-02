@@ -15,8 +15,38 @@ export interface SectionTab<K extends string> {
 }
 
 export function SectionTabs<K extends string>({ items, active, onSelect, className = '' }: { items: SectionTab<K>[]; active: K; onSelect: (k: K) => void; className?: string }) {
+  // One line that scrolls sideways: wheel scrolls it, the active tab is kept in view,
+  // and the edges fade when there is more to scroll to.
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = React.useState({ left: false, right: false });
+  const measure = React.useCallback(() => {
+    const el = ref.current; if (!el) return;
+    setEdge({ left: el.scrollLeft > 2, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 2 });
+  }, []);
+  React.useEffect(() => {
+    measure();
+    const el = ref.current; if (!el) return;
+    const ro = new ResizeObserver(measure); ro.observe(el);
+    const onWheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault(); el.scrollLeft += e.deltaY;
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => { ro.disconnect(); el.removeEventListener('wheel', onWheel); };
+  }, [measure]);
+  React.useEffect(() => {
+    const el = ref.current; const btn = el?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!el || !btn) return;
+    const l = btn.offsetLeft - 8, r = btn.offsetLeft + btn.offsetWidth + 8;
+    if (l < el.scrollLeft) el.scrollTo({ left: l, behavior: 'smooth' });
+    else if (r > el.scrollLeft + el.clientWidth) el.scrollTo({ left: r - el.clientWidth, behavior: 'smooth' });
+  }, [active]);
+  const fade = edge.left && edge.right ? 'linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent)'
+    : edge.right ? 'linear-gradient(to right, #000 calc(100% - 28px), transparent)'
+    : edge.left ? 'linear-gradient(to right, transparent, #000 28px)' : undefined;
   return (
-    <nav aria-label="Form sections" className={`flex flex-wrap gap-1 rounded-[8px] border border-lp-line bg-lp-surface p-1.5 ${className}`}>
+    <nav aria-label="Form sections" className={`rounded-[8px] border border-lp-line bg-lp-surface p-1.5 ${className}`}>
+      <div ref={ref} onScroll={measure} style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined} className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {items.map(({ key, label, Icon, status, icons }) => (
         <button
           key={key}
@@ -35,6 +65,7 @@ export function SectionTabs<K extends string>({ items, active, onSelect, classNa
           {status}
         </button>
       ))}
+      </div>
     </nav>
   );
 }
