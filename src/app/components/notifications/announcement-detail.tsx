@@ -148,9 +148,9 @@ export function AnnouncementDetail({ id, onBack, onEdit, onOpen }: { id: string;
 function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: 'bad' | 'warn' | 'ok' }) {
   return (
     <div className="min-w-0 border-lp-line px-4 py-3 [&:not(:last-child)]:border-r">
-      <p className="truncate text-[11.5px] text-lp-ink-3">{label}</p>
+      <p title={label} className="truncate text-[11.5px] text-lp-ink-3">{label}</p>
       <p className={cx('mt-1 text-[20px] font-semibold leading-none tabular-nums', tone === 'bad' ? 'text-lp-bad' : tone === 'warn' ? 'text-lp-warn' : 'text-lp-ink')}>{value}</p>
-      {sub && <p className="mt-1 text-[11px] text-lp-ink-3">{sub}</p>}
+      {sub && <p title={sub} className="mt-1 truncate text-[11px] text-lp-ink-3">{sub}</p>}
     </div>
   );
 }
