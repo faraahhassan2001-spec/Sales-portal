@@ -15,7 +15,7 @@ import { TYPE_META, STATUS_META, PRIORITY_META, FORMAT_META, DISMISS_META, FREQU
 import { useNotif, actions, currentRole } from './store';
 import { SAMPLE_USERS } from './directory';
 import { PhonePreview } from './phone-preview';
-import { windowText } from './composer';
+import { windowText, windowParts } from './composer';
 import {
   Badge, Button, Panel, Segmented, Input, Modal, Field, Textarea, MenuRoot, MenuItem, MenuSep, Kv, Note, Empty, cx, AnnIcon, SimTag, Tip,
 } from './ui';
@@ -78,7 +78,7 @@ export function AnnouncementDetail({ id, onBack, onEdit, onOpen }: { id: string;
                 <Badge tone="brand">{TYPE_META[a.type].label}</Badge>
                 <Badge tone={PRIORITY_META[a.priority].tone}>{PRIORITY_META[a.priority].label}</Badge>
               </div>
-              <p className="mt-1 text-[12.5px] text-lp-ink-2">{windowText(a)} · {audienceSummary(a.audience)} · by {a.createdBy}</p>
+              <p className="mt-1 text-[12.5px] text-lp-ink-2">{windowParts(a).date}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">{statusActions}</div>
