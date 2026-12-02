@@ -369,13 +369,6 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
                 </FormSection>
               );
             })}
-
-            <div className="mt-4 flex items-center justify-between border-t border-lp-line pt-4">
-              <Button variant="ghost" icon={<ChevronLeft size={15} />} onClick={onClose}>Back to announcements</Button>
-              {isLive
-                ? <Button variant="primary" disabled={!dirty} onClick={() => setImpactOpen(true)}>Save changes</Button>
-                : <Button variant="primary" disabled={!role.can.publish} onClick={requestPublish}>{publishLabel}</Button>}
-            </div>
           </div>
         </div>
 
