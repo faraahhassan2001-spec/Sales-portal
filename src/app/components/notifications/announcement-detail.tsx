@@ -508,9 +508,11 @@ function FollowUp({ rows, isPolicy, canSeePeople, onSeeAll }: { rows: RecRow[]; 
                         </li>
                       ))}
                     </ul>
-                    <button onClick={() => onSeeAll(g.state)} className="mt-2 self-start text-[12px] font-medium text-lp-brand hover:underline">
-                      {g.people.length > 3 ? `See all ${g.people.length.toLocaleString()}` : 'Open in Recipients'} →
-                    </button>
+                    {g.people.length > 3 && (
+                      <button onClick={() => onSeeAll(g.state)} className="mt-2 self-start text-[12px] font-medium text-lp-brand hover:underline">
+                        See all {g.people.length.toLocaleString()} →
+                      </button>
+                    )}
                   </>
                 )}
               </div>
