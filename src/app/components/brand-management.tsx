@@ -1,15 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Users, Trash2, IdCard, ListChecks, Check, Smartphone, Brush, Images, Boxes, Sun, Moon, Loader } from 'lucide-react';
-import BadgeIcon from '@mui/icons-material/Badge';
-import PhoneAndroidIcon from '@mui/icons-material/PhoneAndroid';
-import BrushIcon from '@mui/icons-material/Brush';
-import CollectionsIcon from '@mui/icons-material/Collections';
-import CategoryIcon from '@mui/icons-material/Category';
-import ChecklistIcon from '@mui/icons-material/Checklist';
 import { UsersHierarchyModal } from './users-hierarchy-modal';
 import { DropZone, ColorGuidelines, DEFAULT_COLORS, useObjectUrl, type BrandColors, type Mode, type ColorToken } from './brand-assets';
 import { BrandPhonePreview, type PreviewScreen } from './brand-phone-preview';
 import { FormSection as Section, SectionTabs } from "./form-section";
+import { TAB_ICONS } from "./tab-icons";
 
 interface Process {
   id: string;
@@ -31,13 +26,13 @@ interface BrandDetailsProps {
 }
 
 type SectionKey = 'specs' | 'splash' | 'colors' | 'logos' | 'models' | 'processes';
-const SECTIONS: { key: SectionKey; label: string; title: string; Icon: React.ElementType; screen?: PreviewScreen }[] = [
-  { key: 'specs', label: 'Brand Specifications', title: 'Brand Specifications', Icon: BadgeIcon, screen: 'home' },
-  { key: 'splash', label: 'Splash Screens', title: 'Splash Screens', Icon: PhoneAndroidIcon, screen: 'splash' },
-  { key: 'colors', label: 'Color Guidelines', title: 'Color Guidelines', Icon: BrushIcon, screen: 'home' },
-  { key: 'logos', label: 'Brand Logos & Loading Lotties', title: 'Brand Logos & Loading Lotties', Icon: CollectionsIcon, screen: 'loading' },
-  { key: 'models', label: 'Applicable Models', title: 'Applicable Models', Icon: CategoryIcon, screen: 'profile' },
-  { key: 'processes', label: 'Applicable Processes', title: 'List of Applicable Processes', Icon: ChecklistIcon },
+const SECTIONS: { key: SectionKey; label: string; title: string; Icon: typeof IdCard; screen?: PreviewScreen }[] = [
+  { key: 'specs', label: 'Brand Specifications', title: 'Brand Specifications', Icon: IdCard, screen: 'home' },
+  { key: 'splash', label: 'Splash Screens', title: 'Splash Screens', Icon: Smartphone, screen: 'splash' },
+  { key: 'colors', label: 'Color Guidelines', title: 'Color Guidelines', Icon: Brush, screen: 'home' },
+  { key: 'logos', label: 'Brand Logos & Loading Lotties', title: 'Brand Logos & Loading Lotties', Icon: Images, screen: 'loading' },
+  { key: 'models', label: 'Applicable Models', title: 'Applicable Models', Icon: Boxes, screen: 'profile' },
+  { key: 'processes', label: 'Applicable Processes', title: 'List of Applicable Processes', Icon: ListChecks },
 ];
 
 const IMAGE_EXT = ['.png', '.jpg', '.jpeg', '.webp', '.svg'];
@@ -184,7 +179,7 @@ export function BrandDetails({ brandId, onBack }: BrandDetailsProps) {
             </div>
 
             {/* Section tabs */}
-            <SectionTabs items={SECTIONS} active={activeTab} onSelect={goTo} />
+            <SectionTabs items={SECTIONS.map((x) => ({ ...x, icons: TAB_ICONS[x.key] }))} active={activeTab} onSelect={goTo} />
 
             {/* 1. Brand Specifications */}
             <Section n={num('specs')} title={title('specs')} open={open.specs} onToggle={() => toggle('specs')} sectionRef={refs.specs}>

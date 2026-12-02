@@ -1,29 +1,36 @@
 // Shared long-form layout (SalesPoint style): a tab strip that jumps to
 // sections, and numbered collapsible section cards with a light-blue header.
 import React from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, type LucideIcon } from 'lucide-react';
+import type { TabIconPair } from './tab-icons';
 
 export interface SectionTab<K extends string> {
   key: K;
   label: string;
-  /** Solid (filled) icon component that accepts `style`. */
-  Icon: React.ElementType;
+  Icon: LucideIcon;
   /** Small status mark after the label (error count, check…). */
   status?: React.ReactNode;
+  /** Outline/solid pair: outline at rest, solid on hover and when selected. Replaces Icon. */
+  icons?: TabIconPair;
 }
 
 export function SectionTabs<K extends string>({ items, active, onSelect, className = '' }: { items: SectionTab<K>[]; active: K; onSelect: (k: K) => void; className?: string }) {
   return (
     <nav aria-label="Form sections" className={`flex flex-wrap gap-1 rounded-[8px] border border-lp-line bg-lp-surface p-1.5 ${className}`}>
-      {items.map(({ key, label, Icon, status }) => (
+      {items.map(({ key, label, Icon, status, icons }) => (
         <button
           key={key}
           type="button"
           onClick={() => onSelect(key)}
           aria-current={active === key ? 'true' : undefined}
-          className={`flex h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[6px] px-3.5 text-[14px] transition-colors ${active === key ? 'bg-lp-brand-soft font-medium text-lp-brand' : 'text-lp-ink-2 hover:bg-lp-brand-tint hover:text-lp-ink'}`}
+          className={`group flex h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[6px] px-3.5 text-[14px] transition-colors ${active === key ? 'bg-lp-brand-soft font-medium text-lp-brand' : 'text-lp-ink-2 hover:bg-lp-brand-tint hover:text-lp-ink'}`}
         >
-          <Icon aria-hidden style={{ width: 18, height: 18, fontSize: 18, flexShrink: 0 }} />
+          {icons ? (
+            <span aria-hidden className="relative size-[18px] shrink-0">
+              <icons.outline style={{ fontSize: 18 }} className={`absolute inset-0 ${active === key ? 'opacity-0' : 'group-hover:opacity-0'}`} />
+              <icons.solid style={{ fontSize: 18 }} className={`absolute inset-0 ${active === key ? '' : 'opacity-0 group-hover:opacity-100'}`} />
+            </span>
+          ) : <Icon size={16} />}
           {label}
           {status}
         </button>

@@ -6,15 +6,9 @@ import {
   CircleCheck, CircleAlert, TriangleAlert, ChevronRight, ChevronLeft, Smartphone, Eye, Bookmark, FlaskConical, ShieldAlert, Info,
   Sun, Moon, type LucideIcon,
 } from 'lucide-react';
-import SettingsIcon from '@mui/icons-material/Settings';
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
-import TextFieldsIcon from '@mui/icons-material/TextFields';
-import PaletteIcon from '@mui/icons-material/Palette';
-import TouchAppIcon from '@mui/icons-material/TouchApp';
-import TuneIcon from '@mui/icons-material/Tune';
-import PeopleIcon from '@mui/icons-material/People';
 import { FormSection, SectionTabs } from '../form-section';
 import { Toolbar } from '../toolbar';
+import { TAB_ICONS } from '../tab-icons';
 import type { Announcement, AnnType, Lang } from './types';
 import {
   validate, resolveAudience, recipientsOf, interruption, approvalReasons, highImpact, effectiveStatus, windowOf, fmt, fmtTime,
@@ -37,14 +31,14 @@ import { Button, Badge, Segmented, Select, Modal, Note, Input, Field, Textarea, 
 type Step = StepId | 'review';
 // One long form (SalesPoint style): a tab strip jumps to numbered, collapsible sections.
 type SecKey = 'setup' | 'timing' | 'content' | 'look' | 'actions' | 'behavior' | 'audience' | 'review';
-const SECTIONS: { key: SecKey; label: string; Icon: React.ElementType; description?: string }[] = [
-  { key: 'setup', label: 'Type & setup', Icon: SettingsIcon },
-  { key: 'timing', label: 'Schedule', Icon: CalendarMonthIcon },
-  { key: 'content', label: 'Content', Icon: TextFieldsIcon, description: 'What users read. Write in English; Arabic is translated automatically.' },
-  { key: 'look', label: 'Look', Icon: PaletteIcon, description: 'Style and icon of the pinned card. Presets keep it readable in light and dark mode.' },
-  { key: 'actions', label: 'Button', Icon: TouchAppIcon, description: 'What opens when users tap the card’s button: details in a bottom sheet, details on a new page, or a direct link.' },
-  { key: 'behavior', label: 'Interaction & display', Icon: TuneIcon },
-  { key: 'audience', label: 'Audience', Icon: PeopleIcon, description: 'Who receives it.' },
+const SECTIONS: { key: SecKey; label: string; Icon: LucideIcon; description?: string }[] = [
+  { key: 'setup', label: 'Type & setup', Icon: Settings2 },
+  { key: 'timing', label: 'Schedule', Icon: CalendarClock },
+  { key: 'content', label: 'Content', Icon: Type, description: 'What users read. Write in English; Arabic is translated automatically.' },
+  { key: 'look', label: 'Look', Icon: Palette, description: 'Style and icon of the pinned card. Presets keep it readable in light and dark mode.' },
+  { key: 'actions', label: 'Button', Icon: MousePointerClick, description: 'What opens when users tap the card’s button: details in a bottom sheet, details on a new page, or a direct link.' },
+  { key: 'behavior', label: 'Interaction & display', Icon: SlidersHorizontal },
+  { key: 'audience', label: 'Audience', Icon: Users, description: 'Who receives it.' },
 ];
 /** Section that shows a validation issue or an Edit link. Channel (delivery) settings live under Interaction & display. */
 const sectionOf = (s: Step, maintenance: boolean): SecKey =>
@@ -336,7 +330,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
         {/* form: tab strip + numbered sections, one scrolling page */}
         <div id="composer-form" onScroll={onFormScroll} className="lp-scroll min-h-0 overflow-y-auto">
           <div ref={tabsRef} className="sticky top-0 z-20 bg-lp-canvas px-5 pb-3 pt-5 lg:px-8">
-            <SectionTabs className="mx-auto max-w-[920px]" items={sections.map((x) => ({ key: x.key, label: x.label, Icon: x.Icon, status: statusFor(x.key, false) }))} active={active} onSelect={go} />
+            <SectionTabs className="mx-auto max-w-[920px]" items={sections.map((x) => ({ key: x.key, label: x.label, Icon: x.Icon, icons: x.key === 'review' ? undefined : TAB_ICONS[x.key], status: statusFor(x.key, false) }))} active={active} onSelect={go} />
           </div>
           <div className="mx-auto flex max-w-[920px] flex-col gap-4 px-5 pb-6 lg:px-8 lg:pb-8 lg:pt-1" style={{ boxSizing: 'content-box' }}>
             {sections.map((sct, i) => {
