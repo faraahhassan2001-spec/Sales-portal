@@ -14,7 +14,7 @@ const tile = 'flex size-9 shrink-0 items-center justify-center rounded-[8px]';
 export function AppToaster() {
   return (
     <Toaster
-      position="top-right"
+      position="bottom-right"
       closeButton
       duration={TOAST_DURATION}
       icons={{
