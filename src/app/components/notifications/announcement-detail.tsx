@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
   ArrowLeft, Pencil, Pause, Play, Ban, Copy, Bookmark, Download, MoreHorizontal, Search, ShieldCheck, ShieldX, ChevronDown,
-  ChevronRight, Info, Lock, BarChart3,
+  ChevronRight, Info, Lock, BarChart3, AlertTriangle, XCircle,
 } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip } from 'recharts';
 import type { Announcement, Lang } from './types';
@@ -183,9 +183,6 @@ function Performance({ a, rows }: { a: Announcement; rows: RecRow[] }) {
   }
   stats.push({ label: 'Delivery failures', value: m.failed.toLocaleString(), tone: m.failed ? 'bad' : undefined });
 
-  const funnel = isPolicy
-    ? [{ l: 'Targeted', v: m.targeted }, { l: 'Delivered', v: m.delivered }, { l: 'Seen', v: m.views }, { l: 'Acknowledged', v: m.acknowledged }]
-    : [{ l: 'Targeted', v: m.targeted }, { l: 'Delivered', v: m.delivered }, { l: 'Viewed', v: m.views }, ...(hasAction ? [{ l: 'Tapped', v: m.clicks }] : [])];
   const lineKeys = [{ k: 'views', l: 'Views', c: 'var(--lp-s1)' }, ...(isPolicy ? [{ k: 'acks', l: 'Acknowledgements', c: 'var(--lp-s2)' }] : hasAction ? [{ k: 'clicks', l: 'Button taps', c: 'var(--lp-s2)' }] : []), ...(a.behavior.dismissal === 'dismissible' ? [{ k: 'dismissals', l: 'Dismissals', c: 'var(--lp-s3)' }] : [])];
 
   return (
@@ -214,15 +211,8 @@ function Performance({ a, rows }: { a: Announcement; rows: RecRow[] }) {
             </>
           ) : <p className="py-10 text-center text-[12.5px] text-lp-ink-3">Less than a day of data. The trend appears after the first full day.</p>}
         </Panel>
-        <Panel title={isPolicy ? 'Acknowledgement funnel' : 'Delivery funnel'} description="Share of the step before.">
-          <div className="flex flex-col gap-3">
-            {funnel.map((f, i) => (
-              <div key={f.l}>
-                <div className="mb-1 flex items-baseline justify-between text-[12.5px]"><span className="text-lp-ink">{f.l}</span><span className="tabular-nums text-lp-ink-2"><b className="text-lp-ink">{f.v.toLocaleString()}</b>{i > 0 && funnel[i - 1].v ? ` · ${pct(f.v / funnel[i - 1].v)}` : ''}</span></div>
-                <div className="h-[10px] overflow-hidden rounded-[3px] bg-lp-surface-3"><div className="h-full rounded-[3px] bg-lp-brand transition-[width] duration-700" style={{ width: `${funnel[0].v ? (f.v / funnel[0].v) * 100 : 0}%` }} /></div>
-              </div>
-            ))}
-          </div>
+        <Panel title="Where recipients are now" description={`Each of the ${m.targeted.toLocaleString()} targeted recipients, counted once.`}>
+          <OutcomeBar rows={rows} isPolicy={isPolicy} actLabel={hasAction ? actLabel : null} />
         </Panel>
       </div>
 
@@ -400,5 +390,89 @@ function Activity({ a }: { a: Announcement }) {
       ))}
       {list.length === 0 && <li className="ml-5 text-[12.5px] text-lp-ink-3">No activity yet.</li>}
     </ol>
+  );
+}
+
+// ---------------- Where recipients are now ----------------
+// One 100% bar: every targeted recipient sits in exactly one segment, so the
+// shares add up and a single failure stays visible.
+type Seg = { key: string; label: string; n: number; bar: string; icon?: React.ReactNode };
+
+function outcomeSegments(rows: RecRow[], isPolicy: boolean, actLabel: string | null): Seg[] {
+  const c: Record<string, number> = {};
+  const inc = (k: string) => { c[k] = (c[k] ?? 0) + 1; };
+  for (const r of rows) {
+    if (r.state === 'failed') inc('failed');
+    else if (r.state === 'queued') inc('queued');
+    else if (isPolicy) {
+      if (r.state === 'acknowledged') inc('ack');
+      else if (r.state === 'overdue') inc('overdue');
+      else if (r.state === 'pending_seen' || (r.shownAt && r.state !== 'pending_not_opened')) inc('seen');
+      else inc('unopened');
+    } else if (r.tappedAt && actLabel) inc('tapped');
+    else if (r.state === 'dismissed') inc('dismissed');
+    else if (r.shownAt) inc('viewed');
+    else inc('unopened');
+  }
+  const segs: Seg[] = isPolicy
+    ? [
+        { key: 'ack', label: 'Acknowledged', n: c.ack ?? 0, bar: 'bg-lp-ok' },
+        { key: 'seen', label: 'Seen, not acknowledged', n: c.seen ?? 0, bar: 'bg-amber-400 dark:bg-amber-500' },
+        { key: 'unopened', label: 'Not opened', n: c.unopened ?? 0, bar: 'bg-slate-300 dark:bg-slate-600' },
+        { key: 'overdue', label: 'Overdue', n: c.overdue ?? 0, bar: 'bg-lp-bad', icon: <AlertTriangle size={12} className="text-lp-bad" /> },
+        { key: 'queued', label: 'Queued', n: c.queued ?? 0, bar: 'bg-slate-200 dark:bg-slate-700' },
+        { key: 'failed', label: 'Delivery failed', n: c.failed ?? 0, bar: 'bg-slate-700 dark:bg-slate-300', icon: <XCircle size={12} className="text-lp-ink-2" /> },
+      ]
+    : [
+        ...(actLabel ? [{ key: 'tapped', label: `Tapped “${actLabel}”`, n: c.tapped ?? 0, bar: 'bg-blue-800 dark:bg-blue-300' }] : []),
+        { key: 'viewed', label: actLabel ? 'Viewed, no tap' : 'Viewed', n: c.viewed ?? 0, bar: 'bg-blue-600 dark:bg-blue-500' },
+        { key: 'dismissed', label: 'Viewed, then dismissed', n: c.dismissed ?? 0, bar: 'bg-blue-300 dark:bg-blue-800' },
+        { key: 'unopened', label: 'Not opened', n: c.unopened ?? 0, bar: 'bg-slate-300 dark:bg-slate-600' },
+        { key: 'queued', label: 'Queued', n: c.queued ?? 0, bar: 'bg-slate-200 dark:bg-slate-700' },
+        { key: 'failed', label: 'Delivery failed', n: c.failed ?? 0, bar: 'bg-lp-bad', icon: <XCircle size={12} className="text-lp-bad" /> },
+      ];
+  return segs.filter((s) => s.n > 0);
+}
+
+const share = (n: number, total: number) => {
+  if (!total || !n) return '0%';
+  const p = (n / total) * 100;
+  return p < 1 ? '<1%' : `${Math.round(p)}%`;
+};
+
+function OutcomeBar({ rows, isPolicy, actLabel }: { rows: RecRow[]; isPolicy: boolean; actLabel: string | null }) {
+  const total = rows.length;
+  const segs = outcomeSegments(rows, isPolicy, actLabel);
+  const [hover, setHover] = useState<string | null>(null);
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex h-[14px] w-full gap-[2px] overflow-hidden rounded-[4px]" role="img" aria-label={segs.map((s) => `${s.label} ${s.n}`).join(', ')}>
+        {segs.map((s) => (
+          <div
+            key={s.key}
+            title={`${s.label}: ${s.n.toLocaleString()} (${share(s.n, total)})`}
+            onMouseEnter={() => setHover(s.key)}
+            onMouseLeave={() => setHover(null)}
+            className={cx('h-full min-w-[4px] transition-opacity duration-150', s.bar, hover && hover !== s.key && 'opacity-40')}
+            style={{ flexGrow: s.n, flexBasis: 0 }}
+          />
+        ))}
+      </div>
+      <ul className="flex flex-col">
+        {segs.map((s) => (
+          <li
+            key={s.key}
+            onMouseEnter={() => setHover(s.key)}
+            onMouseLeave={() => setHover(null)}
+            className={cx('flex items-center gap-2.5 border-t border-lp-line py-2 text-[12.5px] first:border-t-0 transition-opacity', hover && hover !== s.key && 'opacity-50')}
+          >
+            <span className={cx('size-[10px] shrink-0 rounded-[3px]', s.bar)} aria-hidden />
+            <span className="flex min-w-0 flex-1 items-center gap-1.5 text-lp-ink">{s.icon}<span className="truncate">{s.label}</span></span>
+            <b className="tabular-nums font-semibold text-lp-ink">{s.n.toLocaleString()}</b>
+            <span className="w-[38px] text-right tabular-nums text-lp-ink-3">{share(s.n, total)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
