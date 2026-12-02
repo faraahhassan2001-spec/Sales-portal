@@ -181,7 +181,11 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
     const out = actions.publish(a, { asReview: needsApproval, recipients: audRes.users.length });
     setConfirmOpen(false);
     original.current = structuredClone(out);
-    toast.success(needsApproval ? 'Submitted for approval' : out.status === 'scheduled' ? 'Scheduled' : 'Published', { description: needsApproval ? `Reasons: ${approvals.join(', ')}` : `${audRes.users.length.toLocaleString()} recipients · ${a.name}` });
+    const n = audRes.users.length.toLocaleString();
+    const name = a.name || 'Your announcement';
+    if (needsApproval) toast.success('Submitted for approval', { description: `“${name}” goes live once it’s approved (${approvals.join(', ')}).` });
+    else if (out.status === 'scheduled') toast.success('Announcement scheduled', { description: `“${name}” will go out to ${n} recipients starting ${windowParts(out).date.split('→')[0].trim()}.` });
+    else toast.success('Announcement published', { description: `“${name}” is now live for ${n} recipients.` });
     onOpenDetail(out.id);
   }
 

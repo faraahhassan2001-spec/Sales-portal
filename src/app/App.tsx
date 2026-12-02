@@ -18,7 +18,7 @@ import { BrandDetails } from './components/brand-management';
 import { OnboardingRejectionReport } from './components/onboarding-rejection-report';
 import { ComponentStates } from './components/component-states';
 import { NotificationsModule, NOTIFICATION_PAGES, NOTIFICATION_DESCRIPTIONS } from './components/notifications/notifications-module';
-import { Toaster } from 'sonner';
+import { AppToaster } from './components/app-toaster';
 
 export default function App() {
   const [currentSubItem, setCurrentSubItem] = useState('Dashboard');
@@ -153,7 +153,7 @@ export default function App() {
 
   return (
     <div className="flex h-screen w-full bg-background text-foreground overflow-hidden font-sans">
-      <Toaster position="top-right" richColors />
+      <AppToaster />
       <Sidebar activeSubItem={currentSubItem} onSubItemClick={handleSubItemClick} />
       <div className="flex-1 flex flex-col min-w-0">
         {currentSubItem === 'Brand Management' ? (

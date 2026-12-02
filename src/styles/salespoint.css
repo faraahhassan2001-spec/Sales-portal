@@ -179,3 +179,21 @@
     border-bottom: 0;
   }
 }
+
+/* Toast progress bar: drains over the toast's lifetime (TOAST_DURATION in app-toaster.tsx)
+   and pauses while the pointer is over the toasts, like sonner's own timer. */
+.sp-toast {
+  --sp-toast-bar: var(--lp-brand);
+  background-image: linear-gradient(var(--sp-toast-bar), var(--sp-toast-bar));
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 100% 3px;
+  animation: sp-toast-drain 5s linear forwards;
+}
+.sp-toast-success { --sp-toast-bar: var(--lp-ok); }
+.sp-toast-error { --sp-toast-bar: var(--lp-bad); }
+.sp-toast-warning { --sp-toast-bar: var(--lp-warn); }
+.sp-toast[data-type='loading'], .sp-toast[data-type='default'] { background-image: none; animation: none; }
+[data-sonner-toaster]:hover .sp-toast { animation-play-state: paused; }
+@keyframes sp-toast-drain { from { background-size: 100% 3px; } to { background-size: 0% 3px; } }
+@media (prefers-reduced-motion: reduce) { .sp-toast { animation: none; background-image: none; } }
