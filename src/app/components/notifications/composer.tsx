@@ -431,6 +431,30 @@ export function windowText(a: Announcement) {
   return `${start} → ${a.schedule.noEnd ? 'no end' : fmt(w.end, tz)}${a.schedule.recurrence !== 'none' ? ` · repeats ${a.schedule.recurrence}` : ''}`;
 }
 
+/** The window split into a date range and a time range, for the list's Date / Time columns. */
+export function windowParts(a: Announcement): { date: string; time: string; note?: string } {
+  const tz = a.schedule.timezone;
+  const d = (ms: number | null | undefined) => fmt(ms, tz, { time: false });
+  const t = (ms: number | null | undefined) => (ms == null ? '—' : fmtTime(ms, tz));
+  if (a.type === 'password_expiry') return { date: 'Always on', time: '—', note: `${a.password.daysBefore} days before each expiry` };
+  if (a.type === 'maintenance') {
+    const w = maintenanceWindow(a);
+    return w ? { date: `${d(w.show)} → ${d(w.end)}`, time: `${t(w.show)} → ${t(w.end)}` } : { date: '—', time: '—' };
+  }
+  const w = windowOf(a);
+  const now = a.schedule.mode === 'now';
+  const startMs = now ? (a.publishedAt ? Date.parse(a.publishedAt) : null) : w.start;
+  const startD = startMs == null ? 'On publish' : d(startMs);
+  const startT = startMs == null ? '—' : t(startMs);
+  const endD = a.schedule.noEnd ? 'No end' : d(w.end);
+  const endT = a.schedule.noEnd ? '' : t(w.end);
+  return {
+    date: `${startD} → ${endD}`,
+    time: endT ? `${startT} → ${endT}` : startT,
+    note: a.schedule.recurrence !== 'none' ? `Repeats ${a.schedule.recurrence}` : undefined,
+  };
+}
+
 function ReviewStep({ a, issues, go, recipients, inWindow, approvals, needsApproval, canApprove, approvalOn, onRecipients }: {
   a: Announcement; issues: Issue[]; go: (s: Step) => void; recipients: number; inWindow: number; approvals: string[]; needsApproval: boolean; canApprove: boolean; approvalOn: boolean; onRecipients: () => void;
 }) {
