@@ -297,7 +297,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
 
   return (
     <div className="lp-scope flex h-full min-h-0 flex-col bg-lp-canvas text-lp-ink">
-      <div className="grid min-h-0 flex-1 grid-cols-1 xl:grid-cols-[minmax(0,1fr)_356px]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_330px] 2xl:grid-cols-[minmax(0,1fr)_356px]">
         {/* form: tab strip + numbered sections, one scrolling page */}
         <div id="composer-form" onScroll={onFormScroll} className="lp-scroll min-h-0 overflow-y-auto">
           <div ref={tabsRef} className="sticky top-0 z-20 bg-lp-canvas px-5 pb-3 pt-5 lg:px-8">
@@ -351,7 +351,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
         </div>
 
         {/* preview */}
-        <aside aria-label="Live preview" className="lp-scroll hidden min-h-0 overflow-y-auto border-l border-lp-line bg-lp-surface-2 px-4 py-4 xl:block">
+        <aside aria-label="Live preview" className="lp-scroll hidden min-h-0 overflow-y-auto border-l border-lp-line bg-lp-surface-2 px-4 py-4 lg:block">
           {previewColumn}
           <div className="mt-4">{impactPanel}</div>
         </aside>
