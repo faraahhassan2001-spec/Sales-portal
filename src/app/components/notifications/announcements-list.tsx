@@ -92,7 +92,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
     },
   ];
 
-  const statuses: (AnnStatus | 'all')[] = ['all', 'active', 'scheduled', 'in_review', 'paused', 'draft', 'expired', 'cancelled'];
+  const statuses: (AnnStatus | 'all')[] = ['all', 'active', 'scheduled', 'draft', 'expired'];
   const hasFilters = !!(q || type !== 'all' || prio !== 'all' || status !== 'all' || sort !== 'updated');
   const clearFilters = () => { setQ(''); setType('all'); setPrio('all'); setStatus('all'); setSort('updated'); };
 
@@ -186,7 +186,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
               </thead>
               <tbody>
                 {pageRows.map(({ a, eff, m, readOnly }) => (
-                  <tr key={a.id} onClick={() => (a.status === 'draft' && !readOnly ? onEdit(a.id) : onOpen(a.id))} className="cursor-pointer border-t border-lp-line text-[12.5px] transition-colors hover:bg-lp-brand-tint">
+                  <tr key={a.id} onClick={() => (eff === 'draft' && !readOnly ? onEdit(a.id) : onOpen(a.id))} className="cursor-pointer border-t border-lp-line text-[12.5px] transition-colors hover:bg-lp-brand-tint">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <div className="min-w-0">
@@ -210,12 +210,8 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
                         <MenuItem icon={<Pencil size={14} />} disabled={readOnly || !role.can.edit || ['cancelled', 'expired'].includes(eff)} onSelect={() => onEdit(a.id)}>Edit</MenuItem>
                         <MenuItem icon={<Copy size={14} />} disabled={!role.can.create} onSelect={() => { const c = actions.duplicate(a.id); if (c) { toast.success('Duplicated as a draft'); onEdit(c.id); } }}>Duplicate</MenuItem>
                         <MenuItem icon={<Bookmark size={14} />} disabled={!role.can.create} onSelect={() => { actions.templateFrom(a, `${a.name} template`, `From “${a.name}”`); toast.success('Saved as template'); }}>Save as template</MenuItem>
-                        <MenuSep />
-                        {eff === 'paused'
-                          ? <MenuItem icon={<Play size={14} />} disabled={readOnly || !role.can.manage} onSelect={() => { actions.setStatus(a.id, 'active'); toast.success('Resumed'); }}>Resume</MenuItem>
-                          : <MenuItem icon={<Pause size={14} />} disabled={readOnly || !role.can.manage || !['active', 'scheduled'].includes(eff)} onSelect={() => setConfirm({ kind: 'pause', a })}>Pause</MenuItem>}
-                        <MenuItem icon={<Ban size={14} />} danger disabled={readOnly || !role.can.manage || !['active', 'scheduled', 'paused', 'in_review'].includes(eff)} onSelect={() => { setReason(''); setConfirm({ kind: 'cancel', a }); }}>Cancel</MenuItem>
-                        {a.status === 'draft' && <MenuItem icon={<Trash2 size={14} />} danger disabled={readOnly || !role.can.edit} onSelect={() => setConfirm({ kind: 'delete', a })}>Delete draft</MenuItem>}
+                        {eff === 'draft' && <MenuSep />}
+                        {eff === 'draft' && <MenuItem icon={<Trash2 size={14} />} danger disabled={readOnly || !role.can.edit} onSelect={() => setConfirm({ kind: 'delete', a })}>Delete draft</MenuItem>}
                       </MenuRoot>
                     </td>
                   </tr>

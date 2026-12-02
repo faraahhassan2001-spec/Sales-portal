@@ -51,15 +51,11 @@ export function AnnouncementDetail({ id, onBack, onEdit, onOpen }: { id: string;
 
   const statusActions = (
     <>
-      {canPause && <Button size="sm" icon={<Pause size={14} />} onClick={() => setModal('pause')}>Pause</Button>}
-      {canResume && <Button size="sm" icon={<Play size={14} />} onClick={() => setModal('resume')}>Resume</Button>}
-      {canManage && role.can.edit && !['cancelled', 'expired'].includes(eff) && <Button size="sm" variant="primary" icon={<Pencil size={14} />} onClick={() => onEdit(a.id)}>Edit</Button>}
+      {canManage && role.can.edit && eff !== 'expired' && <Button size="sm" variant="primary" icon={<Pencil size={14} />} onClick={() => onEdit(a.id)}>Edit</Button>}
       <MenuRoot trigger={<Button size="sm" aria-label="More actions" icon={<MoreHorizontal size={15} />} />}>
         <MenuItem icon={<Copy size={14} />} disabled={!role.can.create} onSelect={() => { const c = actions.duplicate(a.id); if (c) { toast.success('Duplicated as a draft'); onEdit(c.id); } }}>Duplicate</MenuItem>
         <MenuItem icon={<Bookmark size={14} />} disabled={!role.can.create} onSelect={() => { setNote(a.name); setModal('template'); }}>Save as template</MenuItem>
         <MenuItem icon={<Download size={14} />} disabled={!role.can.export} onSelect={() => exportRecipients(rows)}>Export recipients</MenuItem>
-        <MenuSep />
-        <MenuItem icon={<Ban size={14} />} danger disabled={!canCancel} onSelect={() => { setNote(''); setModal('cancel'); }}>Cancel announcement</MenuItem>
       </MenuRoot>
     </>
   );
