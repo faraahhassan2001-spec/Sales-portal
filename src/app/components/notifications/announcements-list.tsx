@@ -186,7 +186,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
               </thead>
               <tbody>
                 {pageRows.map(({ a, eff, m, readOnly }) => (
-                  <tr key={a.id} onClick={() => (eff === 'draft' && !readOnly ? onEdit(a.id) : onOpen(a.id))} className="cursor-pointer border-t border-lp-line text-[12.5px] transition-colors hover:bg-lp-brand-tint">
+                  <tr key={a.id} onClick={eff === 'draft' && !readOnly ? () => onEdit(a.id) : undefined} className={cx('border-t border-lp-line text-[12.5px] transition-colors', eff === 'draft' && !readOnly && 'cursor-pointer hover:bg-lp-brand-tint')}>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <div className="min-w-0">
