@@ -6,6 +6,13 @@ import {
   CircleCheck, CircleAlert, TriangleAlert, ChevronRight, ChevronLeft, Smartphone, Eye, Bookmark, FlaskConical, ShieldAlert, Info,
   Sun, Moon, type LucideIcon,
 } from 'lucide-react';
+import SettingsIcon from '@mui/icons-material/Settings';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import TextFieldsIcon from '@mui/icons-material/TextFields';
+import PaletteIcon from '@mui/icons-material/Palette';
+import TouchAppIcon from '@mui/icons-material/TouchApp';
+import TuneIcon from '@mui/icons-material/Tune';
+import PeopleIcon from '@mui/icons-material/People';
 import { FormSection, SectionTabs } from '../form-section';
 import { Toolbar } from '../toolbar';
 import type { Announcement, AnnType, Lang } from './types';
@@ -30,14 +37,14 @@ import { Button, Badge, Segmented, Select, Modal, Note, Input, Field, Textarea, 
 type Step = StepId | 'review';
 // One long form (SalesPoint style): a tab strip jumps to numbered, collapsible sections.
 type SecKey = 'setup' | 'timing' | 'content' | 'look' | 'actions' | 'behavior' | 'audience' | 'review';
-const SECTIONS: { key: SecKey; label: string; Icon: LucideIcon; description?: string }[] = [
-  { key: 'setup', label: 'Type & setup', Icon: Settings2 },
-  { key: 'timing', label: 'Schedule', Icon: CalendarClock },
-  { key: 'content', label: 'Content', Icon: Type, description: 'What users read. Write in English; Arabic is translated automatically.' },
-  { key: 'look', label: 'Look', Icon: Palette, description: 'Style and icon of the pinned card. Presets keep it readable in light and dark mode.' },
-  { key: 'actions', label: 'Button', Icon: MousePointerClick, description: 'What opens when users tap the card’s button: details in a bottom sheet, details on a new page, or a direct link.' },
-  { key: 'behavior', label: 'Interaction & display', Icon: SlidersHorizontal },
-  { key: 'audience', label: 'Audience', Icon: Users, description: 'Who receives it.' },
+const SECTIONS: { key: SecKey; label: string; Icon: React.ElementType; description?: string }[] = [
+  { key: 'setup', label: 'Type & setup', Icon: SettingsIcon },
+  { key: 'timing', label: 'Schedule', Icon: CalendarMonthIcon },
+  { key: 'content', label: 'Content', Icon: TextFieldsIcon, description: 'What users read. Write in English; Arabic is translated automatically.' },
+  { key: 'look', label: 'Look', Icon: PaletteIcon, description: 'Style and icon of the pinned card. Presets keep it readable in light and dark mode.' },
+  { key: 'actions', label: 'Button', Icon: TouchAppIcon, description: 'What opens when users tap the card’s button: details in a bottom sheet, details on a new page, or a direct link.' },
+  { key: 'behavior', label: 'Interaction & display', Icon: TuneIcon },
+  { key: 'audience', label: 'Audience', Icon: PeopleIcon, description: 'Who receives it.' },
 ];
 /** Section that shows a validation issue or an Edit link. Channel (delivery) settings live under Interaction & display. */
 const sectionOf = (s: Step, maintenance: boolean): SecKey =>

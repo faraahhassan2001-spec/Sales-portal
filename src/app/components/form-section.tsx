@@ -1,12 +1,13 @@
 // Shared long-form layout (SalesPoint style): a tab strip that jumps to
 // sections, and numbered collapsible section cards with a light-blue header.
 import React from 'react';
-import { ChevronDown, type LucideIcon } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 
 export interface SectionTab<K extends string> {
   key: K;
   label: string;
-  Icon: LucideIcon;
+  /** Solid (filled) icon component that accepts `style`. */
+  Icon: React.ElementType;
   /** Small status mark after the label (error count, check…). */
   status?: React.ReactNode;
 }
@@ -22,7 +23,7 @@ export function SectionTabs<K extends string>({ items, active, onSelect, classNa
           aria-current={active === key ? 'true' : undefined}
           className={`flex h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[6px] px-3.5 text-[14px] transition-colors ${active === key ? 'bg-lp-brand-soft font-medium text-lp-brand' : 'text-lp-ink-2 hover:bg-lp-brand-tint hover:text-lp-ink'}`}
         >
-          <Icon size={16} />
+          <Icon aria-hidden style={{ width: 18, height: 18, fontSize: 18, flexShrink: 0 }} />
           {label}
           {status}
         </button>
