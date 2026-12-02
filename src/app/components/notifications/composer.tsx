@@ -1,10 +1,12 @@
-// Announcement composer: step rail · form · live preview + impact.
+// Announcement composer: section tabs · numbered sections · live preview + impact.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
   ArrowLeft, Settings2, Type, Palette, MousePointerClick, Users, CalendarClock, SlidersHorizontal, Send, ClipboardCheck,
   CircleCheck, CircleAlert, TriangleAlert, ChevronRight, ChevronLeft, Smartphone, Eye, Bookmark, FlaskConical, ShieldAlert, Info,
+  type LucideIcon,
 } from 'lucide-react';
+import { FormSection, SectionTabs } from '../form-section';
 import type { Announcement, AnnType, Lang } from './types';
 import {
   validate, resolveAudience, recipientsOf, interruption, approvalReasons, highImpact, effectiveStatus, windowOf, fmt, fmtTime,
@@ -25,14 +27,21 @@ import { AudienceEditor, RecipientsModal } from './audience';
 import { Button, Badge, Segmented, Select, Modal, Note, Input, Field, Textarea, cx, Kv, Meter, Tip, AnnIcon, SimTag, Card, SubSection, SectionStrip } from './ui';
 
 type Step = StepId | 'review';
-const STEPS: { id: Step; label: string; icon: React.ReactNode }[] = [
-  { id: 'setup', label: 'Type & content', icon: <Settings2 size={15} /> },
-  { id: 'audience', label: 'Audience', icon: <Users size={15} /> },
-  { id: 'review', label: 'Review & publish', icon: <ClipboardCheck size={15} /> },
+// One long form (SalesPoint style): a tab strip jumps to numbered, collapsible sections.
+type SecKey = 'setup' | 'timing' | 'content' | 'look' | 'actions' | 'behavior' | 'audience' | 'review';
+const SECTIONS: { key: SecKey; label: string; Icon: LucideIcon; description?: string }[] = [
+  { key: 'setup', label: 'Type & setup', Icon: Settings2, description: 'Pick the type, then name it. Each type brings its own business logic.' },
+  { key: 'timing', label: 'Schedule', Icon: CalendarClock },
+  { key: 'content', label: 'Content', Icon: Type, description: 'What users read. Write in English; Arabic is translated automatically.' },
+  { key: 'look', label: 'Look', Icon: Palette, description: 'Style and icon of the pinned card. Presets keep it readable in light and dark mode.' },
+  { key: 'actions', label: 'Button', Icon: MousePointerClick, description: 'What opens when users tap the card’s button: details in a bottom sheet, details on a new page, or a direct link.' },
+  { key: 'behavior', label: 'Interaction & display', Icon: SlidersHorizontal },
+  { key: 'audience', label: 'Audience', Icon: Users, description: 'Who receives it.' },
+  { key: 'review', label: 'Review & publish', Icon: ClipboardCheck },
 ];
-// Type, Schedule, Content, Look, Button and Interaction are sections of one merged first step.
-const MERGED: Step[] = ['setup', 'timing', 'content', 'look', 'actions', 'behavior', 'delivery'];
-const stepOf = (s: Step): Step => (MERGED.includes(s) ? 'setup' : s);
+/** Section that shows a validation issue or an Edit link. Channel (delivery) settings live under Interaction & display. */
+const sectionOf = (s: Step, maintenance: boolean): SecKey =>
+  s === 'delivery' ? 'behavior' : s === 'timing' && maintenance ? 'setup' : (s as SecKey);
 
 interface Props {
   initial: Announcement;
@@ -47,10 +56,12 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
   const role = currentRole(s);
   const [a, setA] = useState<Announcement>(initial);
   const original = useRef<Announcement>(structuredClone(initial));
-  const [step, setStep] = useState<Step>('setup');
-  const [visited, setVisited] = useState<Set<Step>>(new Set(['setup']));
-  // A step shows its status only after the admin finishes it with Next.
-  const [completed, setCompleted] = useState<Set<Step>>(new Set());
+  const [active, setActive] = useState<SecKey>('setup');
+  const [open, setOpen] = useState<Record<SecKey, boolean>>({ setup: true, timing: true, content: true, look: true, actions: true, behavior: true, audience: true, review: true });
+  // A section shows its status once the admin has left it (or tried to publish). Saved records show it right away.
+  const [touched, setTouched] = useState<Set<SecKey>>(new Set());
+  const [showAll, setShowAll] = useState(!isNew);
+  const sectionRefs = useRef<Partial<Record<SecKey, HTMLElement | null>>>({});
   const isLive = !['draft', 'in_review'].includes(initial.status);
   const locked = isLive;
   const dirty = JSON.stringify(a) !== JSON.stringify(original.current);
@@ -92,11 +103,13 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
   const inWindow = useMemo(() => (a.type === 'password_expiry' ? recipientsOf(a, role).users.length : audRes.users.length), [a, role, audRes]);
   const issues = useMemo(() => validate(a, { role, recipients: audRes.users.length }), [a, role, audRes]);
   const errors = blocking(issues);
-  const byStep = useMemo(() => {
-    const m: Record<string, { e: number; w: number }> = {};
-    for (const i of issues) { const k = stepOf(i.step); m[k] ??= { e: 0, w: 0 }; if (i.severity === 'error') m[k].e++; else if (i.severity === 'warning') m[k].w++; }
+  const isMaint = a.type === 'maintenance';
+  const bySection = useMemo(() => {
+    const m: Partial<Record<SecKey, Issue[]>> = {};
+    for (const i of issues) { if (i.severity === 'info') continue; const k = sectionOf(i.step, isMaint); (m[k] ??= []).push(i); }
     return m;
-  }, [issues]);
+  }, [issues, isMaint]);
+  const sections = SECTIONS.filter((x) => !(x.key === 'timing' && isMaint));
   const intr = interruption(a);
   const approvals = approvalReasons(a, s.settings);
   const needsApproval = approvals.length > 0 && !role.can.approve;
@@ -143,15 +156,38 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
     requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(st + token.length, st + token.length); });
   }
 
+  // Open a section, mark it in the tab strip and scroll it under the sticky tabs.
+  const scrollLock = useRef(0);
   function go(target: Step) {
-    const next = stepOf(target);
-    setStep(next); setVisited((v) => new Set(v).add(next));
-    // Content, Look and Button live inside the merged first step: scroll to their section.
-    // Wait for the step to render before scrolling to its section.
-    if (target !== next) window.setTimeout(() => document.getElementById(`sec-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
-    else document.getElementById('composer-form')?.scrollTo({ top: 0, behavior: 'smooth' });
+    const key = sectionOf(target, isMaint);
+    setOpen((o) => ({ ...o, [key]: true }));
+    setActive(key);
+    scrollLock.current = Date.now() + 700; // keep the clicked tab active while the smooth scroll runs
+    // Scroll so the section header sits just under the sticky tab strip (which can wrap to two rows).
+    requestAnimationFrame(() => {
+      const form = document.getElementById('composer-form'); const el = sectionRefs.current[key];
+      if (!form || !el) return;
+      const y = el.getBoundingClientRect().top - form.getBoundingClientRect().top + form.scrollTop - (tabsRef.current?.offsetHeight ?? 0) - 4;
+      form.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    });
   }
-  const idx = Math.max(0, STEPS.findIndex((x) => x.id === stepOf(step)));
+  const tabsRef = useRef<HTMLDivElement>(null);
+  // Scroll spy: the tab follows the section at the top of the form.
+  function onFormScroll(e: React.UIEvent<HTMLDivElement>) {
+    if (Date.now() < scrollLock.current) return;
+    const top = e.currentTarget.getBoundingClientRect().top + (tabsRef.current?.offsetHeight ?? 0) + 24;
+    let cur: SecKey = sections[0].key;
+    for (const sct of sections) { const el = sectionRefs.current[sct.key]; if (el && el.getBoundingClientRect().top <= top) cur = sct.key; }
+    if (cur !== active) setActive(cur);
+  }
+  const statusFor = (k: SecKey) => {
+    if (k === 'review' || !(showAll || touched.has(k))) return null;
+    const list = bySection[k] ?? [];
+    const e = list.filter((i) => i.severity === 'error').length;
+    if (e) return <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-lp-bad px-1 text-[10px] font-bold text-white">{e}</span>;
+    if (list.length) return <TriangleAlert size={14} className="text-lp-warn" />;
+    return <CircleCheck size={14} className="text-lp-ok" />;
+  };
 
   function applyType(t: AnnType) {
     const fresh = newAnnouncement(t);
@@ -173,7 +209,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
 
   function firstErrorStep(list: Issue[]) { const e = list.find((i) => i.severity === 'error'); return e?.step; }
   function requestPublish() {
-    if (errors.length) { const st = firstErrorStep(issues)!; go(st); toast.error(`${errors.length} thing${errors.length > 1 ? 's' : ''} to fix before publishing`); return; }
+    if (errors.length) { const st = firstErrorStep(issues)!; setShowAll(true); go(st); toast.error(`${errors.length} thing${errors.length > 1 ? 's' : ''} to fix before publishing`); return; }
     if (impact.length || a.priority === 'critical') { setConfirmText(''); setConfirmOpen(true); return; }
     doPublish();
   }
@@ -204,7 +240,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
   }, [a]);
   const policyBump = a.type === 'policy' && a.policy.reackOnChange && changes.includes('Policy text');
   function saveLive() {
-    if (errors.length) { go(firstErrorStep(issues)!); toast.error('Fix the highlighted issues before saving'); return; }
+    if (errors.length) { setShowAll(true); go(firstErrorStep(issues)!); toast.error('Fix the highlighted issues before saving'); return; }
     const next = policyBump ? { ...a, policy: { ...a.policy, version: a.policy.version + 1 } } : a;
     const saved = actions.saveAnnouncement(next, policyBump ? 'Policy version changed' : 'Edited while live', `${changes.join(', ')}${policyBump ? ` · v${a.policy.version} → v${a.policy.version + 1}` : ''}`);
     original.current = structuredClone(saved); setA(saved); setImpactOpen(false); setSavedAt(Date.now());
@@ -262,89 +298,58 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
 
   return (
     <div className="lp-scope flex h-full min-h-0 flex-col bg-lp-canvas text-lp-ink">
-      {/* toolbar */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[212px_minmax(0,1fr)] xl:grid-cols-[212px_minmax(0,1fr)_356px]">
-        {/* rail */}
-        <nav aria-label="Steps" className="lp-scroll flex gap-1 overflow-x-auto border-b border-lp-line bg-lp-surface px-2 py-2 lg:flex-col lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-2.5 lg:py-4">
-          {STEPS.map((st) => {
-            const st8 = byStep[st.id as string];
-            const reviewErr = false;
-            const state = !completed.has(st.id) ? 'todo' : st8?.e ? 'error' : st8?.w ? 'warn' : 'ok';
-            const hide = st.id === 'timing' && false;
-            if (hide) return null;
-            return (
-              <button key={st.id} onClick={() => go(st.id)} aria-current={step === st.id ? 'step' : undefined}
-                className={cx('flex h-[38px] shrink-0 items-center gap-2.5 rounded-[5px] px-2.5 text-left text-[12.5px] transition-colors',
-                  step === st.id ? 'bg-lp-brand-soft font-semibold text-lp-ink' : 'text-lp-ink-2 hover:bg-lp-surface-3 hover:text-lp-ink')}>
-                <span className={step === st.id ? 'text-lp-brand' : 'text-lp-ink-3'}>{st.icon}</span>
-                <span className="flex-1 whitespace-nowrap">{st.label}</span>
-                {st.id !== 'review' && state === 'error' && <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-lp-bad px-1 text-[10px] font-bold text-white">{st8!.e}</span>}
-                {st.id !== 'review' && state === 'warn' && <TriangleAlert size={13} className="text-lp-warn" />}
-                {st.id !== 'review' && state === 'ok' && <CircleCheck size={13} className="text-lp-ok" />}
-                {reviewErr && <CircleAlert size={13} className="text-lp-bad" />}
-              </button>
-            );
-          })}
-        </nav>
+      <div className="grid min-h-0 flex-1 grid-cols-1 xl:grid-cols-[minmax(0,1fr)_356px]">
+        {/* form: tab strip + numbered sections, one scrolling page */}
+        <div id="composer-form" onScroll={onFormScroll} className="lp-scroll min-h-0 overflow-y-auto">
+          <div ref={tabsRef} className="sticky top-0 z-20 bg-lp-canvas px-5 pb-3 pt-5 lg:px-8">
+            <SectionTabs className="mx-auto max-w-[920px]" items={sections.map((x) => ({ key: x.key, label: x.label, Icon: x.Icon, status: statusFor(x.key) }))} active={active} onSelect={go} />
+          </div>
+          <div className="mx-auto flex max-w-[920px] flex-col gap-4 px-5 pb-6 lg:px-8 lg:pb-8 lg:pt-1" style={{ boxSizing: 'content-box' }}>
+            {sections.map((sct, i) => {
+              const list = bySection[sct.key] ?? [];
+              const showIssues = sct.key !== 'review' && list.length > 0 && (showAll || touched.has(sct.key));
+              const description = sct.key === 'timing'
+                ? (a.type === 'password_expiry' ? 'Runs automatically for each user before their password expires.' : 'The dates it runs, the hours it shows each day, and on which days.')
+                : sct.description;
+              return (
+                <FormSection
+                  key={sct.key}
+                  id={`sec-${sct.key}`}
+                  n={i + 1}
+                  title={sct.label}
+                  description={description}
+                  open={open[sct.key]}
+                  onToggle={() => setOpen((o) => ({ ...o, [sct.key]: !o[sct.key] }))}
+                  aside={statusFor(sct.key)}
+                  sectionRef={(el) => { sectionRefs.current[sct.key] = el; }}
+                  onLeave={() => setTouched((t) => (t.has(sct.key) ? t : new Set(t).add(sct.key)))}
+                >
+                  {showIssues && (
+                    <div className="mb-4 flex flex-col gap-1.5">
+                      {list.map((iss) => (
+                        <Note key={iss.id} tone={iss.severity === 'error' ? 'bad' : 'warn'} icon={iss.severity === 'error' ? <CircleAlert size={14} /> : <TriangleAlert size={14} />}>{iss.prerequisite && <b>Backend prerequisite · </b>}{iss.message}</Note>
+                      ))}
+                    </div>
+                  )}
+                  {sct.key === 'setup' && <SetupStep a={a} set={set} locked={false} onGoTrigger={onGoTrigger} onTypeChange={(t) => applyType(t)} />}
+                  {sct.key === 'timing' && <TimingStep a={a} set={set} locked={locked} overlaps={overlaps} />}
+                  {sct.key === 'content' && <ContentStep a={a} set={set} locked={locked} refs={stepRefs} insert={insert} />}
+                  {sct.key === 'look' && <LookStep a={a} set={set} locked={locked} />}
+                  {sct.key === 'actions' && <ActionsStep a={a} set={set} locked={locked} goContent={() => go('content')} />}
+                  {sct.key === 'behavior' && <BehaviorStep a={a} set={set} locked={locked} />}
+                  {sct.key === 'audience' && <AudienceEditor audience={a.audience} onChange={(aud) => set((x) => ({ ...x, audience: aud }))} role={role} type={a.type} result={audRes} />}
+                  {sct.key === 'review' && <ReviewStep a={a} issues={issues} go={go} recipients={audRes.users.length} inWindow={inWindow} approvals={approvals} needsApproval={needsApproval} canApprove={role.can.approve} approvalOn={s.settings.approvalEnabled} onRecipients={() => setRecipientsOpen(true)} />}
+                </FormSection>
+              );
+            })}
 
-        {/* form */}
-        <div id="composer-form" className="lp-scroll min-h-0 overflow-y-auto">
-          <div className="mx-auto max-w-[860px] px-5 py-6 lg:px-8">
-            <div className="mb-5 flex items-start justify-between gap-4">
-              <div>
-                <h2 className="text-[18px] font-semibold text-lp-ink">{STEPS[idx].label}</h2>
-                <p className="mt-0.5 text-[12.5px] text-lp-ink-3">{STEP_HINT[step]}</p>
-              </div>
+            <div className="mt-4 flex items-center justify-between border-t border-lp-line pt-4">
+              <Button variant="ghost" icon={<ChevronLeft size={15} />} onClick={onClose}>Back to announcements</Button>
+              {isLive
+                ? <Button variant="primary" disabled={!dirty} onClick={() => setImpactOpen(true)}>Save changes</Button>
+                : <Button variant="primary" disabled={!role.can.publish} onClick={requestPublish}>{publishLabel}</Button>}
             </div>
-
-            {issues.filter((i) => stepOf(i.step) === step && i.severity !== 'info').length > 0 && step !== 'review' && (
-              <div className="mb-5 flex flex-col gap-1.5">
-                {issues.filter((i) => stepOf(i.step) === step && i.severity !== 'info').map((i) => (
-                  <Note key={i.id} tone={i.severity === 'error' ? 'bad' : 'warn'} icon={i.severity === 'error' ? <CircleAlert size={14} /> : <TriangleAlert size={14} />}>{i.prerequisite && <b>Backend prerequisite · </b>}{i.message}</Note>
-                ))}
-              </div>
-            )}
-
-            {step === 'setup' && (
-              <Card className="flex flex-col gap-8">
-                <SubSection id="sec-setup" title="Type & setup">
-                  <SetupStep a={a} set={set} locked={false} onGoTrigger={onGoTrigger} onTypeChange={(t) => applyType(t)} />
-                </SubSection>
-                {/* Maintenance timing lives entirely in its Maintenance window section. */}
-                {a.type !== 'maintenance' && (
-                  <SubSection id="sec-timing" title="Schedule"
-                    description={a.type === 'password_expiry' ? 'Runs automatically for each user before their password expires.' : 'The dates it runs, the hours it shows each day, and on which days.'}>
-                    <TimingStep a={a} set={set} locked={locked} overlaps={overlaps} />
-                  </SubSection>
-                )}
-                <SubSection id="sec-content" title="Content" description="What users read. Write in English; Arabic is translated automatically.">
-                  <ContentStep a={a} set={set} locked={locked} refs={stepRefs} insert={insert} />
-                </SubSection>
-                <SubSection id="sec-look" title="Look" description="Style and icon of the pinned card. Presets keep it readable in light and dark mode.">
-                  <LookStep a={a} set={set} locked={locked} />
-                </SubSection>
-                <SubSection id="sec-actions" title="Button" description="What opens when users tap the card’s button: details in a bottom sheet, details on a new page, or a direct link.">
-                  <ActionsStep a={a} set={set} locked={locked} goContent={() => go('content')} />
-                </SubSection>
-                <SubSection id="sec-behavior" title="Interaction & display">
-                  <BehaviorStep a={a} set={set} locked={locked} />
-                </SubSection>
-              </Card>
-            )}
-            {step === 'audience' && <Card><SubSection title="Recipients"><AudienceEditor audience={a.audience} onChange={(aud) => set((x) => ({ ...x, audience: aud }))} role={role} type={a.type} result={audRes} /></SubSection></Card>}
-            {step === 'delivery' && <Card><SubSection title="Delivery channels"><DeliveryStep a={a} set={set} locked={locked} /></SubSection></Card>}
-            {step === 'review' && <ReviewStep a={a} issues={issues} go={go} recipients={audRes.users.length} inWindow={inWindow} approvals={approvals} needsApproval={needsApproval} canApprove={role.can.approve} approvalOn={s.settings.approvalEnabled} onRecipients={() => setRecipientsOpen(true)} />}
-
-            <div className="mt-8 flex items-center justify-between border-t border-lp-line pt-4">
-              {/* On the first step, Back leaves the composer (there is no top bar). */}
-              <Button variant="ghost" icon={<ChevronLeft size={15} />} onClick={() => (idx === 0 ? onClose() : go(STEPS[idx - 1].id))}>Back</Button>
-              {step !== 'review'
-                ? <Button variant="secondary" onClick={() => { setCompleted((c) => new Set(c).add(step)); go(STEPS[idx + 1].id); }}>Next<ChevronRight size={15} /></Button>
-                : isLive
-                  ? <Button variant="primary" disabled={!dirty} onClick={() => setImpactOpen(true)}>Save changes</Button>
-                  : <Button variant="primary" disabled={!role.can.publish} onClick={requestPublish}>{publishLabel}</Button>}
-            </div>
-            <div className="mt-6 xl:hidden">{impactPanel}</div>
+            <div className="mt-2 xl:hidden">{impactPanel}</div>
           </div>
         </div>
 
@@ -413,18 +418,6 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
     </div>
   );
 }
-
-const STEP_HINT: Record<Step, string> = {
-  setup: 'Pick the type, then write the message, style it and set its button.',
-  content: 'What users read. English first; Arabic is optional and falls back to English.',
-  look: 'How it appears on the phone. Presets keep it readable in light and dark mode.',
-  actions: 'What happens when users tap the button.',
-  audience: 'Who receives it. You can only reach people inside your scope.',
-  timing: 'When it goes live and how long it stays.',
-  behavior: 'How users can interact with it, and where and how often it shows.',
-  delivery: 'Where it is delivered besides the in-app surface.',
-  review: 'Check everything once. Problems link back to where you fix them.',
-};
 
 export function windowText(a: Announcement) {
   const tz = a.schedule.timezone;

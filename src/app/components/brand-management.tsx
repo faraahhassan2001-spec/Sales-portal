@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Users, Trash2, ChevronDown, IdCard, ListChecks, Check, Smartphone, Brush, Images, Boxes, Sun, Moon, Loader } from 'lucide-react';
+import { Users, Trash2, IdCard, ListChecks, Check, Smartphone, Brush, Images, Boxes, Sun, Moon, Loader } from 'lucide-react';
 import { UsersHierarchyModal } from './users-hierarchy-modal';
 import { DropZone, ColorGuidelines, DEFAULT_COLORS, useObjectUrl, type BrandColors, type Mode, type ColorToken } from './brand-assets';
 import { BrandPhonePreview, type PreviewScreen } from './brand-phone-preview';
+import { FormSection as Section, SectionTabs } from "./form-section";
 
 interface Process {
   id: string;
@@ -52,26 +53,6 @@ function Checkbox({ checked, onChange, label }: { checked: boolean; onChange: ()
     >
       {checked && <Check size={12} strokeWidth={3} />}
     </button>
-  );
-}
-
-/** Numbered, collapsible section card (light-blue header, chevron), as in the SalesPoint brand form. */
-function Section({ n, title, open, onToggle, children, sectionRef, aside }: { n: number; title: string; open: boolean; onToggle: () => void; children: React.ReactNode; sectionRef: React.Ref<HTMLElement>; aside?: React.ReactNode }) {
-  return (
-    <section ref={sectionRef} className="scroll-mt-4 overflow-hidden rounded-[8px] border border-lp-line bg-lp-surface">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className="flex h-[60px] w-full items-center gap-3 bg-[color-mix(in_srgb,var(--lp-brand-tint)_70%,var(--lp-surface))] px-5 text-left transition-colors hover:bg-lp-brand-tint"
-      >
-        <span className="flex size-[30px] items-center justify-center rounded-full bg-lp-brand-soft text-[13px] font-semibold text-lp-brand">{n}</span>
-        <span className="flex-1 text-[16px] font-medium text-lp-ink">{title}</span>
-        {aside}
-        <ChevronDown size={18} className={`text-lp-ink-2 transition-transform duration-200 ${open ? '' : '-rotate-90'}`} />
-      </button>
-      {open && <div className="border-t border-lp-line p-5">{children}</div>}
-    </section>
   );
 }
 
@@ -197,19 +178,7 @@ export function BrandDetails({ brandId, onBack }: BrandDetailsProps) {
             </div>
 
             {/* Section tabs */}
-            <nav aria-label="Form sections" className="flex flex-wrap gap-1 rounded-[8px] border border-lp-line bg-lp-surface p-1.5">
-              {SECTIONS.map(({ key, label, Icon }) => (
-                <button
-                  key={key}
-                  onClick={() => goTo(key)}
-                  aria-current={activeTab === key ? 'true' : undefined}
-                  className={`flex h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[6px] px-3.5 text-[14px] transition-colors ${activeTab === key ? 'bg-lp-brand-soft font-medium text-lp-brand' : 'text-lp-ink-2 hover:bg-lp-surface-2 hover:text-lp-ink'}`}
-                >
-                  <Icon size={16} />
-                  {label}
-                </button>
-              ))}
-            </nav>
+            <SectionTabs items={SECTIONS} active={activeTab} onSelect={goTo} />
 
             {/* 1. Brand Specifications */}
             <Section n={num('specs')} title={title('specs')} open={open.specs} onToggle={() => toggle('specs')} sectionRef={refs.specs}>
