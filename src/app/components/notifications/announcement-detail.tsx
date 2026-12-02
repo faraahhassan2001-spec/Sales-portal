@@ -98,7 +98,7 @@ export function AnnouncementDetail({ id, onBack, onEdit, onOpen }: { id: string;
         {a.approval?.decision === 'rejected' && a.status === 'draft' && <Note className="mt-4" tone="bad" icon={<ShieldX size={14} />} title={`Rejected by ${a.approval.decidedBy}`}>{a.approval.note || 'No note left.'}</Note>}
 
         <div role="tablist" className="mt-5 flex gap-1 border-b border-lp-line">
-          {([['performance', 'Performance'], ['recipients', `Recipients · ${m.targeted.toLocaleString()}`], ['config', 'Configuration'], ['log', 'Delivery log'], ['activity', 'Activity']] as [Tab, string][]).map(([k, l]) => (
+          {([['performance', 'Performance'], ['recipients', `Recipients · ${m.targeted.toLocaleString()}`], ['config', 'Configuration']] as [Tab, string][]).map(([k, l]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
               className={cx('-mb-px border-b-2 px-3 py-2.5 text-[13px] transition-colors', tab === k ? 'border-lp-brand font-semibold text-lp-brand' : 'border-transparent text-lp-ink-2 hover:text-lp-ink')}>{l}</button>
           ))}
