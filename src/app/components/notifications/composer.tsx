@@ -347,7 +347,6 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
                 ? <Button variant="primary" disabled={!dirty} onClick={() => setImpactOpen(true)}>Save changes</Button>
                 : <Button variant="primary" disabled={!role.can.publish} onClick={requestPublish}>{publishLabel}</Button>}
             </div>
-            <div className="mt-2 xl:hidden">{impactPanel}</div>
           </div>
         </div>
 
