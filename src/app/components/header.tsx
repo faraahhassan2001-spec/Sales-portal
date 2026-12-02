@@ -43,12 +43,7 @@ export function Header({ title, description, crumbs }: HeaderProps) {
             })}
           </nav>
         ) : (
-          <div className="flex items-baseline gap-3 min-w-0">
-            <h1 className="text-[17px] font-medium leading-tight text-foreground truncate">{title}</h1>
-            {description && (
-              <p className="hidden lg:block text-[12px] text-muted-foreground truncate">{description}</p>
-            )}
-          </div>
+          <h1 title={description} className="text-[17px] font-medium leading-tight text-foreground truncate">{title}</h1>
         )}
       </div>
 
