@@ -179,7 +179,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
                   <th className="px-3 py-3 font-medium">Audience</th>
                   <th className="px-3 py-3 font-medium">Window</th>
                   <th className="px-3 py-3 font-medium">Channels</th>
-                  <th className="px-3 py-3 font-medium">Performance</th>
+                  <th className="px-3 py-3 font-medium">Type</th>
                   <th className="w-[52px] px-3 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
@@ -191,7 +191,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
                         <span className={cx('inline-flex size-[32px] shrink-0 items-center justify-center rounded-[6px]', eff === 'active' ? 'bg-lp-brand-soft text-lp-brand' : 'bg-lp-surface-3 text-lp-ink-3')}><AnnIcon name={a.appearance.icon} size={15} /></span>
                         <div className="min-w-0">
                           <p className="flex items-center gap-1.5 truncate font-medium text-lp-ink">{a.name || 'Untitled'}{readOnly && <Tip label="Outside your scope: read only"><Lock size={11} className="text-lp-ink-3" /></Tip>}</p>
-                          <p className="max-w-[260px] truncate text-[11.5px] text-lp-ink-3">{TYPE_META[a.type].label} · {a.title.en || a.title.ar || 'No title yet'}</p>
+                          <p className="max-w-[260px] truncate text-[11.5px] text-lp-ink-3">{a.title.en || a.title.ar || 'No title yet'}</p>
                         </div>
                       </div>
                     </td>
@@ -200,7 +200,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
                     <td className="px-3 py-3"><p className="max-w-[170px] truncate text-lp-ink" title={audienceSummary(a.audience)}>{audienceSummary(a.audience)}</p><p className="text-[11.5px] tabular-nums text-lp-ink-3">{m.targeted.toLocaleString()} {a.type === 'password_expiry' ? 'in window' : 'recipients'}</p></td>
                     <td className="px-3 py-3 text-[12px] text-lp-ink-2"><span className="block max-w-[170px] truncate" title={windowText(a)}>{windowText(a)}</span></td>
                     <td className="px-3 py-3"><ChannelIcons a={a} /></td>
-                    <td className="w-[140px] px-3 py-3"><PerfCell a={a} m={m} eff={eff} /></td>
+                    <td className="px-3 py-3 whitespace-nowrap text-lp-ink-2">{TYPE_META[a.type].label}</td>
                     <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
                       <MenuRoot trigger={<button aria-label={`Actions for ${a.name}`} className="inline-flex size-[30px] items-center justify-center rounded-[4px] text-lp-ink-2 hover:bg-lp-surface-3"><MoreHorizontal size={16} /></button>}>
                         <MenuItem icon={<Eye size={14} />} onSelect={() => onOpen(a.id)}>Open</MenuItem>
