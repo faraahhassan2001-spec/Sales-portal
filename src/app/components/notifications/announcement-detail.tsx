@@ -223,28 +223,56 @@ function Performance({ a, rows, canSeePeople, onSeeAll }: { a: Announcement; row
 }
 
 // ---------------- Recipients ----------------
+// The same four buckets for every type and status, matching the Performance stats:
+// Live + Dismissed = Unique views, Not opened yet = Unread.
+type Bucket = 'live' | 'not_opened' | 'dismissed' | 'failed';
+const BUCKETS: { key: Bucket; label: string; tone: 'ok' | 'mute' | 'bad' }[] = [
+  { key: 'live', label: 'Live', tone: 'ok' },
+  { key: 'not_opened', label: 'Not opened yet', tone: 'mute' },
+  { key: 'dismissed', label: 'Dismissed', tone: 'mute' },
+  { key: 'failed', label: 'Delivery failed', tone: 'bad' },
+];
+function bucketOf(r: RecRow): Bucket | null {
+  if (r.state === 'failed') return 'failed';
+  if (r.state === 'queued') return null; // not sent yet: counted only under All
+  if (r.state === 'dismissed') return 'dismissed';
+  return r.shownAt ? 'live' : 'not_opened';
+}
+
+// Badge shows the bucket; the exact state (or failure reason) is in the tooltip.
+function RecBadge({ r }: { r: RecRow }) {
+  const b = BUCKETS.find((x) => x.key === bucketOf(r));
+  return <Tip label={r.failReason ?? REC_STATE[r.state].label}><span><Badge tone={b?.tone ?? REC_STATE[r.state].tone}>{b?.label ?? REC_STATE[r.state].label}</Badge></span></Tip>;
+}
+
 function Recipients({ a, rows, onExport, initialState = 'all' }: { a: Announcement; rows: RecRow[]; onExport?: (r: RecRow[]) => void; initialState?: RecState | 'all' }) {
-  const [state, setState] = useState<RecState | 'all'>(initialState);
+  // "See all" links from Performance can ask for an exact state (e.g. Overdue); it shows as an extra removable chip.
+  const [state, setState] = useState<Bucket | RecState | 'all'>(initialState);
   const [q, setQ] = useState('');
   const [page, setPage] = useState(0);
-  const counts = useMemo(() => { const c: Partial<Record<RecState, number>> = {}; rows.forEach((r) => { c[r.state] = (c[r.state] ?? 0) + 1; }); return c; }, [rows]);
+  const counts = useMemo(() => { const c: Partial<Record<Bucket, number>> = {}; rows.forEach((r) => { const b = bucketOf(r); if (b) c[b] = (c[b] ?? 0) + 1; }); return c; }, [rows]);
+  const isBucket = BUCKETS.some((b) => b.key === state);
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return rows.filter((r) => (state === 'all' || r.state === state) && (!s || r.user.name.toLowerCase().includes(s) || r.user.msisdn.includes(s) || r.user.id.toLowerCase().includes(s)));
-  }, [rows, state, q]);
+    return rows.filter((r) => (state === 'all' || (isBucket ? bucketOf(r) === state : r.state === state)) && (!s || r.user.name.toLowerCase().includes(s) || r.user.msisdn.includes(s) || r.user.id.toLowerCase().includes(s)));
+  }, [rows, state, isBucket, q]);
   const per = 15; const pages = Math.max(1, Math.ceil(filtered.length / per));
   const view = filtered.slice(page * per, page * per + per);
-  const isPolicy = a.type === 'policy';
-  const states = (Object.keys(REC_STATE) as RecState[]).filter((k) => counts[k]);
+  const chip = (on: boolean) => cx('h-[28px] rounded-full border px-3 text-[12px]', on ? 'border-lp-brand bg-lp-brand text-lp-brand-ink' : 'border-lp-line bg-lp-surface text-lp-ink-2 hover:border-lp-line-strong');
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <button onClick={() => { setState('all'); setPage(0); }} className={cx('h-[28px] rounded-full border px-3 text-[12px]', state === 'all' ? 'border-lp-brand bg-lp-brand text-lp-brand-ink' : 'border-lp-line bg-lp-surface text-lp-ink-2')}>All <span className="tabular-nums opacity-80">{rows.length.toLocaleString()}</span></button>
-        {states.map((k) => (
-          <button key={k} onClick={() => { setState(k); setPage(0); }} className={cx('h-[28px] rounded-full border px-3 text-[12px]', state === k ? 'border-lp-brand bg-lp-brand text-lp-brand-ink' : 'border-lp-line bg-lp-surface text-lp-ink-2 hover:border-lp-line-strong')}>
-            {REC_STATE[k].label} <span className="tabular-nums opacity-80">{counts[k]!.toLocaleString()}</span>
+        <button onClick={() => { setState('all'); setPage(0); }} className={chip(state === 'all')}>All <span className="tabular-nums opacity-80">{rows.length.toLocaleString()}</span></button>
+        {BUCKETS.map((b) => (
+          <button key={b.key} onClick={() => { setState(b.key); setPage(0); }} className={chip(state === b.key)}>
+            {b.label} <span className="tabular-nums opacity-80">{(counts[b.key] ?? 0).toLocaleString()}</span>
           </button>
         ))}
+        {state !== 'all' && !isBucket && (
+          <button onClick={() => { setState('all'); setPage(0); }} className={chip(true)} aria-label={`Clear ${REC_STATE[state as RecState].label} filter`}>
+            {REC_STATE[state as RecState].label} <span className="tabular-nums opacity-80">{filtered.length.toLocaleString()}</span> ×
+          </button>
+        )}
         <div className="relative ms-auto">
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lp-ink-3" />
           <Input aria-label="Search recipients" placeholder="Name, number or ID" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} className="w-[230px] pl-9" />
@@ -254,17 +282,17 @@ function Recipients({ a, rows, onExport, initialState = 'all' }: { a: Announceme
       <div className="overflow-x-auto rounded-[6px] border border-lp-line bg-lp-surface">
         <table className="w-full min-w-[960px] text-[12.5px]">
           <thead><tr className="bg-lp-head text-left text-[12px] text-lp-ink">
-            {['User', 'Channel', 'State', 'First shown', isPolicy ? 'Acknowledged at' : 'Dismissed', isPolicy ? 'Policy version' : 'Button tapped', 'Platform · app'].map((h) => <th key={h} className="px-4 py-2.5 font-medium">{h}</th>)}
+            {['User', 'Channel', 'State', 'First shown', 'Dismissed', 'Button tapped', 'Platform · app'].map((h) => <th key={h} className="px-4 py-2.5 font-medium">{h}</th>)}
           </tr></thead>
           <tbody>
             {view.map((r) => (
               <tr key={r.user.id} className="border-t border-lp-line hover:bg-lp-brand-tint">
                 <td className="px-4 py-2.5"><p className="font-medium text-lp-ink">{r.user.name}</p><p className="text-[11px] text-lp-ink-3">{r.user.id} · {r.user.msisdn}</p></td>
                 <td className="px-4 py-2.5 text-lp-ink-2">{r.user.channel}</td>
-                <td className="px-4 py-2.5"><Tip label={r.failReason ?? REC_STATE[r.state].label}><span><Badge tone={REC_STATE[r.state].tone}>{REC_STATE[r.state].label}</Badge></span></Tip></td>
+                <td className="px-4 py-2.5"><RecBadge r={r} /></td>
                 <td className="px-4 py-2.5 tabular-nums text-lp-ink-2">{r.shownAt ? fmt(r.shownAt) : '—'}</td>
-                <td className="px-4 py-2.5 tabular-nums text-lp-ink-2">{isPolicy ? (r.ackAt ? fmt(r.ackAt) : '—') : r.dismissedAt ? fmt(r.dismissedAt) : '—'}</td>
-                <td className="px-4 py-2.5 tabular-nums text-lp-ink-2">{isPolicy ? (r.ackVersion ? `v${r.ackVersion}` : `v${a.policy.version}`) : r.tappedAt ? fmt(r.tappedAt) : '—'}</td>
+                <td className="px-4 py-2.5 tabular-nums text-lp-ink-2">{r.dismissedAt ? fmt(r.dismissedAt) : '—'}</td>
+                <td className="px-4 py-2.5 tabular-nums text-lp-ink-2">{r.tappedAt ? fmt(r.tappedAt) : '—'}</td>
                 <td className="px-4 py-2.5 text-lp-ink-2">{r.user.platform === 'ios' ? 'iOS' : r.user.platform[0].toUpperCase() + r.user.platform.slice(1)} · {r.user.appVersion}</td>
               </tr>
             ))}
