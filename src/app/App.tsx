@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Sidebar } from './components/sidebar';
-import { Header } from './components/header';
+import { Header, type Crumb } from './components/header';
 import { BrandHeader } from './components/brand-header';
 import { CycleTable } from './components/cycle-table';
 import { CommissionPlansTable } from './components/commission-plans-table';
@@ -25,6 +25,7 @@ export default function App() {
   const [selectedCycle, setSelectedCycle] = useState<any | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<any | null>(null);
   const [selectedBrandId, setSelectedBrandId] = useState<string | null>(null);
+  const [notifCrumbs, setNotifCrumbs] = useState<Crumb[] | null>(null);
 
   const handleSubItemClick = (item: string) => {
     setCurrentSubItem(item);
@@ -56,7 +57,7 @@ export default function App() {
     }
 
     if ((NOTIFICATION_PAGES as readonly string[]).includes(currentSubItem)) {
-      return <NotificationsModule page={currentSubItem} onNavigate={handleSubItemClick} />;
+      return <NotificationsModule page={currentSubItem} onNavigate={handleSubItemClick} onCrumbs={setNotifCrumbs} />;
     }
 
     if (currentSubItem === 'Component States') {
@@ -168,6 +169,7 @@ export default function App() {
         ) : (currentSubItem !== 'Territory Map' && !selectedPlan) && (
           <Header 
             title={selectedCycle ? 'Cycle Run Details' : (currentSubItem === 'Excluded Members' ? 'Excluded Members' : (currentSubItem === 'Cycle Runs' ? 'Cycles Run' : currentSubItem))} 
+            crumbs={notifCrumbs ?? undefined}
             description={currentSubItem === 'Excluded Members' ? 'Overview of all members excluded across different calculation cycles.' : NOTIFICATION_DESCRIPTIONS[currentSubItem]}
           />
         )}

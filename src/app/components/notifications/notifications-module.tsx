@@ -10,6 +10,7 @@ import { Composer } from './composer';
 import { TemplatesPage, TriggersPage } from './templates-triggers';
 import { LogsPage, SettingsPage } from './logs-settings';
 import { Empty, Button } from './ui';
+import type { Crumb } from '../header';
 
 export const NOTIFICATION_PAGES = ['Announcements', 'Notification Templates', 'Triggers', 'Execution Logs', 'Notification Settings'] as const;
 export const NOTIFICATION_DESCRIPTIONS: Record<string, string> = {
@@ -22,9 +23,21 @@ export const NOTIFICATION_DESCRIPTIONS: Record<string, string> = {
 
 type View = { kind: 'list' } | { kind: 'detail'; id: string } | { kind: 'compose'; id: string; isNew: boolean };
 
-export function NotificationsModule({ page, onNavigate }: { page: string; onNavigate: (page: string) => void }) {
-  useNotif();
+export function NotificationsModule({ page, onNavigate, onCrumbs }: { page: string; onNavigate: (page: string) => void; onCrumbs?: (crumbs: Crumb[] | null) => void }) {
+  const st = useNotif();
   const [view, setView] = useState<View>({ kind: 'list' });
+
+  // Header breadcrumb: Announcements / <record>, the first crumb returns to the list.
+  const recordName = view.kind === 'list' ? '' : st.announcements.find((x) => x.id === view.id)?.name;
+  const crumbKey = page === 'Announcements' && view.kind !== 'list' ? `${view.kind}:${view.id}:${recordName ?? ''}` : '';
+  useEffect(() => {
+    if (!onCrumbs) return;
+    if (!crumbKey) { onCrumbs(null); return; }
+    const label = view.kind === 'compose' && view.isNew && !recordName ? 'New' : recordName || 'Untitled';
+    onCrumbs([{ label: 'Announcements', onClick: () => setView({ kind: 'list' }) }, { label }]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [crumbKey]);
+  useEffect(() => () => onCrumbs?.(null), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [draft, setDraft] = useState<ReturnType<typeof newAnnouncement> | null>(null);
   const [triggerFocus, setTriggerFocus] = useState<string | null>(null);
   // Sidebar clicks return to the page's main view; in-module jumps keep their target.
