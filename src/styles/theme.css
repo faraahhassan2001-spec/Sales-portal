@@ -1,81 +1,123 @@
 @custom-variant dark (&:is(.dark *));
 
+/*
+  SalesPoint portal theme.
+  Brand blue #0072CE, navy ink #000B25, light-blue selection/table-header,
+  white surfaces on a cool light-gray canvas, thin slate borders, 6px radius.
+  The shadcn tokens below and the --lp-* tokens in portal-tokens.css are the
+  single source for every page; light, dark and system modes share them.
+*/
 :root {
   --font-size: 16px;
-  --background: #ffffff;
-  --foreground: oklch(0.145 0 0);
+  --background: #f4f6f9;
+  --foreground: #000b25;
   --card: #ffffff;
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: #030213;
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.95 0.0058 264.53);
-  --secondary-foreground: #030213;
-  --muted: #ececf0;
-  --muted-foreground: #717182;
-  --accent: #e9ebef;
-  --accent-foreground: #030213;
-  --destructive: #d4183d;
+  --card-foreground: #000b25;
+  --popover: #ffffff;
+  --popover-foreground: #000b25;
+  --primary: #0072ce;
+  --primary-foreground: #ffffff;
+  --secondary: #dbedf8;
+  --secondary-foreground: #0072ce;
+  --muted: #f1f5f9;
+  --muted-foreground: #5b6476;
+  --accent: #e8f3fc;
+  --accent-foreground: #0072ce;
+  --destructive: #c4261d;
   --destructive-foreground: #ffffff;
-  --border: rgba(0, 0, 0, 0.1);
-  --input: transparent;
-  --input-background: #f3f3f5;
-  --switch-background: #cbced4;
+  --border: #e2e8f0;
+  --input: #dfe5ec;
+  --input-background: #ffffff;
+  --switch-background: #dfe5ec;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: #030213;
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --ring: #0072ce;
+  --chart-1: #0072ce;
+  --chart-2: #d9730d;
+  --chart-3: #7a4fd6;
+  --chart-4: #0e8345;
+  --chart-5: #c4261d;
+  --radius: 0.5rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #000b25;
+  --sidebar-primary: #0072ce;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e4f0fa;
+  --sidebar-accent-foreground: #0072ce;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #0072ce;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
-  --ring: oklch(0.439 0 0);
+  --background: #0b1220;
+  --foreground: #e6ecf5;
+  --card: #0f172a;
+  --card-foreground: #e6ecf5;
+  --popover: #111a2e;
+  --popover-foreground: #e6ecf5;
+  --primary: #3896e3;
+  --primary-foreground: #04111f;
+  --secondary: rgba(56, 150, 227, 0.16);
+  --secondary-foreground: #7cbdf0;
+  --muted: #16213a;
+  --muted-foreground: #a3b1c6;
+  --accent: rgba(56, 150, 227, 0.14);
+  --accent-foreground: #7cbdf0;
+  --destructive: #f87171;
+  --destructive-foreground: #1a0505;
+  --border: #1e293b;
+  --input: #2a3650;
+  --input-background: #0f172a;
+  --switch-background: #334155;
+  --ring: #3896e3;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+  --chart-1: #3889d4;
+  --chart-2: #c2741f;
+  --chart-3: #8c6ce6;
+  --chart-4: #4ade80;
+  --chart-5: #f87171;
+  --sidebar: #0f172a;
+  --sidebar-foreground: #e6ecf5;
+  --sidebar-primary: #3896e3;
+  --sidebar-primary-foreground: #04111f;
+  --sidebar-accent: rgba(56, 150, 227, 0.16);
+  --sidebar-accent-foreground: #7cbdf0;
+  --sidebar-border: #1e293b;
+  --sidebar-ring: #3896e3;
+}
+
+/*
+  Remap Tailwind's blue / gray / slate scales onto the portal palette so the
+  many hard-coded utility classes across existing pages follow the brand.
+*/
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-blue-50: #f0f7fd;
+  --color-blue-100: #dbedf8;
+  --color-blue-200: #b8daf2;
+  --color-blue-300: #8cc2ea;
+  --color-blue-400: #4fa0de;
+  --color-blue-500: #1a86d6;
+  --color-blue-600: #0072ce;
+  --color-blue-700: #005fa3;
+  --color-blue-800: #0b4f85;
+  --color-blue-900: #0f416c;
+  --color-blue-950: #0a2a47;
+
+  --color-gray-50: #f8fafc;
+  --color-gray-100: #f1f5f9;
+  --color-gray-200: #e2e8f0;
+  --color-gray-300: #cbd5e1;
+  --color-gray-400: #94a3b8;
+  --color-gray-500: #64748b;
+  --color-gray-600: #475569;
+  --color-gray-700: #334155;
+  --color-gray-800: #1e293b;
+  --color-gray-900: #0f172a;
+  --color-gray-950: #0b1220;
+  --color-slate-950: #0b1220;
 }
 
 @theme inline {

@@ -77,16 +77,16 @@ export function BrandDetails({ brandId, onBack }: BrandDetailsProps) {
       <div className="flex-1 overflow-auto custom-scrollbar">
         <div className="p-6 space-y-6">
           {/* Users Linked Section */}
-          <div className="bg-white content-stretch flex items-start relative rounded-[4px] shadow-[0px_3px_20px_0px_rgba(0,0,0,0.05)] w-full" data-name="Smart Buttons Section">
-            <div className="flex-[1_0_0] min-h-px min-w-px relative rounded-[4px]" data-name="Container">
-              <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[4px]" />
+          <div className="bg-white content-stretch flex items-start relative rounded-[6px] shadow-[0px_3px_20px_0px_rgba(0,0,0,0.05)] w-full" data-name="Smart Buttons Section">
+            <div className="flex-[1_0_0] min-h-px min-w-px relative rounded-[6px]" data-name="Container">
+              <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[6px]" />
               <div className="content-stretch flex gap-[16px] items-start p-[16px] relative w-full">
                 <button 
                   onClick={() => setShowUsersModal(true)}
-                  className="content-stretch flex gap-[8px] h-[40px] items-center px-[16px] relative rounded-[4px] shrink-0 w-[204px] cursor-pointer hover:bg-[#f8fafc] transition-colors active:scale-95" 
+                  className="content-stretch flex gap-[8px] h-[40px] items-center px-[16px] relative rounded-[6px] shrink-0 w-[204px] cursor-pointer hover:bg-[#f8fafc] transition-colors active:scale-95" 
                   data-name="Smart button"
                 >
-                  <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[4px]" />
+                  <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[6px]" />
                   <div className="content-stretch flex flex-col items-center justify-center relative shrink-0 w-[14px]" data-name="Circle">
                     <Users className="w-[14px] h-[14px] text-[rgba(0,11,37,0.57)]" />
                   </div>
@@ -99,10 +99,10 @@ export function BrandDetails({ brandId, onBack }: BrandDetailsProps) {
                     </div>
                   </div>
                 </button>
-                <div className="content-stretch flex gap-[8px] h-[40px] items-center px-[16px] rounded-[4px] shrink-0 w-[204px]" data-name="Smart button" />
-                <div className="content-stretch flex gap-[8px] h-[40px] items-center px-[16px] rounded-[4px] shrink-0 w-[204px]" data-name="Smart button" />
-                <div className="content-stretch flex gap-[8px] h-[40px] items-center px-[16px] rounded-[4px] shrink-0 w-[204px]" data-name="Smart button" />
-                <div className="content-stretch flex gap-[8px] h-[40px] items-center px-[16px] rounded-[4px] shrink-0 w-[204px]" data-name="Smart button" />
+                <div className="content-stretch flex gap-[8px] h-[40px] items-center px-[16px] rounded-[6px] shrink-0 w-[204px]" data-name="Smart button" />
+                <div className="content-stretch flex gap-[8px] h-[40px] items-center px-[16px] rounded-[6px] shrink-0 w-[204px]" data-name="Smart button" />
+                <div className="content-stretch flex gap-[8px] h-[40px] items-center px-[16px] rounded-[6px] shrink-0 w-[204px]" data-name="Smart button" />
+                <div className="content-stretch flex gap-[8px] h-[40px] items-center px-[16px] rounded-[6px] shrink-0 w-[204px]" data-name="Smart button" />
               </div>
             </div>
           </div>
@@ -111,15 +111,15 @@ export function BrandDetails({ brandId, onBack }: BrandDetailsProps) {
           <div className="space-y-4">
             <h2 className="font-medium text-[17px] text-[#000b25]">Brand Specifications</h2>
             
-            <div className="bg-white relative rounded-[4px]">
-              <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[4px]" />
+            <div className="bg-white relative rounded-[6px]">
+              <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[6px]" />
               <div className="content-stretch flex flex-col gap-[24px] items-start p-[16px] relative w-full">
                 
                 {/* Brand Name */}
                 <div className="content-stretch flex gap-[16px] items-center relative shrink-0 w-full">
                   <div className="content-stretch flex flex-[1_0_0] flex-col gap-[8px] items-start min-h-px min-w-px relative">
                     <p className="font-normal text-[14px] text-[rgba(0,11,37,0.57)]">Brand Name</p>
-                    <div className="bg-white h-[38px] relative rounded-[4px] shrink-0 w-full">
+                    <div className="bg-white h-[38px] relative rounded-[6px] shrink-0 w-full">
                       <input
                         type="text"
                         value={brandName}
@@ -127,7 +127,7 @@ export function BrandDetails({ brandId, onBack }: BrandDetailsProps) {
                         placeholder="Enter brand name"
                         className="flex items-center overflow-clip rounded-[inherit] size-full px-[12px] text-[16px] text-[rgba(0,11,37,0.57)] focus:outline-none"
                       />
-                      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[4px]" />
+                      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[6px]" />
                     </div>
                   </div>
                   <div className="content-stretch flex flex-[1_0_0] flex-col gap-[8px] h-[63px] items-start min-h-px min-w-px" />
@@ -139,23 +139,23 @@ export function BrandDetails({ brandId, onBack }: BrandDetailsProps) {
                   <div className="content-stretch flex flex-[1_0_0] flex-col gap-[8px] items-start min-h-px min-w-px relative">
                     <p className="font-normal text-[14px] text-[rgba(0,11,37,0.57)]">Primary Color</p>
                     <div className="content-stretch flex gap-[4px] items-start relative shrink-0 w-full">
-                      <div className="bg-white relative rounded-[4px] shrink-0 size-[38px]">
+                      <div className="bg-white relative rounded-[6px] shrink-0 size-[38px]">
                         <input
                           type="color"
                           value={primaryColor}
                           onChange={(e) => setPrimaryColor(e.target.value)}
                           className="content-stretch flex gap-[4px] items-center overflow-clip p-[4px] relative rounded-[inherit] size-full cursor-pointer"
                         />
-                        <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[4px]" />
+                        <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[6px]" />
                       </div>
-                      <div className="bg-white flex-[1_0_0] h-[38px] min-h-px min-w-px relative rounded-[4px]">
+                      <div className="bg-white flex-[1_0_0] h-[38px] min-h-px min-w-px relative rounded-[6px]">
                         <input
                           type="text"
                           value={primaryColor}
                           onChange={(e) => setPrimaryColor(e.target.value)}
                           className="flex items-center overflow-clip rounded-[inherit] size-full px-[12px] font-medium text-[#000b25] text-[16px] focus:outline-none"
                         />
-                        <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[4px]" />
+                        <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[6px]" />
                       </div>
                     </div>
                   </div>
@@ -164,23 +164,23 @@ export function BrandDetails({ brandId, onBack }: BrandDetailsProps) {
                   <div className="content-stretch flex flex-[1_0_0] flex-col gap-[8px] items-start min-h-px min-w-px relative">
                     <p className="font-normal text-[14px] text-[rgba(0,11,37,0.57)]">Secondary Color (Optional)</p>
                     <div className="content-stretch flex gap-[4px] items-start relative shrink-0 w-full">
-                      <div className="bg-white relative rounded-[4px] shrink-0 size-[38px]">
+                      <div className="bg-white relative rounded-[6px] shrink-0 size-[38px]">
                         <input
                           type="color"
                           value={secondaryColor}
                           onChange={(e) => setSecondaryColor(e.target.value)}
                           className="content-stretch flex gap-[4px] items-center overflow-clip p-[4px] relative rounded-[inherit] size-full cursor-pointer"
                         />
-                        <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-dashed inset-0 pointer-events-none rounded-[4px]" />
+                        <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-dashed inset-0 pointer-events-none rounded-[6px]" />
                       </div>
-                      <div className="bg-white flex-[1_0_0] h-[38px] min-h-px min-w-px relative rounded-[4px]">
+                      <div className="bg-white flex-[1_0_0] h-[38px] min-h-px min-w-px relative rounded-[6px]">
                         <input
                           type="text"
                           value={secondaryColor}
                           onChange={(e) => setSecondaryColor(e.target.value)}
                           className="flex items-center overflow-clip rounded-[inherit] size-full px-[12px] font-medium text-[#000b25] text-[16px] focus:outline-none"
                         />
-                        <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[4px]" />
+                        <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[6px]" />
                       </div>
                     </div>
                     <p className="font-normal text-[14px] text-[rgba(0,11,37,0.64)]">
@@ -190,8 +190,8 @@ export function BrandDetails({ brandId, onBack }: BrandDetailsProps) {
                 </div>
 
                 {/* Brand Status */}
-                <div className="bg-[#f8fafc] h-[63px] relative rounded-[4px] shrink-0 w-full">
-                  <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[4px]" />
+                <div className="bg-[#f8fafc] h-[63px] relative rounded-[6px] shrink-0 w-full">
+                  <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[6px]" />
                   <div className="flex flex-row items-center size-full">
                     <div className="content-stretch flex gap-[8px] items-center px-[12px] py-[10px] relative size-full">
                       <div className="content-stretch flex flex-[1_0_0] flex-col gap-[8px] items-start min-h-px min-w-px relative">
@@ -221,12 +221,12 @@ export function BrandDetails({ brandId, onBack }: BrandDetailsProps) {
                     </div>
                   </div>
                   
-                  <div className="bg-[#f8fafc] relative rounded-[4px] shrink-0 w-full">
-                    <div aria-hidden="true" className="absolute border-[#e2e8f0] border-[0.5px] border-solid inset-0 pointer-events-none rounded-[4px]" />
+                  <div className="bg-[#f8fafc] relative rounded-[6px] shrink-0 w-full">
+                    <div aria-hidden="true" className="absolute border-[#e2e8f0] border-[0.5px] border-solid inset-0 pointer-events-none rounded-[6px]" />
                     <div className="flex flex-row items-center size-full">
                       <div className="content-stretch flex items-center p-[12px] relative w-full">
                         <div className="content-stretch flex flex-[1_0_0] gap-[12px] items-center min-h-px min-w-px relative">
-                          <div className="h-[38px] w-[42px] overflow-clip relative shrink-0 flex items-center justify-center bg-white rounded-[4px]">
+                          <div className="h-[38px] w-[42px] overflow-clip relative shrink-0 flex items-center justify-center bg-white rounded-[6px]">
                             {logoFile ? (
                               <img src={URL.createObjectURL(logoFile)} alt="Logo" className="max-w-full max-h-full object-contain" />
                             ) : (
@@ -269,11 +269,11 @@ export function BrandDetails({ brandId, onBack }: BrandDetailsProps) {
           <div className="space-y-4">
             <h2 className="font-medium text-[17px] text-[#000b25]">List of Applicable Processes</h2>
             
-            <div className="bg-white relative rounded-[4px]">
+            <div className="bg-white relative rounded-[6px]">
               <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-[-1px] pointer-events-none rounded-[5px]" />
               
               {/* Table */}
-              <div className="content-stretch flex items-center relative rounded-[4px] shrink-0 w-full">
+              <div className="content-stretch flex items-center relative rounded-[6px] shrink-0 w-full">
                 {/* Checkbox Column */}
                 <div className="content-stretch flex flex-col items-start relative shrink-0 w-[52px]">
                   {/* Header Cell */}

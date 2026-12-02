@@ -11,7 +11,7 @@ function SegmentedText({ text, isActive, onClick }: SegmentedTextProps) {
   return (
     <div 
       onClick={onClick}
-      className={`content-stretch flex gap-[4px] h-full items-center justify-center px-[24px] py-[8px] relative rounded-[4px] shrink-0 cursor-pointer transition-all duration-200 ${
+      className={`content-stretch flex gap-[4px] h-full items-center justify-center px-[24px] py-[8px] relative rounded-[6px] shrink-0 cursor-pointer transition-all duration-200 ${
         isActive 
           ? 'pointer-events-none' 
           : 'hover:bg-gray-200 dark:hover:bg-gray-700'
@@ -19,7 +19,7 @@ function SegmentedText({ text, isActive, onClick }: SegmentedTextProps) {
     >
       <p className={`font-medium leading-[1.2] relative shrink-0 text-[14px] text-nowrap transition-colors ${
         isActive 
-          ? 'text-[#0071cd] dark:text-blue-400 opacity-0' 
+          ? 'text-[#0072ce] dark:text-blue-400 opacity-0' 
           : 'text-[rgba(0,11,37,0.64)] dark:text-gray-400'
       }`}>
         {text}
@@ -184,7 +184,7 @@ export function SmartButtonsSection() {
 
   return (
     <>
-      <div className="bg-white dark:bg-gray-900 content-stretch flex flex-col items-start relative rounded-[4px] border border-[#e1e1e1] dark:border-gray-800 w-full" data-name="Smart Buttons Section">
+      <div className="bg-white dark:bg-gray-900 content-stretch flex flex-col items-start relative rounded-[6px] border border-border dark:border-gray-800 w-full" data-name="Smart Buttons Section">
         <div className="content-stretch flex flex-col items-start p-[16px] relative w-full">
           <div className="content-stretch flex items-start justify-between relative shrink-0 w-full">
             <div className="basis-0 content-stretch flex gap-[8px] grow items-start min-h-px min-w-px relative shrink-0" data-name="CTA">
@@ -194,7 +194,7 @@ export function SmartButtonsSection() {
                     <div className="content-stretch flex items-start relative shrink-0" data-name="Buttons">
                       <button 
                         onClick={() => setIsRejectModalOpen(true)}
-                        className="bg-[rgba(240,43,2,0.05)] hover:bg-[rgba(240,43,2,0.1)] active:scale-[0.98] content-stretch flex gap-[8px] h-[40px] items-center justify-center px-[16px] py-0 relative rounded-[4px] shrink-0 transition-all group" 
+                        className="bg-[rgba(240,43,2,0.05)] hover:bg-[rgba(240,43,2,0.1)] active:scale-[0.98] content-stretch flex gap-[8px] h-[40px] items-center justify-center px-[16px] py-0 relative rounded-[6px] shrink-0 transition-all group" 
                         data-name="Button"
                       >
                         <div className="flex flex-col font-medium justify-center leading-[0] relative shrink-0 text-[#f02b02] text-[14px] text-nowrap">
@@ -204,7 +204,7 @@ export function SmartButtonsSection() {
                     </div>
                     <button 
                       onClick={handleApprove}
-                      className="bg-[#f0fdf4] hover:bg-[#dcfce7] active:scale-[0.98] content-stretch flex gap-[8px] h-[40px] items-center justify-center px-[16px] py-0 relative rounded-[4px] shrink-0 transition-all" 
+                      className="bg-[#f0fdf4] hover:bg-[#dcfce7] active:scale-[0.98] content-stretch flex gap-[8px] h-[40px] items-center justify-center px-[16px] py-0 relative rounded-[6px] shrink-0 transition-all" 
                       data-name="Button"
                     >
                       <div className="flex flex-col font-medium justify-center leading-[0] relative shrink-0 text-[#22c55e] text-[14px] text-nowrap">
@@ -226,7 +226,7 @@ export function SmartButtonsSection() {
                 )}
                 <button 
                   onClick={handleRerun}
-                  className="bg-[#fff7ed] hover:bg-[#ffedd5] active:scale-[0.98] content-stretch flex gap-[8px] h-[40px] items-center justify-center leading-[0] px-[16px] py-0 relative rounded-[4px] shrink-0 text-[#f97316] text-[14px] text-nowrap transition-all" 
+                  className="bg-[#fff7ed] hover:bg-[#ffedd5] active:scale-[0.98] content-stretch flex gap-[8px] h-[40px] items-center justify-center leading-[0] px-[16px] py-0 relative rounded-[6px] shrink-0 text-[#f97316] text-[14px] text-nowrap transition-all" 
                   data-name="Button"
                 >
                   <div className="flex flex-col justify-center not-italic relative shrink-0 text-center">
@@ -241,9 +241,9 @@ export function SmartButtonsSection() {
               </div>
             </div>
             
-            <div className="bg-[#e1e1e1] dark:bg-gray-800 content-stretch flex gap-[2px] items-center p-[4px] relative rounded-[4px] shrink-0" data-name="Segmented control">
+            <div className="bg-[#e2e8f0] dark:bg-gray-800 content-stretch flex gap-[2px] items-center p-[4px] relative rounded-[6px] shrink-0" data-name="Segmented control">
               <div 
-                className="absolute bg-white dark:bg-gray-700 h-[33px] rounded-[4px] shadow-sm transition-all duration-300 ease-in-out z-0"
+                className="absolute bg-white dark:bg-gray-700 h-[33px] rounded-[6px] shadow-sm transition-all duration-300 ease-in-out z-0"
                 style={{
                   width: '113px',
                   transform: `translateX(${
@@ -253,21 +253,21 @@ export function SmartButtonsSection() {
                   })`
                 }}
               >
-                <div className="absolute content-stretch flex gap-[4px] h-[33px] items-center justify-center inset-0 px-[24px] py-[8px] rounded-[4px]" data-name="Segmented">
-                  <p className="font-medium leading-[1.2] relative shrink-0 text-[#0071cd] dark:text-blue-400 text-[14px] text-nowrap">
+                <div className="absolute content-stretch flex gap-[4px] h-[33px] items-center justify-center inset-0 px-[24px] py-[8px] rounded-[6px]" data-name="Segmented">
+                  <p className="font-medium leading-[1.2] relative shrink-0 text-[#0072ce] dark:text-blue-400 text-[14px] text-nowrap">
                     {activeSegment}
                   </p>
                 </div>
                 <div className="absolute left-[97px] size-[16px] top-0 pointer-events-none">
                   <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 16 16">
-                    <path d="M0 0H16V16L7.5 7.5L0 0Z" fill="currentColor" className="text-[#e1e1e1] dark:text-gray-800" />
+                    <path d="M0 0H16V16L7.5 7.5L0 0Z" fill="currentColor" className="text-[#e2e8f0] dark:text-gray-800" />
                   </svg>
                 </div>
                 <div className="absolute flex h-[17px] items-center justify-center left-[97px] top-[16px] w-[16px] pointer-events-none">
                   <div className="flex-none scale-y-[-100%]">
                     <div className="h-[17px] relative w-[16px]">
                       <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 16 17">
-                        <path d="M0 0H16V17L7.5 7.96875L0 0Z" fill="currentColor" className="text-[#e1e1e1] dark:text-gray-800" />
+                        <path d="M0 0H16V17L7.5 7.96875L0 0Z" fill="currentColor" className="text-[#e2e8f0] dark:text-gray-800" />
                       </svg>
                     </div>
                   </div>

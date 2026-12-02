@@ -53,8 +53,8 @@ function SpiralBackground() {
 
 function CycleSummaryTag({ icon, text }: { icon: React.ReactNode, text: string }) {
   return (
-    <div className="bg-[#f8fafc] dark:bg-gray-800/50 content-stretch flex gap-[8px] items-center px-[8px] py-[4px] relative rounded-[4px] shrink-0">
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] dark:border-gray-700 border-solid inset-0 pointer-events-none rounded-[4px]" />
+    <div className="bg-[#f8fafc] dark:bg-gray-800/50 content-stretch flex gap-[8px] items-center px-[8px] py-[4px] relative rounded-[6px] shrink-0">
+      <div aria-hidden="true" className="absolute border border-[#e2e8f0] dark:border-gray-700 border-solid inset-0 pointer-events-none rounded-[6px]" />
       <div className="text-[#64748b] dark:text-gray-400">
         {icon}
       </div>
@@ -72,7 +72,7 @@ function CycleRunSummaryCard() {
         <div className="content-stretch flex items-center overflow-clip px-[24px] py-[16px] relative w-full">
           <div className="basis-0 content-stretch flex gap-[8px] grow items-center min-h-px min-w-px relative shrink-0">
             {/* Icon */}
-            <div className="bg-[#0071cd] content-stretch flex h-[40px] items-center justify-center relative rounded-[32px] shadow-[0px_4px_12px_0px_rgba(0,0,0,0.12)] shrink-0 w-[40px]">
+            <div className="bg-[#0072ce] content-stretch flex h-[40px] items-center justify-center relative rounded-[32px] shadow-[0px_4px_12px_0px_rgba(0,0,0,0.12)] shrink-0 w-[40px]">
               <RotateCcw size={20} className="text-white" />
             </div>
 
@@ -86,12 +86,12 @@ function CycleRunSummaryCard() {
                     </p>
                   </div>
                   <div className="content-stretch flex flex-col items-start relative shrink-0">
-                    <div className="text-[#0071cd] cursor-pointer hover:opacity-80 transition-opacity">
+                    <div className="text-[#0072ce] cursor-pointer hover:opacity-80 transition-opacity">
                       <ExternalLink size={14} />
                     </div>
                   </div>
                 </div>
-                <div className="bg-white dark:bg-emerald-500/10 content-stretch flex items-center justify-center px-[8px] py-[4px] relative rounded-[4px] shrink-0 border border-transparent dark:border-emerald-500/20">
+                <div className="bg-white dark:bg-emerald-500/10 content-stretch flex items-center justify-center px-[8px] py-[4px] relative rounded-[6px] shrink-0 border border-transparent dark:border-emerald-500/20">
                   <p className="font-medium leading-[1.2] relative shrink-0 text-[#ef4444] dark:text-emerald-400 text-[14px]">
                     Failed
                   </p>
@@ -171,8 +171,8 @@ const Icons = {
       <svg width="40" height="40" viewBox="0 0 34 34" fill="none">
         <circle cx="10" cy="17" r="5" fill="#3C4252" />
         <circle cx="24" cy="17" r="5" fill="#3C4252" />
-        <circle cx="17" cy="15" r="6" fill="#0071cd" />
-        <path d="M17 21C14.5 21 12 23 12 25H22C22 23 19.5 21 17 21Z" fill="#0071cd" />
+        <circle cx="17" cy="15" r="6" fill="#0072ce" />
+        <path d="M17 21C14.5 21 12 23 12 25H22C22 23 19.5 21 17 21Z" fill="#0072ce" />
       </svg>
     </div>
   ),
@@ -241,12 +241,12 @@ function CommissionSummaryView({ member, onBack }: { member: Member, onBack: () 
       <div className="flex items-center justify-between">
         <button 
           onClick={onBack}
-          className="flex items-center gap-2 text-[#0071cd] font-medium text-[14px] hover:underline group active:scale-95 transition-all"
+          className="flex items-center gap-2 text-[#0072ce] font-medium text-[14px] hover:underline group active:scale-95 transition-all"
         >
           <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
           Back to Details
         </button>
-        <button className="flex items-center gap-2 text-[#0071cd] font-medium text-[14px] hover:underline active:scale-95 transition-all">
+        <button className="flex items-center gap-2 text-[#0072ce] font-medium text-[14px] hover:underline active:scale-95 transition-all">
           <History size={16} />
           Adjustments History
         </button>
@@ -257,11 +257,11 @@ function CommissionSummaryView({ member, onBack }: { member: Member, onBack: () 
         <motion.div 
           initial={{ opacity: 0, scale: 0.99 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="relative overflow-hidden bg-white dark:bg-red-950/5 border border-red-100 dark:border-red-900/30 rounded-xl shadow-sm"
+          className="relative overflow-hidden bg-white dark:bg-red-950/5 border border-red-100 dark:border-red-900/30 rounded-[8px] shadow-sm"
         >
           <div className="absolute top-0 left-0 w-1.5 h-full bg-red-500" />
           <div className="p-6 flex flex-col md:flex-row gap-6 items-start">
-            <div className="bg-red-50 dark:bg-red-900/20 p-3 rounded-xl border border-red-100 dark:border-red-800 shrink-0">
+            <div className="bg-red-50 dark:bg-red-900/20 p-3 rounded-[8px] border border-red-100 dark:border-red-800 shrink-0">
               <ShieldAlert className="text-red-600" size={28} />
             </div>
             <div className="flex-1 space-y-4 w-full">
@@ -333,7 +333,7 @@ function CommissionSummaryView({ member, onBack }: { member: Member, onBack: () 
         />
       </div>
 
-      <div className="bg-white dark:bg-gray-900 border border-[#e1e1e1] dark:border-gray-800 rounded-xl p-6 flex flex-col lg:flex-row gap-8 items-center relative overflow-hidden group">
+      <div className="bg-white dark:bg-gray-900 border border-border dark:border-gray-800 rounded-[8px] p-6 flex flex-col lg:flex-row gap-8 items-center relative overflow-hidden group">
         {isExcluded && <div className="absolute top-0 right-0 p-3 bg-red-50 dark:bg-red-900/20 text-red-500 font-black text-[10px] uppercase tracking-tighter rounded-bl-lg border-l border-b border-red-100 dark:border-red-900/40">Ineligible Profile</div>}
         
         <div className="flex-1 flex flex-col gap-3">
@@ -390,14 +390,14 @@ function CommissionSummaryView({ member, onBack }: { member: Member, onBack: () 
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-[17px] font-medium text-[#000b25] dark:text-gray-100">Activities</h3>
-          <button className="flex items-center gap-2 px-4 py-2 bg-[#0071cd] text-white rounded font-medium text-sm hover:bg-blue-600 shadow-sm transition-all active:scale-95">
+          <button className="flex items-center gap-2 px-4 py-2 bg-[#0072ce] text-white rounded font-medium text-sm hover:bg-blue-600 shadow-sm transition-all active:scale-95">
             <ExternalLink size={16} /> Export
           </button>
         </div>
-        <div className="bg-white dark:bg-gray-900 border border-[#e1e1e1] dark:border-gray-800 rounded-xl overflow-hidden relative group">
+        <div className="bg-white dark:bg-gray-900 border border-border dark:border-gray-800 rounded-[8px] overflow-hidden relative group">
           {isExcluded && (
             <div className="absolute inset-0 bg-white/70 dark:bg-gray-950/70 backdrop-blur-[3px] z-10 flex items-center justify-center p-6 text-center">
-              <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-8 rounded-2xl shadow-2xl max-w-sm space-y-4 animate-in zoom-in-95 duration-300">
+              <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-8 rounded-[8px] shadow-2xl max-w-sm space-y-4 animate-in zoom-in-95 duration-300">
                 <div className="w-14 h-14 bg-red-50 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto border border-red-100 dark:border-red-800">
                   <ShieldAlert size={28} className="text-red-500" />
                 </div>
@@ -457,15 +457,15 @@ function CommissionSummaryView({ member, onBack }: { member: Member, onBack: () 
             <button className="flex items-center gap-2 px-4 py-2 border border-gray-200 dark:border-gray-800 rounded font-medium text-sm hover:bg-gray-50 dark:hover:bg-gray-800 transition-all">
               <RotateCcw size={16} /> Refresh
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-[#0071cd] text-white rounded font-medium text-sm hover:bg-blue-600 shadow-sm transition-all active:scale-95">
+            <button className="flex items-center gap-2 px-4 py-2 bg-[#0072ce] text-white rounded font-medium text-sm hover:bg-blue-600 shadow-sm transition-all active:scale-95">
               <ExternalLink size={16} /> Export
             </button>
           </div>
         </div>
-        <div className="bg-white dark:bg-gray-900 border border-[#e1e1e1] dark:border-gray-800 rounded-lg overflow-hidden relative group">
+        <div className="bg-white dark:bg-gray-900 border border-border dark:border-gray-800 rounded-lg overflow-hidden relative group">
           {isExcluded && (
              <div className="absolute inset-0 bg-white/70 dark:bg-gray-950/70 backdrop-blur-[2px] z-10 flex items-center justify-center p-6 text-center">
-              <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-6 rounded-xl shadow-2xl max-w-sm space-y-3 animate-in zoom-in-95 duration-300">
+              <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-6 rounded-[8px] shadow-2xl max-w-sm space-y-3 animate-in zoom-in-95 duration-300">
                 <div className="w-12 h-12 bg-gray-50 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto border border-gray-200 dark:border-gray-700">
                   <AlertCircle size={24} className="text-gray-400" />
                 </div>
@@ -490,7 +490,7 @@ function CommissionSummaryView({ member, onBack }: { member: Member, onBack: () 
                 <button 
                   key={i}
                   onClick={() => setActiveModelTab(tab)}
-                  className={`px-6 py-1.5 text-sm font-medium rounded transition-all min-w-[120px] ${activeModelTab === tab ? 'bg-white dark:bg-gray-700 text-[#0071cd] dark:text-blue-400 shadow-sm' : 'text-gray-500'}`}
+                  className={`px-6 py-1.5 text-sm font-medium rounded transition-all min-w-[120px] ${activeModelTab === tab ? 'bg-white dark:bg-gray-700 text-[#0072ce] dark:text-blue-400 shadow-sm' : 'text-gray-500'}`}
                 >
                   {tab}
                 </button>
@@ -664,7 +664,7 @@ export function CycleRunDetails({ onBack }: { onBack?: () => void }) {
       {/* Summary Stats */}
       <div className="space-y-4">
         <h3 className="text-[17px] font-medium text-[#000b25] dark:text-gray-100">Cycle Commission Summary</h3>
-        <div className="bg-white dark:bg-gray-900 border border-[#e1e1e1] dark:border-gray-800 rounded-lg p-[16px]">
+        <div className="bg-white dark:bg-gray-900 border border-border dark:border-gray-800 rounded-lg p-[16px]">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[8px]">
             <SummaryCard 
               title="Total Amount (Tax included)" 
@@ -721,13 +721,13 @@ export function CycleRunDetails({ onBack }: { onBack?: () => void }) {
               <div className="bg-[#edf1f5] dark:bg-gray-800 p-1 rounded-md flex items-center gap-1">
                 <button 
                   onClick={() => setView('plans')}
-                  className={`px-6 py-1.5 text-sm font-medium rounded transition-all ${view === 'plans' ? 'bg-white dark:bg-gray-700 text-[#0071cd] dark:text-blue-400 shadow-sm border border-gray-100 dark:border-gray-600' : 'text-gray-500'}`}
+                  className={`px-6 py-1.5 text-sm font-medium rounded transition-all ${view === 'plans' ? 'bg-white dark:bg-gray-700 text-[#0072ce] dark:text-blue-400 shadow-sm border border-gray-100 dark:border-gray-600' : 'text-gray-500'}`}
                 >
                   Plans
                 </button>
                 <button 
                   onClick={() => setView('members')}
-                  className={`px-6 py-1.5 text-sm font-medium rounded transition-all ${view === 'members' ? 'bg-white dark:bg-gray-700 text-[#0071cd] dark:text-blue-400 shadow-sm border border-gray-100 dark:border-gray-600' : 'text-gray-500'}`}
+                  className={`px-6 py-1.5 text-sm font-medium rounded transition-all ${view === 'members' ? 'bg-white dark:bg-gray-700 text-[#0072ce] dark:text-blue-400 shadow-sm border border-gray-100 dark:border-gray-600' : 'text-gray-500'}`}
                 >
                   Members
                 </button>
@@ -737,7 +737,7 @@ export function CycleRunDetails({ onBack }: { onBack?: () => void }) {
                 <div className="relative">
                   <button 
                     onClick={() => setIsOperationsOpen(!isOperationsOpen)}
-                    className="flex items-center gap-2 px-4 py-2 border border-[#0071cd] text-[#0071cd] rounded font-medium text-sm hover:bg-blue-50 transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 border border-[#0072ce] text-[#0072ce] rounded font-medium text-sm hover:bg-blue-50 transition-colors"
                   >
                     Operations
                     <ChevronDown size={16} className={`transition-transform duration-200 ${isOperationsOpen ? 'rotate-180' : ''}`} />
@@ -765,7 +765,7 @@ export function CycleRunDetails({ onBack }: { onBack?: () => void }) {
                   </AnimatePresence>
                 </div>
                 <div className="flex items-center bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded p-1">
-                  <button className="p-1.5 bg-[#0071cd] text-white rounded">
+                  <button className="p-1.5 bg-[#0072ce] text-white rounded">
                     <LayoutGrid size={16} />
                   </button>
                   <button className="p-1.5 text-gray-400">
@@ -840,7 +840,7 @@ export function CycleRunDetails({ onBack }: { onBack?: () => void }) {
           {/* Hierarchical Content */}
           <div className="space-y-4">
             {filteredData.map(group => (
-              <div key={group.id} className="bg-[#e6f4ff]/30 dark:bg-blue-900/10 border border-[#b0d9ef]/30 dark:border-blue-800/20 rounded-lg overflow-hidden transition-all duration-300">
+              <div key={group.id} className="bg-[var(--lp-head)]/30 dark:bg-blue-900/10 border border-[#b0d9ef]/30 dark:border-blue-800/20 rounded-lg overflow-hidden transition-all duration-300">
                 {/* Group Header Card */}
                 <div className="p-4 flex items-center justify-between">
                   <div className="flex-1 grid grid-cols-3 gap-8">
@@ -868,7 +868,7 @@ export function CycleRunDetails({ onBack }: { onBack?: () => void }) {
                 {expandedGroups.includes(group.id) && group.plans.length > 0 && (
                   <div className="border-t border-[#b0d9ef]/30 dark:border-blue-800/20 animate-in slide-in-from-top-2 duration-300 p-4 space-y-4 bg-white/50 dark:bg-gray-900/50">
                     {group.plans.map(plan => (
-                      <div key={plan.id} className="bg-white dark:bg-gray-900 rounded-xl border border-blue-100 dark:border-blue-900/30 overflow-hidden shadow-sm">
+                      <div key={plan.id} className="bg-white dark:bg-gray-900 rounded-[8px] border border-blue-100 dark:border-blue-900/30 overflow-hidden shadow-sm">
                         {/* Plan Header Card (Inspired by figma screenshot) */}
                         <div className="p-4 flex items-center gap-6 border-b border-gray-50 dark:border-gray-800">
                           <div className="flex items-center gap-3 min-w-[200px]">
@@ -1232,8 +1232,9 @@ export function ExcludedMembersView({ onRowClick }: { onRowClick?: (cycle: any) 
 
       {/* Table consistent with CycleTable design */}
       <div className="flex-1 overflow-auto">
-        <table className="w-full border-collapse text-[11px] min-w-[1200px]">
-          <thead className="sticky top-0 bg-[#e6f4ff] dark:bg-blue-950/40 z-10 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">
+          <div className="sp-table-card">
+        <table className="w-full border-collapse text-[13px] min-w-[1200px]">
+          <thead className="sticky top-0 bg-[var(--lp-head)] dark:bg-blue-950/40 z-10 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">
             <tr className="text-left text-muted-foreground font-normal">
               <th className="p-3 font-semibold">Cycle Name</th>
               <th className="p-3 font-semibold">Cycle Plan</th>
@@ -1303,6 +1304,7 @@ export function ExcludedMembersView({ onRowClick }: { onRowClick?: (cycle: any) 
             ))}
           </tbody>
         </table>
+          </div>
       </div>
 
       {isRerunOpen && (

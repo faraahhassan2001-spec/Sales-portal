@@ -190,10 +190,10 @@ export function CycleTable({
 
       <div className="flex-1 overflow-auto custom-scrollbar relative">
         {/* Action Toolbar */}
-        <div className="sticky top-0 z-20 bg-white dark:bg-slate-950 border-b border-slate-100 dark:border-slate-800 h-[48px] flex items-center px-[24px] justify-between shrink-0">
+        <div className="sticky top-0 z-20 bg-card border-b border-border shadow-[0_3px_12px_-6px_rgba(0,11,37,0.10)] h-[64px] flex items-center px-[24px] justify-between shrink-0">
           <div className="flex items-center gap-3">
             {/* Search with Filter Dropdown */}
-            <div className="flex items-center h-[32px] border border-slate-200 dark:border-slate-700 rounded-[4px] bg-white dark:bg-slate-900 group focus-within:border-blue-400 transition-colors">
+            <div className="flex items-center h-[36px] border border-slate-200 dark:border-slate-700 rounded-[6px] bg-white dark:bg-slate-900 group focus-within:border-blue-400 transition-colors">
               <div className="pl-3 pr-2 text-slate-400">
                 <Search size={14} />
               </div>
@@ -211,12 +211,12 @@ export function CycleTable({
 
           <div className="flex items-center gap-3">
             {/* Operations Button */}
-            <button className="flex items-center gap-2 px-3 h-[32px] border border-blue-500 rounded-[4px] text-blue-600 dark:text-blue-400 text-[13px] font-medium hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all cursor-pointer">
+            <button className="flex items-center gap-2 px-3 h-[36px] rounded-[6px] bg-secondary text-secondary-foreground text-[13px] font-medium hover:bg-blue-200/60 dark:hover:bg-blue-900/50 transition-all cursor-pointer">
               Operations <ChevronDown size={14} />
             </button>
             
             {/* Create Button */}
-            <button className="px-4 h-[32px] bg-[#0072ce] hover:bg-[#005fa3] text-white rounded-[4px] text-[13px] font-semibold transition-all shadow-sm active:scale-[0.98] cursor-pointer">
+            <button className="px-4 h-[36px] bg-[#0072ce] hover:bg-[#005fa3] text-white rounded-[6px] text-[13px] font-semibold transition-all shadow-sm active:scale-[0.98] cursor-pointer">
               Create
             </button>
 
@@ -224,10 +224,10 @@ export function CycleTable({
             <div className="flex items-center gap-4 ml-2 border-l border-slate-200 dark:border-slate-800 pl-4 h-[24px]">
               <span className="text-[12px] text-slate-500 dark:text-slate-400 tabular-nums">1-14 / 14</span>
               <div className="flex items-center gap-1">
-                <button className="w-[28px] h-[28px] flex items-center justify-center border border-slate-200 dark:border-slate-700 rounded-[4px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer">
+                <button className="w-[28px] h-[28px] flex items-center justify-center border border-slate-200 dark:border-slate-700 rounded-[6px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer">
                   <ChevronLeft size={16} />
                 </button>
-                <button className="w-[28px] h-[28px] flex items-center justify-center border border-slate-200 dark:border-slate-700 rounded-[4px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer">
+                <button className="w-[28px] h-[28px] flex items-center justify-center border border-slate-200 dark:border-slate-700 rounded-[6px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer">
                   <ChevronRight size={16} />
                 </button>
               </div>
@@ -258,8 +258,9 @@ export function CycleTable({
             </div>
           )
         ) : (
-          <table className="w-full border-collapse text-[11px] min-w-[1000px]">
-            <thead className="sticky top-0 bg-[#e6f4ff] dark:bg-blue-950/40 z-10 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">
+          <div className="sp-table-card">
+          <table className="w-full border-collapse text-[13px] min-w-[1000px]">
+            <thead className="sticky top-[64px] bg-[var(--lp-head)] dark:bg-blue-950/40 z-10 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">
               <tr className="text-left text-muted-foreground font-normal">
                 <th className="p-3 w-10">
                   <div 
@@ -448,6 +449,7 @@ export function CycleTable({
               })}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </div>

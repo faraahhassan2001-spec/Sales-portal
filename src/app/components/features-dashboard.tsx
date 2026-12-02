@@ -59,12 +59,12 @@ const features = [
 
 export function FeaturesDashboard() {
   return (
-    <div className="flex-1 overflow-y-auto bg-[#f8faff] dark:bg-slate-950 p-[24px]">
+    <div className="flex-1 overflow-y-auto bg-background dark:bg-slate-950 p-[24px]">
       <div className="max-w-[1200px] mx-auto space-y-[32px]">
 
         {/* Welcome Section */}
         <div className="space-y-[8px]">
-          <h1 className="text-[28px] font-bold text-[#000b25] dark:text-white font-['Roboto'] leading-tight">
+          <h1 className="text-[28px] font-bold text-[#000b25] dark:text-white font-sans leading-tight">
             Welcome to Leading Point
           </h1>
           <p className="text-[16px] text-[#000b25]/60 dark:text-slate-400 max-w-[700px]">
@@ -80,7 +80,7 @@ export function FeaturesDashboard() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
-              className="bg-white dark:bg-slate-900 border border-[#e1e1e1] dark:border-slate-800 p-[24px] rounded-[12px] group hover:border-[#0071cd] dark:hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/5 transition-all duration-300"
+              className="bg-white dark:bg-slate-900 border border-border dark:border-slate-800 p-[24px] rounded-[8px] group hover:border-[#0072ce] dark:hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/5 transition-all duration-300"
             >
               <div className="flex flex-col h-full gap-[16px]">
                 <div className="flex items-center justify-between">
@@ -92,14 +92,14 @@ export function FeaturesDashboard() {
                   </span>
                 </div>
                 <div className="space-y-[8px]">
-                  <h3 className="text-[18px] font-bold text-[#000b25] dark:text-white group-hover:text-[#0071cd] transition-colors">
+                  <h3 className="text-[18px] font-bold text-[#000b25] dark:text-white group-hover:text-[#0072ce] transition-colors">
                     {feature.title}
                   </h3>
                   <p className="text-[14px] text-[#000b25]/60 dark:text-slate-400 leading-[1.5]">
                     {feature.description}
                   </p>
                 </div>
-                <div className="mt-auto pt-[16px] flex items-center gap-[6px] text-[#0071cd] dark:text-blue-400 font-medium text-[14px] cursor-pointer active:scale-95 transition-transform origin-left">
+                <div className="mt-auto pt-[16px] flex items-center gap-[6px] text-[#0072ce] dark:text-blue-400 font-medium text-[14px] cursor-pointer active:scale-95 transition-transform origin-left">
                   <span>Explore Module</span>
                   <ChevronRight size={16} className="group-hover:translate-x-1 transition-transform" />
                 </div>
@@ -109,7 +109,7 @@ export function FeaturesDashboard() {
         </div>
 
         {/* Quick Actions / Getting Started */}
-        <div className="bg-[#0071cd] rounded-[16px] p-[32px] text-white overflow-hidden relative group">
+        <div className="bg-[#0072ce] rounded-[8px] p-[32px] text-white overflow-hidden relative group">
           <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-[24px]">
             <div className="space-y-[12px]">
               <h2 className="text-[24px] font-bold">Ready to process your first cycle?</h2>
@@ -117,7 +117,7 @@ export function FeaturesDashboard() {
                 Start by creating a new cycle plan or check the existing runs for real-time status updates on your commissions.
               </p>
               <div className="flex flex-wrap gap-[12px] pt-[8px]">
-                <button className="h-[44px] px-[24px] bg-white text-[#0071cd] rounded-[8px] font-bold text-[15px] hover:bg-blue-50 transition-colors active:scale-95 shadow-lg shadow-black/10">
+                <button className="h-[44px] px-[24px] bg-white text-[#0072ce] rounded-[8px] font-bold text-[15px] hover:bg-blue-50 transition-colors active:scale-95 shadow-lg shadow-black/10">
                   Create Cycle Plan
                 </button>
                 <button className="h-[44px] px-[24px] bg-blue-600/30 border border-blue-400/30 text-white rounded-[8px] font-bold text-[15px] hover:bg-blue-600/50 transition-colors active:scale-95">
@@ -135,7 +135,7 @@ export function FeaturesDashboard() {
         </div>
 
         {/* System Status */}
-        <div className="flex flex-wrap gap-[24px] justify-between items-center py-[16px] border-t border-[#e1e1e1] dark:border-slate-800">
+        <div className="flex flex-wrap gap-[24px] justify-between items-center py-[16px] border-t border-border dark:border-slate-800">
           <div className="flex items-center gap-[12px]">
             <div className="size-[8px] bg-emerald-500 rounded-full animate-pulse" />
             <span className="text-[13px] font-medium text-[#000b25]/60 dark:text-slate-400">

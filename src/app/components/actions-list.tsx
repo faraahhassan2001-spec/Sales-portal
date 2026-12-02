@@ -130,16 +130,17 @@ export function ActionsList() {
                 Filters
               </button>
             </div>
-            <button className="flex items-center gap-2 px-4 h-9 bg-[#0071cd] hover:bg-[#005fa3] text-white rounded-lg text-sm font-semibold transition-all active:scale-95 shadow-sm">
+            <button className="flex items-center gap-2 px-4 h-9 bg-[#0072ce] hover:bg-[#005fa3] text-white rounded-lg text-sm font-semibold transition-all active:scale-95 shadow-sm">
               <Plus size={16} />
               Create Action
             </button>
           </div>
 
           {/* Table Content */}
-          <div className="flex-1 overflow-auto custom-scrollbar bg-white dark:bg-slate-950">
-            <table className="w-full border-collapse min-w-[1000px] text-[11px] font-['Roboto']">
-              <thead className="sticky top-0 bg-[#e6f4ff] dark:bg-blue-950/40 z-10 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">
+          <div className="flex-1 overflow-auto custom-scrollbar bg-background">
+          <div className="sp-table-card">
+            <table className="w-full border-collapse min-w-[1000px] text-[13px] font-sans">
+              <thead className="sticky top-0 bg-[var(--lp-head)] dark:bg-blue-950/40 z-10 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">
                 <tr className="text-left h-[48px]">
                   <th className="px-[16px] w-[52px]">
                     <div className="w-4 h-4 border border-blue-400 rounded bg-white flex items-center justify-center cursor-pointer">
@@ -186,7 +187,7 @@ export function ActionsList() {
                       <div className="flex justify-center">
                         <button 
                           onClick={() => toggleStatus(action.id)}
-                          className={`relative inline-flex h-[18px] w-[32px] items-center rounded-full transition-colors cursor-pointer active:scale-90 ${action.status === 'Active' ? 'bg-[#0071cd]' : 'bg-slate-200 dark:bg-slate-700'}`}
+                          className={`relative inline-flex h-[18px] w-[32px] items-center rounded-full transition-colors cursor-pointer active:scale-90 ${action.status === 'Active' ? 'bg-[#0072ce]' : 'bg-slate-200 dark:bg-slate-700'}`}
                         >
                           <span className={`inline-block h-[12px] w-[12px] transform rounded-full bg-white transition-transform ${action.status === 'Active' ? 'translate-x-[17px]' : 'translate-x-[3px]'}`} />
                         </button>
@@ -197,7 +198,7 @@ export function ActionsList() {
                         {action.linkedPlans.map((plan, i) => (
                           <div 
                             key={i}
-                            className="flex items-center gap-1 px-1.5 py-0.5 bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-800 rounded text-[9px] font-bold text-[#0071cd]"
+                            className="flex items-center gap-1 px-1.5 py-0.5 bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-800 rounded text-[9px] font-bold text-[#0072ce]"
                           >
                             <LinkIcon size={9} />
                             {plan}
@@ -226,6 +227,7 @@ export function ActionsList() {
                 ))}
               </tbody>
             </table>
+          </div>
             
             {filteredActions.length === 0 && (
               <div className="py-20 flex flex-col items-center justify-center text-slate-400">

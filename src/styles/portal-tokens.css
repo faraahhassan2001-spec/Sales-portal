@@ -5,7 +5,7 @@
   Used by the Notifications module; light + dark aware.
 */
 :root {
-  --lp-canvas: #f8fafc;
+  --lp-canvas: #f4f6f9;
   --lp-surface: #ffffff;
   --lp-surface-2: #f8fafc;
   --lp-surface-3: #f1f5f9;
@@ -18,8 +18,8 @@
   --lp-brand-hover: #005fa3;
   --lp-brand-ink: #ffffff;
   --lp-brand-soft: #dbedf8;
-  --lp-brand-tint: #f0f8ff;
-  --lp-head: #dbedf8;
+  --lp-brand-tint: #e5f0fa;
+  --lp-head: #e4f0fa;
 
   --lp-ok: #0e8345;
   --lp-ok-soft: #e6f7ed;

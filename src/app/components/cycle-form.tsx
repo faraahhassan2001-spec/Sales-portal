@@ -84,7 +84,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#f8faff] dark:bg-slate-950 overflow-hidden">
+    <div className="flex flex-col h-full bg-background dark:bg-slate-950 overflow-hidden">
       {/* Top Header - Breadcrumbs & Actions */}
       <div className="flex flex-col shrink-0">
         {/* Top Header */}
@@ -93,14 +93,14 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
             {/* Breadcrumb */}
             <div className="flex items-center gap-[4px] h-[41px]">
               <div className="flex items-center gap-[4px]">
-                <span className="text-[14px] font-medium text-[#000b25]/64 dark:text-blue-100/60 font-['Roboto']">Commission Management</span>
+                <span className="text-[14px] font-medium text-[#000b25]/64 dark:text-blue-100/60 font-sans">Commission Management</span>
                 <ChevronRight size={12} className="text-[#000b25]/57" />
               </div>
               <div className="flex items-center gap-[4px]">
-                <span className="text-[14px] font-medium text-[#000b25]/64 dark:text-blue-100/60 font-['Roboto']">Cycle Plans</span>
+                <span className="text-[14px] font-medium text-[#000b25]/64 dark:text-blue-100/60 font-sans">Cycle Plans</span>
                 <ChevronRight size={12} className="text-[#000b25]/57" />
               </div>
-              <span className="text-[14px] font-medium text-[#000b25] dark:text-blue-100 font-['Roboto']">
+              <span className="text-[14px] font-medium text-[#000b25] dark:text-blue-100 font-sans">
                 {plan ? 'Edit Cycle' : 'Create Cycle'}
               </span>
             </div>
@@ -126,7 +126,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                     />
                   </div>
                 </div>
-                <span className="text-[14px] font-normal text-[#000b25] dark:text-blue-100 font-['Roboto'] min-w-[94px]">Mitchell Admin</span>
+                <span className="text-[14px] font-normal text-[#000b25] dark:text-blue-100 font-sans min-w-[94px]">Mitchell Admin</span>
                 <div className="p-[4px]">
                   <ChevronDown size={14} className="text-[#000b25] opacity-60" />
                 </div>
@@ -141,13 +141,13 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
             <div className="flex items-center gap-[8px]">
               <button 
                 onClick={onBack}
-                className="h-[40px] px-[16px] border border-[#0071cd] text-[#0071cd] rounded-[4px] text-[14px] font-medium hover:bg-blue-50 transition-colors active:scale-[0.98] cursor-pointer"
+                className="h-[40px] px-[16px] bg-secondary text-secondary-foreground rounded-[6px] text-[14px] font-medium hover:bg-blue-200/60 dark:hover:bg-blue-900/50 transition-colors active:scale-[0.98] cursor-pointer"
               >
                 Discard
               </button>
               <button 
                 onClick={() => onSave(formData)}
-                className="h-[40px] px-[16px] bg-[#0071cd] text-white rounded-[4px] text-[14px] font-medium hover:bg-[#005fa3] transition-all shadow-sm active:scale-[0.98] flex items-center gap-[8px] cursor-pointer"
+                className="h-[40px] px-[16px] bg-[#0072ce] text-white rounded-[6px] text-[14px] font-medium hover:bg-[#005fa3] transition-all shadow-sm active:scale-[0.98] flex items-center gap-[8px] cursor-pointer"
               >
                 <div className="flex items-center justify-center">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
@@ -163,17 +163,17 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
         {/* Cycle Information Section */}
         <div className="flex flex-col gap-[16px] w-full" data-name="Content-section">
           {/* Section Title */}
-          <div className="flex items-center h-[32px]">
-            <h2 className="text-[17px] font-medium text-[#000b25] dark:text-blue-100 font-['Roboto']">
+          <div className="flex items-center h-[36px]">
+            <h2 className="text-[17px] font-medium text-[#000b25] dark:text-blue-100 font-sans">
               Cycle Information
             </h2>
           </div>
 
           {/* Section Body */}
-          <div className="bg-white dark:bg-slate-900 border border-[#e1e1e1] dark:border-slate-800 rounded-[4px] p-[16px] space-y-[24px]">
+          <div className="bg-white dark:bg-slate-900 border border-border dark:border-slate-800 rounded-[6px] p-[16px] space-y-[24px]">
             {/* Cycle Name Field */}
             <div className="flex flex-col gap-[8px]">
-              <label className="text-[14px] font-normal text-[rgba(0,11,37,0.57)] dark:text-slate-400 font-['Roboto']">
+              <label className="text-[14px] font-normal text-[rgba(0,11,37,0.57)] dark:text-slate-400 font-sans">
                 <span>Cycle Name </span>
                 <span className="text-[#ef4444]">*</span>
               </label>
@@ -183,7 +183,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                   value={formData.name}
                   onChange={(e) => setFormData({...formData, name: e.target.value})}
                   placeholder="Cycle Name"
-                  className="w-full h-full px-[12px] border border-[#d2d2d2] dark:border-slate-700 rounded-[4px] text-[16px] font-medium text-[#000b25] dark:text-white focus:border-[#0071cd] outline-none transition-all dark:bg-slate-800 font-['Roboto']"
+                  className="w-full h-full px-[12px] border border-input dark:border-slate-700 rounded-[6px] text-[16px] font-medium text-[#000b25] dark:text-white focus:border-[#0072ce] outline-none transition-all dark:bg-slate-800 font-sans"
                 />
               </div>
             </div>
@@ -191,32 +191,32 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
             {/* Toggles Row */}
             <div className="flex flex-col md:flex-row gap-[16px]">
               {/* Active Cycle Toggle */}
-              <div className="bg-[#f8fafc] dark:bg-slate-800/50 flex-[1_0_0] h-[63px] border border-[#e2e8f0] dark:border-slate-700 rounded-[4px] flex items-center p-[12px] gap-[8px]">
+              <div className="bg-[#f8fafc] dark:bg-slate-800/50 flex-[1_0_0] h-[63px] border border-[#e2e8f0] dark:border-slate-700 rounded-[6px] flex items-center p-[12px] gap-[8px]">
                 <div className="flex-1 flex flex-col gap-[8px]">
-                  <span className="text-[14px] font-medium text-[#000b25] dark:text-white font-['Roboto']">Active Cycle</span>
-                  <p className="text-[14px] font-normal text-[rgba(0,0,0,0.64)] dark:text-slate-400 font-['Roboto'] leading-[1.2] truncate">
+                  <span className="text-[14px] font-medium text-[#000b25] dark:text-white font-sans">Active Cycle</span>
+                  <p className="text-[14px] font-normal text-[rgba(0,0,0,0.64)] dark:text-slate-400 font-sans leading-[1.2] truncate">
                     Turn on to make this cycle the active one for commissions
                   </p>
                 </div>
                 <button 
                   onClick={() => handleToggle('isActive')}
-                  className={`relative inline-flex h-[24px] w-[40px] items-center rounded-[160px] transition-colors focus:outline-none cursor-pointer ${formData.isActive ? 'bg-[#0071cd]' : 'bg-[#bebebe]'}`}
+                  className={`relative inline-flex h-[24px] w-[40px] items-center rounded-[160px] transition-colors focus:outline-none cursor-pointer ${formData.isActive ? 'bg-[#0072ce]' : 'bg-[#bebebe]'}`}
                 >
                   <span className={`inline-block h-[16px] w-[16px] transform rounded-full bg-white transition-transform ${formData.isActive ? 'translate-x-[20px]' : 'translate-x-[4px]'}`} />
                 </button>
               </div>
 
               {/* External Calculation Toggle */}
-              <div className="bg-[#f8fafc] dark:bg-slate-800/50 flex-[1_0_0] h-[63px] border border-[#e2e8f0] dark:border-slate-700 rounded-[4px] flex items-center p-[12px] gap-[8px]">
+              <div className="bg-[#f8fafc] dark:bg-slate-800/50 flex-[1_0_0] h-[63px] border border-[#e2e8f0] dark:border-slate-700 rounded-[6px] flex items-center p-[12px] gap-[8px]">
                 <div className="flex-1 flex flex-col gap-[8px]">
-                  <span className="text-[14px] font-medium text-[#000b25] dark:text-white font-['Roboto']">External Calculation</span>
-                  <p className="text-[14px] font-normal text-[rgba(0,0,0,0.64)] dark:text-slate-400 font-['Roboto'] leading-[1.2] truncate">
+                  <span className="text-[14px] font-medium text-[#000b25] dark:text-white font-sans">External Calculation</span>
+                  <p className="text-[14px] font-normal text-[rgba(0,0,0,0.64)] dark:text-slate-400 font-sans leading-[1.2] truncate">
                     Commission for this cycle will be calculated using external Airflow.
                   </p>
                 </div>
                 <button 
                   onClick={() => handleToggle('externalCalculation')}
-                  className={`relative inline-flex h-[24px] w-[40px] items-center rounded-[160px] transition-colors focus:outline-none cursor-pointer ${formData.externalCalculation ? 'bg-[#0071cd]' : 'bg-[#bebebe]'}`}
+                  className={`relative inline-flex h-[24px] w-[40px] items-center rounded-[160px] transition-colors focus:outline-none cursor-pointer ${formData.externalCalculation ? 'bg-[#0072ce]' : 'bg-[#bebebe]'}`}
                 >
                   <span className={`inline-block h-[16px] w-[16px] transform rounded-full bg-white transition-transform ${formData.externalCalculation ? 'translate-x-[20px]' : 'translate-x-[4px]'}`} />
                 </button>
@@ -225,14 +225,14 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
 
             {/* Description Field */}
             <div className="flex flex-col gap-[8px]">
-              <label className="text-[14px] font-normal text-[rgba(0,11,37,0.57)] dark:text-slate-400 font-['Roboto']">
+              <label className="text-[14px] font-normal text-[rgba(0,11,37,0.57)] dark:text-slate-400 font-sans">
                 Description
               </label>
               <div className="relative h-[80px] w-full">
                 <textarea 
                   value={formData.description}
                   onChange={(e) => setFormData({...formData, description: e.target.value})}
-                  className="w-full h-full p-[12px] border border-[#d2d2d2] dark:border-slate-700 rounded-[4px] text-[16px] font-medium text-[#000b25] dark:text-white focus:border-[#0071cd] outline-none transition-all dark:bg-slate-800 resize-none font-['Roboto']"
+                  className="w-full h-full p-[12px] border border-input dark:border-slate-700 rounded-[6px] text-[16px] font-medium text-[#000b25] dark:text-white focus:border-[#0072ce] outline-none transition-all dark:bg-slate-800 resize-none font-sans"
                 />
                 {/* Resize handle icon mock */}
                 <div className="absolute bottom-[2px] right-[2px] pointer-events-none opacity-40">
@@ -248,18 +248,18 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
 
         {/* Cycle Schedule */}
         <div className="flex flex-col gap-[16px] w-full" data-name="Cycle-Schedule">
-          <div className="flex items-center h-[32px]">
-            <h2 className="text-[17px] font-medium text-[#000b25] dark:text-blue-100 font-['Roboto']">
+          <div className="flex items-center h-[36px]">
+            <h2 className="text-[17px] font-medium text-[#000b25] dark:text-blue-100 font-sans">
               Cycle Schedule
             </h2>
           </div>
           
-          <div className="bg-white dark:bg-slate-900 border border-[#e1e1e1] dark:border-slate-800 rounded-[4px] p-[24px] space-y-[32px]">
+          <div className="bg-white dark:bg-slate-900 border border-border dark:border-slate-800 rounded-[6px] p-[24px] space-y-[32px]">
             {/* Schedule Fields */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-[24px] gap-y-[24px] w-full">
               {/* Cycle Type Field */}
               <div className="flex flex-col gap-[12px] md:col-span-2">
-                <p className="text-[14px] font-normal text-[rgba(0,11,37,0.57)] dark:text-slate-400 font-['Roboto']">
+                <p className="text-[14px] font-normal text-[rgba(0,11,37,0.57)] dark:text-slate-400 font-sans">
                   <span className="leading-[1.2]">Cycle Type </span>
                   <span className="leading-[1.2] text-[#ef4444]">*</span>
                 </p>
@@ -268,10 +268,10 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                   {/* Scheduled Card */}
                   <div 
                     onClick={() => setFormData({...formData, type: 'Scheduled'})}
-                    className={`flex-1 relative rounded-[4px] cursor-pointer transition-all duration-200 border ${
+                    className={`flex-1 relative rounded-[6px] cursor-pointer transition-all duration-200 border ${
                       (formData.type === 'Scheduled' || !formData.type || formData.type.includes('Scheduled')) 
                         ? 'bg-[#f3f9fd] dark:bg-blue-900/10 border-[#8dc1ec] dark:border-blue-500/50' 
-                        : 'bg-white dark:bg-slate-900 border-[#e1e1e1] dark:border-slate-800 hover:border-[#8dc1ec] dark:hover:border-blue-500/30'
+                        : 'bg-white dark:bg-slate-900 border-border dark:border-slate-800 hover:border-[#8dc1ec] dark:hover:border-blue-500/30'
                     }`}
                   >
                     <div className="p-[16px] flex items-start gap-[12px]">
@@ -279,19 +279,19 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                         <Calendar size={18} strokeWidth={2.5} />
                       </div>
                       <div className="flex-1 flex flex-col gap-[4px]">
-                        <p className="text-[14px] font-medium text-[#000b25] dark:text-white font-['Roboto']">
+                        <p className="text-[14px] font-medium text-[#000b25] dark:text-white font-sans">
                           Scheduled
                         </p>
-                        <p className="text-[13px] text-[rgba(0,11,37,0.64)] dark:text-slate-400 font-['Roboto'] leading-[1.3]">
+                        <p className="text-[13px] text-[rgba(0,11,37,0.64)] dark:text-slate-400 font-sans leading-[1.3]">
                           Set up recurring cycles for automated commission runs at fixed intervals.
                         </p>
                       </div>
                       <div className="shrink-0 flex items-center justify-center size-[20px]">
                         <div className={`size-[16px] rounded-full border-2 transition-all flex items-center justify-center ${
-                          (formData.type === 'Scheduled' || !formData.type || formData.type.includes('Scheduled')) ? 'border-[#0071cd]' : 'border-[#e1e1e1] dark:border-slate-700'
+                          (formData.type === 'Scheduled' || !formData.type || formData.type.includes('Scheduled')) ? 'border-[#0072ce]' : 'border-border dark:border-slate-700'
                         }`}>
                           {(formData.type === 'Scheduled' || !formData.type || formData.type.includes('Scheduled')) && (
-                            <div className="size-[8px] bg-[#0071cd] rounded-full" />
+                            <div className="size-[8px] bg-[#0072ce] rounded-full" />
                           )}
                         </div>
                       </div>
@@ -301,10 +301,10 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                   {/* On Demand Card */}
                   <div 
                     onClick={() => setFormData({...formData, type: 'On Demand'})}
-                    className={`flex-1 relative rounded-[4px] cursor-pointer transition-all duration-200 border ${
+                    className={`flex-1 relative rounded-[6px] cursor-pointer transition-all duration-200 border ${
                       formData.type === 'On Demand' 
                         ? 'bg-[#f3f9fd] dark:bg-blue-900/10 border-[#8dc1ec] dark:border-blue-500/50' 
-                        : 'bg-white dark:bg-slate-900 border-[#e1e1e1] dark:border-slate-800 hover:border-[#8dc1ec] dark:hover:border-blue-500/30'
+                        : 'bg-white dark:bg-slate-900 border-border dark:border-slate-800 hover:border-[#8dc1ec] dark:hover:border-blue-500/30'
                     }`}
                   >
                     <div className="p-[16px] flex items-start gap-[12px]">
@@ -312,19 +312,19 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                         <Zap size={18} strokeWidth={2.5} />
                       </div>
                       <div className="flex-1 flex flex-col gap-[4px]">
-                        <p className="text-[14px] font-medium text-[#000b25] dark:text-white font-['Roboto']">
+                        <p className="text-[14px] font-medium text-[#000b25] dark:text-white font-sans">
                           On Demand
                         </p>
-                        <p className="text-[13px] text-[rgba(0,11,37,0.64)] dark:text-slate-400 font-['Roboto'] leading-[1.4]">
+                        <p className="text-[13px] text-[rgba(0,11,37,0.64)] dark:text-slate-400 font-sans leading-[1.4]">
                           This cycle will be executed based on the demand actions defined in the linked plans.
                         </p>
                       </div>
                       <div className="shrink-0 flex items-center justify-center size-[20px]">
                         <div className={`size-[16px] rounded-full border-2 transition-all flex items-center justify-center ${
-                          formData.type === 'On Demand' ? 'border-[#0071cd]' : 'border-[#e1e1e1] dark:border-slate-700'
+                          formData.type === 'On Demand' ? 'border-[#0072ce]' : 'border-border dark:border-slate-700'
                         }`}>
                           {formData.type === 'On Demand' && (
-                            <div className="size-[8px] bg-[#0071cd] rounded-full" />
+                            <div className="size-[8px] bg-[#0072ce] rounded-full" />
                           )}
                         </div>
                       </div>
@@ -336,7 +336,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
               {formData.type !== 'On Demand' && (
                 <div className="md:col-span-2 flex flex-col gap-[20px]">
                   <div className="bg-[#f3f9fd] dark:bg-blue-900/10 border-l-[3px] border-[#8dc1ec] flex items-center h-[36px] px-[12px] -mx-[24px]">
-                    <h3 className="text-[14px] font-medium text-[#000b25] dark:text-blue-100 font-['Roboto'] opacity-70">
+                    <h3 className="text-[14px] font-medium text-[#000b25] dark:text-blue-100 font-sans opacity-70">
                       Schedule Configuration
                     </h3>
                   </div>
@@ -344,7 +344,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-[24px]">
                     {/* Frequency Field */}
                     <div className="flex flex-col gap-[8px]">
-                      <p className="text-[14px] font-normal text-[rgba(0,11,37,0.57)] dark:text-slate-400 font-['Roboto']">
+                      <p className="text-[14px] font-normal text-[rgba(0,11,37,0.57)] dark:text-slate-400 font-sans">
                         <span className="leading-[1.2]">Frequency </span>
                         <span className="leading-[1.2] text-[#ef4444]">*</span>
                       </p>
@@ -352,7 +352,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                         <select 
                           value={formData.frequency}
                           onChange={(e) => setFormData({...formData, frequency: e.target.value})}
-                          className="w-full h-full px-[12px] border border-[#d2d2d2] dark:border-slate-700 rounded-[4px] text-[16px] font-medium text-[#000b25] dark:text-white focus:border-[#0071cd] outline-none appearance-none bg-white dark:bg-slate-800 font-['Roboto'] cursor-pointer"
+                          className="w-full h-full px-[12px] border border-input dark:border-slate-700 rounded-[6px] text-[16px] font-medium text-[#000b25] dark:text-white focus:border-[#0072ce] outline-none appearance-none bg-white dark:bg-slate-800 font-sans cursor-pointer"
                         >
                           <option value="">Select Frequency</option>
                           <option>Monthly</option>
@@ -365,7 +365,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
 
                     {/* Cycle Day Field */}
                     <div className="flex flex-col gap-[8px]">
-                      <p className="text-[14px] font-normal text-[rgba(0,11,37,0.57)] dark:text-slate-400 font-['Roboto']">
+                      <p className="text-[14px] font-normal text-[rgba(0,11,37,0.57)] dark:text-slate-400 font-sans">
                         <span className="leading-[1.2]">Cycle Day </span>
                         <span className="leading-[1.2] text-[#ef4444]">*</span>
                       </p>
@@ -375,14 +375,14 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                           value={formData.day}
                           onChange={(e) => setFormData({...formData, day: e.target.value})}
                           placeholder="Enter the cycle day"
-                          className="w-full h-full px-[12px] border border-[#d2d2d2] dark:border-slate-700 rounded-[4px] text-[16px] font-medium text-[#000b25] dark:text-white focus:border-[#0071cd] outline-none transition-all dark:bg-slate-800 font-['Roboto']"
+                          className="w-full h-full px-[12px] border border-input dark:border-slate-700 rounded-[6px] text-[16px] font-medium text-[#000b25] dark:text-white focus:border-[#0072ce] outline-none transition-all dark:bg-slate-800 font-sans"
                         />
                       </div>
                     </div>
 
                     {/* Publish Date Field */}
                     <div className="flex flex-col gap-[8px]">
-                      <p className="text-[14px] font-normal text-[rgba(0,11,37,0.57)] dark:text-slate-400 font-['Roboto']">
+                      <p className="text-[14px] font-normal text-[rgba(0,11,37,0.57)] dark:text-slate-400 font-sans">
                         <span className="leading-[1.2]">Publish Date </span>
                         <span className="leading-[1.2] text-[#ef4444]">*</span>
                       </p>
@@ -392,7 +392,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                           value={formData.publishDate}
                           onChange={(e) => setFormData({...formData, publishDate: e.target.value})}
                           placeholder="2024/11/15"
-                          className="w-full h-full px-[12px] border border-[#d2d2d2] dark:border-slate-700 rounded-[4px] text-[16px] font-medium text-[#000b25] dark:text-white focus:border-[#0071cd] outline-none transition-all dark:bg-slate-800 font-['Roboto']"
+                          className="w-full h-full px-[12px] border border-input dark:border-slate-700 rounded-[6px] text-[16px] font-medium text-[#000b25] dark:text-white focus:border-[#0072ce] outline-none transition-all dark:bg-slate-800 font-sans"
                         />
                         <Calendar size={18} className="absolute right-[12px] top-1/2 -translate-y-1/2 text-[#000b25] dark:text-white pointer-events-none" />
                       </div>
@@ -406,14 +406,14 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
             {(formData.type === 'On Demand' && !formData.type?.includes('Scheduled')) && (
               <div className="flex flex-col gap-[20px]">
                 <div className="bg-[#f3f9fd] dark:bg-blue-900/10 border-l-[3px] border-[#8dc1ec] p-[16px] flex items-start gap-[12px] animate-in fade-in slide-in-from-top-1 duration-200">
-                  <div className="mt-[2px] text-[#0071cd] dark:text-blue-400">
+                  <div className="mt-[2px] text-[#0072ce] dark:text-blue-400">
                     <Info size={16} strokeWidth={2.5} />
                   </div>
                   <div className="flex flex-col gap-[4px]">
-                    <p className="text-[14px] font-medium text-[#000b25] dark:text-blue-100 font-['Roboto']">
+                    <p className="text-[14px] font-medium text-[#000b25] dark:text-blue-100 font-sans">
                       On-Demand Configuration
                     </p>
-                    <p className="text-[13px] text-[#000b25] dark:text-slate-400 font-['Roboto'] leading-[1.4] opacity-80">
+                    <p className="text-[13px] text-[#000b25] dark:text-slate-400 font-sans leading-[1.4] opacity-80">
                       Define the trigger actions for each linked plan below to enable manual execution for this cycle.
                     </p>
                   </div>
@@ -428,10 +428,10 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
         <div className="flex flex-col gap-[16px] w-full pb-12 p-[0px]" data-name="Linked Plans Section">
           {/* Section Header */}
           <div className="flex items-center justify-between h-[40px]">
-            <h2 className="text-[17px] font-medium text-[#000b25] dark:text-blue-100 font-['Roboto']">
+            <h2 className="text-[17px] font-medium text-[#000b25] dark:text-blue-100 font-sans">
               Linked Plans
             </h2>
-            <button className="bg-[#0071cd] flex gap-[8px] h-[40px] items-center justify-center px-[16px] rounded-[4px] text-[14px] text-white font-medium hover:bg-[#005fa3] transition-all cursor-pointer active:scale-[0.98]">
+            <button className="bg-[#0072ce] flex gap-[8px] h-[40px] items-center justify-center px-[16px] rounded-[6px] text-[14px] text-white font-medium hover:bg-[#005fa3] transition-all cursor-pointer active:scale-[0.98]">
               <Plus size={16} strokeWidth={3} />
               <span>Add Plans</span>
             </button>
@@ -440,12 +440,12 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
 
 
           {/* Section Body */}
-          <div className="bg-white dark:bg-slate-900 border border-[#e1e1e1] dark:border-slate-800 rounded-[4px] p-[16px]">
+          <div className="bg-white dark:bg-slate-900 border border-border dark:border-slate-800 rounded-[6px] p-[16px]">
             {/* Table Container */}
-            <div className="w-full overflow-x-auto custom-scrollbar border border-[#e1e1e1] dark:border-slate-800 rounded-[4px]">
-              <table className="w-full border-collapse text-[12px] font-['Roboto'] min-w-[1000px]">
+            <div className="w-full overflow-x-auto custom-scrollbar border border-border dark:border-slate-800 rounded-[6px]">
+              <table className="w-full border-collapse text-[12px] font-sans min-w-[1000px]">
                 <thead>
-                  <tr className="bg-[#e6f4ff] dark:bg-blue-900/20 text-left border-b border-[#e1e1e1] dark:border-slate-800">
+                  <tr className="bg-[var(--lp-head)] dark:bg-blue-900/20 text-left border-b border-border dark:border-slate-800">
                     <th className="w-[40px] px-[8px]"></th>
                     <th className="px-[12px] py-[10px] font-medium text-[#000b25] dark:text-blue-100 min-w-[140px]">Name</th>
                     <th className="px-[12px] py-[10px] font-medium text-[#000b25] dark:text-blue-100 min-w-[180px]">Master Commission Plan</th>
@@ -462,7 +462,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                     <th className="px-[12px] py-[10px] w-[40px]"></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#e1e1e1] dark:divide-slate-800">
+                <tbody className="divide-y divide-[#e2e8f0] dark:divide-slate-800">
                   {/* Row 1 */}
                   <tr className="bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group h-[44px]">
                     <td className="px-[8px] text-center">
@@ -478,7 +478,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                     <td className="px-[12px] py-[8px] text-[#000b25]/70 dark:text-slate-400 whitespace-nowrap text-center">01/01/2040</td>
                     <td className="px-[12px] py-[8px] text-[#000b25] dark:text-blue-100 text-right font-medium">30.00</td>
                     <td className="px-[12px] py-[8px] text-center">
-                      <div className="size-[14px] border border-[#d2d2d2] dark:border-slate-700 rounded-[2px] mx-auto"></div>
+                      <div className="size-[14px] border border-input dark:border-slate-700 rounded-[2px] mx-auto"></div>
                     </td>
                     <td className="px-[12px] py-[8px] text-[#000b25]/70 dark:text-slate-400 text-right">10</td>
                     {formData.type === 'On Demand' && (
@@ -487,7 +487,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                           <div className="flex items-center gap-[4px]">
                             <div className="relative h-[24px] flex-1">
                               <select 
-                                className="w-full h-full pl-[8px] pr-[20px] border border-[#d2d2d2] dark:border-slate-700 rounded-[4px] text-[10px] font-medium text-[#000b25] dark:text-white focus:border-[#0071cd] outline-none appearance-none bg-white dark:bg-slate-800 font-['Roboto'] cursor-pointer"
+                                className="w-full h-full pl-[8px] pr-[20px] border border-input dark:border-slate-700 rounded-[6px] text-[10px] font-medium text-[#000b25] dark:text-white focus:border-[#0072ce] outline-none appearance-none bg-white dark:bg-slate-800 font-sans cursor-pointer"
                                 value={selectedRowActions['row1']?.[0] || ''}
                                 onChange={(e) => {
                                   const val = e.target.value;
@@ -505,7 +505,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                             {selectedRowActions['row1']?.[0] && (
                               <button 
                                 onClick={() => handleEditAction(selectedRowActions['row1'][0])}
-                                className="size-[24px] flex items-center justify-center border border-[#d2d2d2] dark:border-slate-700 rounded-[4px] text-[#0071cd] hover:bg-blue-50 transition-all shrink-0 cursor-pointer active:scale-90"
+                                className="size-[24px] flex items-center justify-center border border-input dark:border-slate-700 rounded-[6px] text-[#0072ce] hover:bg-blue-50 transition-all shrink-0 cursor-pointer active:scale-90"
                                 title="Edit action"
                               >
                                 <Edit2 size={10} />
@@ -517,7 +517,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                                 setNewActionData({ name: '', model: '', domain: '' });
                                 setIsActionModalOpen(true);
                               }}
-                              className="size-[24px] flex items-center justify-center bg-[#0071cd] text-white rounded-[4px] hover:bg-[#005fa3] transition-all shrink-0 cursor-pointer active:scale-90"
+                              className="size-[24px] flex items-center justify-center bg-[#0072ce] text-white rounded-[6px] hover:bg-[#005fa3] transition-all shrink-0 cursor-pointer active:scale-90"
                               title="Create new action"
                             >
                               <Plus size={12} strokeWidth={3} />
@@ -527,12 +527,12 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                       </td>
                     )}
                     <td className="px-[12px] py-[8px]">
-                      <div className="relative inline-flex h-[18px] w-[32px] items-center rounded-full bg-[#0071cd] cursor-pointer">
+                      <div className="relative inline-flex h-[18px] w-[32px] items-center rounded-full bg-[#0072ce] cursor-pointer">
                         <span className="inline-block h-[12px] w-[12px] transform rounded-full bg-white translate-x-[17px] transition-transform"></span>
                       </div>
                     </td>
                     <td className="px-[12px] py-[8px]">
-                      <button className="flex items-center gap-[6px] px-[8px] h-[28px] border border-[#d2d2d2] dark:border-slate-700 rounded-[4px] text-[#0071cd] dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all cursor-pointer">
+                      <button className="flex items-center gap-[6px] px-[8px] h-[28px] border border-input dark:border-slate-700 rounded-[6px] text-[#0072ce] dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all cursor-pointer">
                         <div className="size-[14px] flex items-center justify-center">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="size-full"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                         </div>
@@ -561,7 +561,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                     <td className="px-[12px] py-[8px] text-[#000b25]/70 dark:text-slate-400 whitespace-nowrap text-center"></td>
                     <td className="px-[12px] py-[8px] text-[#000b25] dark:text-blue-100 text-right font-medium">50.00</td>
                     <td className="px-[12px] py-[8px] text-center">
-                      <div className="size-[14px] border border-[#d2d2d2] dark:border-slate-700 rounded-[2px] mx-auto"></div>
+                      <div className="size-[14px] border border-input dark:border-slate-700 rounded-[2px] mx-auto"></div>
                     </td>
                     <td className="px-[12px] py-[8px] text-[#000b25]/70 dark:text-slate-400 text-right">1</td>
                     {formData.type === 'On Demand' && (
@@ -570,7 +570,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                           <div className="flex items-center gap-[4px]">
                             <div className="relative h-[24px] flex-1">
                               <select 
-                                className="w-full h-full pl-[8px] pr-[20px] border border-[#d2d2d2] dark:border-slate-700 rounded-[4px] text-[10px] font-medium text-[#000b25] dark:text-white focus:border-[#0071cd] outline-none appearance-none bg-white dark:bg-slate-800 font-['Roboto'] cursor-pointer"
+                                className="w-full h-full pl-[8px] pr-[20px] border border-input dark:border-slate-700 rounded-[6px] text-[10px] font-medium text-[#000b25] dark:text-white focus:border-[#0072ce] outline-none appearance-none bg-white dark:bg-slate-800 font-sans cursor-pointer"
                                 value={selectedRowActions['row2']?.[0] || ''}
                                 onChange={(e) => {
                                   const val = e.target.value;
@@ -588,7 +588,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                             {selectedRowActions['row2']?.[0] && (
                               <button 
                                 onClick={() => handleEditAction(selectedRowActions['row2'][0])}
-                                className="size-[24px] flex items-center justify-center border border-[#d2d2d2] dark:border-slate-700 rounded-[4px] text-[#0071cd] hover:bg-blue-50 transition-all shrink-0 cursor-pointer active:scale-90"
+                                className="size-[24px] flex items-center justify-center border border-input dark:border-slate-700 rounded-[6px] text-[#0072ce] hover:bg-blue-50 transition-all shrink-0 cursor-pointer active:scale-90"
                                 title="Edit action"
                               >
                                 <Edit2 size={10} />
@@ -600,7 +600,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                                 setNewActionData({ name: '', model: '', domain: '' });
                                 setIsActionModalOpen(true);
                               }}
-                              className="size-[24px] flex items-center justify-center bg-[#0071cd] text-white rounded-[4px] hover:bg-[#005fa3] transition-all shrink-0 cursor-pointer active:scale-90"
+                              className="size-[24px] flex items-center justify-center bg-[#0072ce] text-white rounded-[6px] hover:bg-[#005fa3] transition-all shrink-0 cursor-pointer active:scale-90"
                               title="Create new action"
                             >
                               <Plus size={12} strokeWidth={3} />
@@ -610,12 +610,12 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                       </td>
                     )}
                     <td className="px-[12px] py-[8px]">
-                      <div className="relative inline-flex h-[18px] w-[32px] items-center rounded-full bg-[#0071cd] cursor-pointer">
+                      <div className="relative inline-flex h-[18px] w-[32px] items-center rounded-full bg-[#0072ce] cursor-pointer">
                         <span className="inline-block h-[12px] w-[12px] transform rounded-full bg-white translate-x-[17px] transition-transform"></span>
                       </div>
                     </td>
                     <td className="px-[12px] py-[8px]">
-                      <button className="flex items-center gap-[6px] px-[8px] h-[28px] border border-[#d2d2d2] dark:border-slate-700 rounded-[4px] text-[#0071cd] dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all cursor-pointer">
+                      <button className="flex items-center gap-[6px] px-[8px] h-[28px] border border-input dark:border-slate-700 rounded-[6px] text-[#0072ce] dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all cursor-pointer">
                         <div className="size-[14px] flex items-center justify-center">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="size-full"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                         </div>
@@ -632,7 +632,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                   {/* Add line action */}
                   <tr className="bg-white dark:bg-slate-900">
                     <td colSpan={formData.type === 'On Demand' ? 12 : 11} className="px-[12px] py-[10px]">
-                      <button className="text-[#0071cd] dark:text-blue-400 text-[12px] font-medium hover:underline cursor-pointer flex items-center gap-[4px]">
+                      <button className="text-[#0072ce] dark:text-blue-400 text-[12px] font-medium hover:underline cursor-pointer flex items-center gap-[4px]">
                         <span>Add a line</span>
                       </button>
                     </td>
@@ -650,7 +650,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
           <div className="bg-white dark:bg-slate-900 w-[95%] max-w-[900px] rounded-[8px] shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
             {/* Modal Header */}
             <div className="px-[24px] py-[16px] border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <h3 className="text-[18px] font-semibold text-[#000b25] dark:text-white font-['Roboto']">
+              <h3 className="text-[18px] font-semibold text-[#000b25] dark:text-white font-sans">
                 {newActionData.name ? 'Edit Action' : 'Create New Action'}
               </h3>
               <button 
@@ -667,7 +667,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-[16px]">
                 {/* Action Name */}
                 <div className="flex flex-col gap-[8px]">
-                  <label className="text-[14px] font-medium text-[#000b25]/60 dark:text-slate-400 font-['Roboto']">
+                  <label className="text-[14px] font-medium text-[#000b25]/60 dark:text-slate-400 font-sans">
                     Action Name <span className="text-[#ef4444]">*</span>
                   </label>
                   <input 
@@ -675,20 +675,20 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                     value={newActionData.name}
                     onChange={(e) => setNewActionData({...newActionData, name: e.target.value})}
                     placeholder="Enter action name"
-                    className="w-full h-[40px] px-[12px] border border-[#d2d2d2] dark:border-slate-700 rounded-[4px] text-[15px] focus:border-[#0071cd] outline-none dark:bg-slate-800 dark:text-white font-['Roboto']"
+                    className="w-full h-[40px] px-[12px] border border-input dark:border-slate-700 rounded-[6px] text-[15px] focus:border-[#0072ce] outline-none dark:bg-slate-800 dark:text-white font-sans"
                   />
                 </div>
 
                 {/* Model Dropdown */}
                 <div className="flex flex-col gap-[8px]">
-                  <label className="text-[14px] font-medium text-[#000b25]/60 dark:text-slate-400 font-['Roboto']">
+                  <label className="text-[14px] font-medium text-[#000b25]/60 dark:text-slate-400 font-sans">
                     Model <span className="text-[#ef4444]">*</span>
                   </label>
                   <div className="relative h-[40px] w-full">
                     <select 
                       value={newActionData.model}
                       onChange={(e) => setNewActionData({...newActionData, model: e.target.value})}
-                      className="w-full h-full px-[12px] border border-[#d2d2d2] dark:border-slate-700 rounded-[4px] text-[15px] focus:border-[#0071cd] outline-none appearance-none bg-white dark:bg-slate-800 dark:text-white font-['Roboto'] cursor-pointer"
+                      className="w-full h-full px-[12px] border border-input dark:border-slate-700 rounded-[6px] text-[15px] focus:border-[#0072ce] outline-none appearance-none bg-white dark:bg-slate-800 dark:text-white font-sans cursor-pointer"
                     >
                       <option value="">Select a model</option>
                       <option value="Commission">Commission</option>
@@ -701,26 +701,26 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
 
                 {/* Trigger (Disabled) */}
                 <div className="flex flex-col gap-[8px]">
-                  <label className="text-[14px] font-medium text-[#000b25]/60 dark:text-slate-400 font-['Roboto']">
+                  <label className="text-[14px] font-medium text-[#000b25]/60 dark:text-slate-400 font-sans">
                     Trigger
                   </label>
-                  <div className="h-[40px] px-[12px] border border-[#e2e8f0] dark:border-slate-800 bg-[#f8fafc] dark:bg-slate-800/50 rounded-[4px] flex items-center text-[#000b25]/30 dark:text-white/30 text-[15px] font-['Roboto'] cursor-not-allowed">
+                  <div className="h-[40px] px-[12px] border border-[#e2e8f0] dark:border-slate-800 bg-[#f8fafc] dark:bg-slate-800/50 rounded-[6px] flex items-center text-[#000b25]/30 dark:text-white/30 text-[15px] font-sans cursor-not-allowed">
                     Automatic Trigger
                   </div>
                 </div>
               </div>
 
               {/* Action Status Toggle */}
-              <div className="bg-[#f8fafc] dark:bg-slate-800/50 border border-[#e2e8f0] dark:border-slate-700 rounded-[4px] p-[12px] flex items-center justify-between gap-[16px] animate-in fade-in slide-in-from-top-1 duration-200">
+              <div className="bg-[#f8fafc] dark:bg-slate-800/50 border border-[#e2e8f0] dark:border-slate-700 rounded-[6px] p-[12px] flex items-center justify-between gap-[16px] animate-in fade-in slide-in-from-top-1 duration-200">
                 <div className="flex-1 flex flex-col gap-[4px]">
-                  <span className="text-[14px] font-medium text-[#000b25] dark:text-white font-['Roboto']">Active Status</span>
-                  <p className="text-[13px] font-normal text-[rgba(0,0,0,0.64)] dark:text-slate-400 font-['Roboto'] leading-[1.4]">
+                  <span className="text-[14px] font-medium text-[#000b25] dark:text-white font-sans">Active Status</span>
+                  <p className="text-[13px] font-normal text-[rgba(0,0,0,0.64)] dark:text-slate-400 font-sans leading-[1.4]">
                     This action will be active/inactive based on the linked plan status. You can manually override the execution state here.
                   </p>
                 </div>
                 <button 
                   onClick={() => setNewActionData({...newActionData, isActive: !(newActionData as any).isActive})}
-                  className={`relative inline-flex h-[24px] w-[40px] items-center rounded-full transition-colors shrink-0 cursor-pointer ${(newActionData as any).isActive ? 'bg-[#0071cd]' : 'bg-[#bebebe]'}`}
+                  className={`relative inline-flex h-[24px] w-[40px] items-center rounded-full transition-colors shrink-0 cursor-pointer ${(newActionData as any).isActive ? 'bg-[#0072ce]' : 'bg-[#bebebe]'}`}
                 >
                   <span className={`inline-block h-[16px] w-[16px] transform rounded-full bg-white transition-transform ${(newActionData as any).isActive ? 'translate-x-[20px]' : 'translate-x-[4px]'}`} />
                 </button>
@@ -729,17 +729,17 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
               {/* Linked Plans Section */}
               <div className="flex flex-col gap-[12px] animate-in fade-in slide-in-from-top-1 duration-300">
                 <div className="flex items-center gap-[8px]">
-                  <LinkIcon size={16} className="text-[#0071cd]" />
-                  <span className="text-[14px] font-medium text-[#000b25] dark:text-white font-['Roboto']">Active on Plans</span>
+                  <LinkIcon size={16} className="text-[#0072ce]" />
+                  <span className="text-[14px] font-medium text-[#000b25] dark:text-white font-sans">Active on Plans</span>
                 </div>
                 <div className="flex flex-wrap gap-[8px]">
                   {['Hunting - Base', 'VM CS - Enhanced', 'KAM CS'].map((plan) => (
                     <div 
                       key={plan}
-                      className="h-[28px] px-[12px] bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-800 rounded-[4px] flex items-center gap-[6px] group hover:border-[#0071cd] transition-colors cursor-default"
+                      className="h-[28px] px-[12px] bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-800 rounded-[6px] flex items-center gap-[6px] group hover:border-[#0072ce] transition-colors cursor-default"
                     >
-                      <span className="text-[12px] font-medium text-[#0071cd] dark:text-blue-300 font-['Roboto']">{plan}</span>
-                      <button className="text-[#0071cd] opacity-0 group-hover:opacity-100 hover:text-[#005fa3] transition-all cursor-pointer">
+                      <span className="text-[12px] font-medium text-[#0072ce] dark:text-blue-300 font-sans">{plan}</span>
+                      <button className="text-[#0072ce] opacity-0 group-hover:opacity-100 hover:text-[#005fa3] transition-all cursor-pointer">
                         <X size={12} />
                       </button>
                     </div>
@@ -758,7 +758,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
             <div className="px-[24px] py-[16px] bg-[#f8fafc] dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-[12px]">
               <button 
                 onClick={() => setIsActionModalOpen(false)}
-                className="px-[20px] h-[40px] text-[#000b25]/60 dark:text-slate-400 font-medium hover:bg-slate-100 dark:hover:bg-slate-800 rounded-[4px] transition-colors cursor-pointer"
+                className="px-[20px] h-[40px] text-[#000b25]/60 dark:text-slate-400 font-medium hover:bg-slate-100 dark:hover:bg-slate-800 rounded-[6px] transition-colors cursor-pointer"
               >
                 Discard
               </button>
@@ -779,7 +779,7 @@ export function CycleForm({ plan, onBack, onSave }: CycleFormProps) {
                     setNewActionData({ name: '', model: '', domain: '' });
                   }
                 }}
-                className="px-[24px] h-[40px] bg-[#0071cd] text-white font-medium rounded-[4px] hover:bg-[#005fa3] transition-all active:scale-[0.98] cursor-pointer"
+                className="px-[24px] h-[40px] bg-[#0072ce] text-white font-medium rounded-[6px] hover:bg-[#005fa3] transition-all active:scale-[0.98] cursor-pointer"
               >
                 {newActionData.name ? 'Save Changes' : 'Create'}
               </button>

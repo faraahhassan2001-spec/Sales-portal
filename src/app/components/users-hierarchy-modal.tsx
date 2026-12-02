@@ -509,15 +509,15 @@ export function UsersHierarchyModal({ isOpen, onClose, brandName }: UsersHierarc
 
             {activeTab === 'list' && (
               <div className="flex items-center justify-between gap-4 pb-3">
-                <div className="bg-[#f8fafc] relative rounded-[4px] flex-1 max-w-[500px]">
-                  <div aria-hidden className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[4px]" />
+                <div className="bg-[#f8fafc] relative rounded-[6px] flex-1 max-w-[500px]">
+                  <div aria-hidden className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[6px]" />
                   <div className="flex items-center gap-2 px-3 h-[40px]">
                     <Search className="w-4 h-4 text-[rgba(0,11,37,0.57)]" />
                     <input type="text" placeholder="Search users..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
                       className="flex-1 bg-transparent text-[14px] text-[rgba(0,11,37,0.57)] placeholder:text-[rgba(0,11,37,0.4)] focus:outline-none" />
                   </div>
                 </div>
-                <button className="bg-[#0072ce] text-white px-4 h-[40px] rounded-[4px] flex items-center gap-2 text-[14px] font-medium hover:bg-[#005fa3] transition-colors active:scale-95">
+                <button className="bg-[#0072ce] text-white px-4 h-[40px] rounded-[6px] flex items-center gap-2 text-[14px] font-medium hover:bg-[#005fa3] transition-colors active:scale-95">
                   <Plus className="w-4 h-4" /> Add Members
                 </button>
               </div>
@@ -528,13 +528,13 @@ export function UsersHierarchyModal({ isOpen, onClose, brandName }: UsersHierarc
                 <p className="text-[12px] text-[rgba(0,11,37,0.4)]">Click <Users size={11} className="inline" /> on any node to view assigned users. Click ⊖/⊕ to expand or collapse branches.</p>
                 <div className="flex items-center gap-2">
                   <span className="text-[12px] text-[rgba(0,11,37,0.5)]">{Math.round(zoom * 100)}%</span>
-                  <button onClick={() => setZoom(z => Math.max(0.4, +(z - 0.1).toFixed(1)))} className="w-[28px] h-[28px] flex items-center justify-center rounded-[4px] border border-[#e2e8f0] hover:bg-[#f8fafc] text-[rgba(0,11,37,0.64)] transition-colors active:scale-95">
+                  <button onClick={() => setZoom(z => Math.max(0.4, +(z - 0.1).toFixed(1)))} className="w-[28px] h-[28px] flex items-center justify-center rounded-[6px] border border-[#e2e8f0] hover:bg-[#f8fafc] text-[rgba(0,11,37,0.64)] transition-colors active:scale-95">
                     <ZoomOut className="w-3.5 h-3.5" />
                   </button>
-                  <button onClick={() => setZoom(z => Math.min(1.5, +(z + 0.1).toFixed(1)))} className="w-[28px] h-[28px] flex items-center justify-center rounded-[4px] border border-[#e2e8f0] hover:bg-[#f8fafc] text-[rgba(0,11,37,0.64)] transition-colors active:scale-95">
+                  <button onClick={() => setZoom(z => Math.min(1.5, +(z + 0.1).toFixed(1)))} className="w-[28px] h-[28px] flex items-center justify-center rounded-[6px] border border-[#e2e8f0] hover:bg-[#f8fafc] text-[rgba(0,11,37,0.64)] transition-colors active:scale-95">
                     <ZoomIn className="w-3.5 h-3.5" />
                   </button>
-                  <button onClick={() => setZoom(0.85)} className="h-[28px] px-3 text-[11px] rounded-[4px] border border-[#e2e8f0] hover:bg-[#f8fafc] text-[rgba(0,11,37,0.64)] transition-colors active:scale-95">
+                  <button onClick={() => setZoom(0.85)} className="h-[28px] px-3 text-[11px] rounded-[6px] border border-[#e2e8f0] hover:bg-[#f8fafc] text-[rgba(0,11,37,0.64)] transition-colors active:scale-95">
                     Reset
                   </button>
                 </div>
@@ -604,7 +604,7 @@ export function UsersHierarchyModal({ isOpen, onClose, brandName }: UsersHierarc
             <p className="text-[12px] text-[rgba(0,11,37,0.64)]">
               {activeTab === 'list' ? `Showing ${users.length} users` : 'Organizational hierarchy chart'}
             </p>
-            <button onClick={onClose} className="px-4 h-[36px] rounded-[4px] text-[14px] font-medium border border-[#e2e8f0] bg-white hover:bg-[#f8fafc] transition-colors active:scale-95">
+            <button onClick={onClose} className="px-4 h-[36px] rounded-[6px] text-[14px] font-medium border border-[#e2e8f0] bg-white hover:bg-[#f8fafc] transition-colors active:scale-95">
               Close
             </button>
           </div>

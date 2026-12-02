@@ -8,12 +8,12 @@ const statusTabs = ['Submitted', 'To Approve', 'Approved', 'Active', 'Suspended'
 function StatusBar() {
   const [activeStatus, setActiveStatus] = useState('Submitted');
   return (
-    <div className="bg-[#e1e1e1] flex gap-[2px] items-center p-[4px] rounded-[4px]">
+    <div className="bg-[#e2e8f0] flex gap-[2px] items-center p-[4px] rounded-[6px]">
       {statusTabs.map(tab => (
         <button
           key={tab}
           onClick={() => setActiveStatus(tab)}
-          className={`flex items-center justify-center px-6 py-2 rounded-[4px] text-[14px] transition-all active:scale-95 ${
+          className={`flex items-center justify-center px-6 py-2 rounded-[6px] text-[14px] transition-all active:scale-95 ${
             activeStatus === tab
               ? 'bg-white text-[#4297dd] font-medium'
               : 'text-[rgba(0,11,37,0.64)]'
@@ -288,7 +288,7 @@ function CreditLimitControl() {
                   : 'bg-white text-[rgba(0,11,37,0.57)]'
               }`}
             >
-              <div aria-hidden="true" className={`absolute inset-0 border border-solid border-[#e2e8f0] rounded-[4px] pointer-events-none ${activeSmartBtn === i ? 'border-transparent' : ''}`} />
+              <div aria-hidden="true" className={`absolute inset-0 border border-solid border-[#e2e8f0] rounded-[6px] pointer-events-none ${activeSmartBtn === i ? 'border-transparent' : ''}`} />
               <CircleDot size={10.5} className={activeSmartBtn === i ? 'text-white' : 'text-[rgba(0,11,37,0.57)]'} />
               <span className="font-medium w-[108px] truncate text-left">{btn.label}</span>
               <span className="absolute -top-1.5 left-[3px] bg-[#0072ce] text-white text-[7.5px] min-w-[14px] px-[3px] py-[1.5px] rounded-full flex items-center justify-center font-medium">
@@ -317,8 +317,8 @@ function CreditLimitControl() {
               // Special layout for first card (Credit Limit) when credit is set
               if (i === 0 && creditLimitSet) {
                 return (
-                  <div key={i} className={`flex-1 ${card.bg} rounded-[4px] relative h-[78px]`}>
-                    <div aria-hidden="true" className={`absolute inset-0 border border-solid ${card.border} rounded-[4px] pointer-events-none`} />
+                  <div key={i} className={`flex-1 ${card.bg} rounded-[6px] relative h-[78px]`}>
+                    <div aria-hidden="true" className={`absolute inset-0 border border-solid ${card.border} rounded-[6px] pointer-events-none`} />
                     <div className="flex items-center justify-between px-3 h-full relative">
                       <div className="flex flex-col gap-2 justify-center">
                         <span className="text-[14px] text-[#000b25]">Credit Limit</span>
@@ -329,9 +329,9 @@ function CreditLimitControl() {
                       </div>
                       <button 
                         onClick={handleOpenChangeLimitPopup}
-                        className="h-[30px] px-3 bg-[#e8f7ff] hover:bg-[#d0ebfa] active:bg-[#b8e3f5] rounded-[4px] flex items-center gap-1.5 active:scale-95 transition-all relative"
+                        className="h-[30px] px-3 bg-[#e8f7ff] hover:bg-[#d0ebfa] active:bg-[#b8e3f5] rounded-[6px] flex items-center gap-1.5 active:scale-95 transition-all relative"
                       >
-                        <div aria-hidden="true" className="absolute inset-0 border border-solid border-[#d0ebfa] rounded-[4px] pointer-events-none" />
+                        <div aria-hidden="true" className="absolute inset-0 border border-solid border-[#d0ebfa] rounded-[6px] pointer-events-none" />
                         <Pencil size={12} className="text-[#0072ce]" />
                         <span className="text-[11px] font-medium text-[#0072ce]">Change</span>
                       </button>
@@ -341,8 +341,8 @@ function CreditLimitControl() {
               }
               
               return (
-                <div key={i} className={`flex-1 ${card.bg} rounded-[4px] relative h-[78px]`}>
-                  <div aria-hidden="true" className={`absolute inset-0 border border-solid ${card.border} rounded-[4px] pointer-events-none`} />
+                <div key={i} className={`flex-1 ${card.bg} rounded-[6px] relative h-[78px]`}>
+                  <div aria-hidden="true" className={`absolute inset-0 border border-solid ${card.border} rounded-[6px] pointer-events-none`} />
                   <div className="flex items-center justify-center p-3 h-full">
                     <div className="flex-1 flex flex-col gap-2 justify-center">
                       <span className="text-[14px] text-[#000b25]">{card.label}</span>
@@ -359,8 +359,8 @@ function CreditLimitControl() {
 
           {/* ── Credit Limit: Empty State ── */}
           {!creditLimitSet && !isSettingLimit && (
-            <div className="bg-[#f3f9fd] rounded-[4px] relative">
-              <div aria-hidden="true" className="absolute inset-0 border border-dashed border-[#dbedf8] rounded-[4px] pointer-events-none" />
+            <div className="bg-[#f3f9fd] rounded-[6px] relative">
+              <div aria-hidden="true" className="absolute inset-0 border border-dashed border-[#dbedf8] rounded-[6px] pointer-events-none" />
               <div className="flex items-center justify-between px-[17px] py-[13px]">
                 <div className="h-9 flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-[rgba(0,114,206,0.08)] flex items-center justify-center shrink-0">
@@ -373,9 +373,9 @@ function CreditLimitControl() {
                 </div>
                 <button
                   onClick={() => { setPopupLimitValue(''); setPopupGuarantees([]); setPopupValidation(false); setShowChangeLimitPopup(true); }}
-                  className="h-9 bg-[#0072ce] rounded-[4px] relative px-4 flex items-center gap-2 text-[12px] text-white font-medium active:scale-95 transition-transform"
+                  className="h-9 bg-[#0072ce] rounded-[6px] relative px-4 flex items-center gap-2 text-[12px] text-white font-medium active:scale-95 transition-transform"
                 >
-                  <div aria-hidden="true" className="absolute inset-0 border border-[#0072ce] rounded-[4px] pointer-events-none" />
+                  <div aria-hidden="true" className="absolute inset-0 border border-[#0072ce] rounded-[6px] pointer-events-none" />
                   <Plus size={12} />
                   Set Credit Limit
                 </button>
@@ -385,16 +385,16 @@ function CreditLimitControl() {
 
           {/* ── Credit Limit: Editing State ── */}
           {!creditLimitSet && isSettingLimit && (
-            <div className="bg-[#f3f9fd] rounded-[4px] relative">
-              <div aria-hidden="true" className="absolute inset-0 border border-dashed border-[#dbedf8] rounded-[4px] pointer-events-none" />
+            <div className="bg-[#f3f9fd] rounded-[6px] relative">
+              <div aria-hidden="true" className="absolute inset-0 border border-dashed border-[#dbedf8] rounded-[6px] pointer-events-none" />
               <div className="flex flex-col gap-4 px-[17px] py-[13px]">
                 {/* Amount Row */}
                 <div className="flex items-end justify-between">
                   <div className="flex flex-col gap-2">
                     <span className="text-[14px] text-[rgba(0,11,37,0.57)]">Amount</span>
-                    <div className="bg-white rounded-[4px] relative">
-                      <div aria-hidden="true" className="absolute inset-0 border border-[#e5e7eb] rounded-[4px] pointer-events-none" />
-                      <div className="flex items-center gap-3 pl-3 overflow-hidden rounded-[4px]">
+                    <div className="bg-white rounded-[6px] relative">
+                      <div aria-hidden="true" className="absolute inset-0 border border-[#e5e7eb] rounded-[6px] pointer-events-none" />
+                      <div className="flex items-center gap-3 pl-3 overflow-hidden rounded-[6px]">
                         <input
                           type="text"
                           value={newLimitValue}
@@ -411,7 +411,7 @@ function CreditLimitControl() {
                           placeholder="Enter credit limit amount"
                           className="text-[12px] text-[rgba(0,11,37,0.57)] bg-transparent outline-none py-[4px] flex-1 min-w-0"
                         />
-                        <div className="bg-[#f8fafc] rounded-[4px] h-[27px] px-2 flex items-center shrink-0">
+                        <div className="bg-[#f8fafc] rounded-[6px] h-[27px] px-2 flex items-center shrink-0">
                           <span className="text-[8px] text-[rgba(0,11,37,0.6)]">OMR</span>
                         </div>
                       </div>
@@ -432,9 +432,9 @@ function CreditLimitControl() {
                         setShowValidation(false);
                         setShowBankTable(true);
                       }}
-                      className="h-9 bg-[#0072ce] rounded-[4px] px-4 flex items-center gap-2 text-[12px] text-white font-medium active:scale-95 transition-transform relative"
+                      className="h-9 bg-[#0072ce] rounded-[6px] px-4 flex items-center gap-2 text-[12px] text-white font-medium active:scale-95 transition-transform relative"
                     >
-                      <div aria-hidden="true" className="absolute inset-0 border border-[#0072ce] rounded-[4px] pointer-events-none" />
+                      <div aria-hidden="true" className="absolute inset-0 border border-[#0072ce] rounded-[6px] pointer-events-none" />
                       <Save size={12} /> Save
                     </button>
                     <button
@@ -444,16 +444,16 @@ function CreditLimitControl() {
                         setGuarantees(guaranteesSnapshot);
                         setShowValidation(false);
                       }}
-                      className="h-9 rounded-[4px] px-4 flex items-center gap-2 text-[12px] text-[#0072ce] font-medium active:scale-95 transition-transform relative"
+                      className="h-9 rounded-[6px] px-4 flex items-center gap-2 text-[12px] text-[#0072ce] font-medium active:scale-95 transition-transform relative"
                     >
-                      <div aria-hidden="true" className="absolute inset-0 border border-[#e2e8f0] rounded-[4px] pointer-events-none" />
+                      <div aria-hidden="true" className="absolute inset-0 border border-[#e2e8f0] rounded-[6px] pointer-events-none" />
                       <X size={12} /> Cancel
                     </button>
                   </div>
                 </div>
 
                 {/* Inline Bank Guarantees Table */}
-                <div className="rounded-[4px] relative">
+                <div className="rounded-[6px] relative">
                   <div aria-hidden="true" className="absolute inset-0 border border-[#e2e8f0] rounded-[5px] pointer-events-none" />
                   <div className="flex">
                     {bankGuaranteeColumns.map((col, ci) => (
@@ -517,7 +517,7 @@ function CreditLimitControl() {
                 {/* Validation Message */}
                 {showValidation && (
                   <div className="flex items-center gap-2">
-                    <div className="w-5 h-5 rounded-[4px] bg-[rgba(240,43,2,0.15)] flex items-center justify-center shrink-0">
+                    <div className="w-5 h-5 rounded-[6px] bg-[rgba(240,43,2,0.15)] flex items-center justify-center shrink-0">
                       <AlertCircle size={12} className="text-[#f02b02]" />
                     </div>
                     <span className="text-[14px] text-[#f02b02]">At least one bank guarantee is required before saving.</span>
@@ -533,8 +533,8 @@ function CreditLimitControl() {
               {/* Credit Limit Display + Override Late Dues - Same Row */}
               <div className="flex gap-2">
                 {/* Credit Limit Display */}
-                <div className="flex-1 bg-[#f3f9fd] rounded-[4px] relative hidden">
-                  <div aria-hidden="true" className="absolute inset-0 border border-[#dbedf8] rounded-[4px] pointer-events-none hidden" />
+                <div className="flex-1 bg-[#f3f9fd] rounded-[6px] relative hidden">
+                  <div aria-hidden="true" className="absolute inset-0 border border-[#dbedf8] rounded-[6px] pointer-events-none hidden" />
                   <div className="flex items-center justify-between px-[17px] py-[13px] hidden">
                     <div className="flex items-end gap-1">
                       <span className="text-[19px] text-[#0072ce] font-medium leading-[1.2]">{Number(creditLimitAmount).toLocaleString()}</span>
@@ -542,9 +542,9 @@ function CreditLimitControl() {
                     </div>
                     <button
                       onClick={handleOpenChangeLimitPopup}
-                      className="h-9 bg-[#dbedf8] rounded-[4px] relative px-4 flex items-center gap-2 text-[12px] text-[#0072ce] font-medium active:scale-95 transition-transform"
+                      className="h-9 bg-[#dbedf8] rounded-[6px] relative px-4 flex items-center gap-2 text-[12px] text-[#0072ce] font-medium active:scale-95 transition-transform"
                     >
-                      <div aria-hidden="true" className="absolute inset-0 border border-[#dbedf8] rounded-[4px] pointer-events-none" />
+                      <div aria-hidden="true" className="absolute inset-0 border border-[#dbedf8] rounded-[6px] pointer-events-none" />
                       <Pencil size={12} className="text-[#0072ce]" />
                       Change Credit Limit
                     </button>
@@ -555,9 +555,9 @@ function CreditLimitControl() {
               </div>
 
               {/* Bank Guarantees Section */}
-              <div className="rounded-[4px] relative">
+              <div className="rounded-[6px] relative">
                 <div aria-hidden="true" className="absolute -inset-px border border-[#e2e8f0] rounded-[5px] pointer-events-none" />
-                <div className={`bg-[#f8fafc] ${showBankTable ? 'rounded-t-[4px]' : 'rounded-[4px]'} flex items-center justify-between px-4 h-12 ${showBankTable ? 'border-b border-[#e2e8f0]' : ''}`}>
+                <div className={`bg-[#f8fafc] ${showBankTable ? 'rounded-t-[4px]' : 'rounded-[6px]'} flex items-center justify-between px-4 h-12 ${showBankTable ? 'border-b border-[#e2e8f0]' : ''}`}>
                   <div className="flex items-center gap-2">
                     <FileSpreadsheet size={14} className="text-[#0072ce]" />
                     <span className="text-[14px] text-[#000b25]">Bank Guarantees</span>
@@ -570,7 +570,7 @@ function CreditLimitControl() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setShowBankTable(!showBankTable)}
-                      className="h-[27px] bg-white border border-[#e2e8f0] rounded-[4px] px-2 py-1 flex items-center gap-1 text-[12px] text-[rgba(0,11,37,0.6)] active:scale-95 transition-transform"
+                      className="h-[27px] bg-white border border-[#e2e8f0] rounded-[6px] px-2 py-1 flex items-center gap-1 text-[12px] text-[rgba(0,11,37,0.6)] active:scale-95 transition-transform"
                     >
                       <Eye size={9} className="text-[#0072ce]" />
                       {showBankTable ? 'Hide' : 'Show'}
@@ -618,8 +618,8 @@ function CreditLimitControl() {
               </div>
 
               {/* Override Late Dues Invoices */}
-              <div className={`rounded-[4px] relative ${overrideToggle ? 'bg-[#fefaf5]' : 'bg-[#f8fafc]'}`}>
-                <div aria-hidden="true" className={`absolute inset-0 border ${overrideToggle ? 'border-[#fdead7]' : 'border-[#e2e8f0]'} rounded-[4px] pointer-events-none`} />
+              <div className={`rounded-[6px] relative ${overrideToggle ? 'bg-[#fefaf5]' : 'bg-[#f8fafc]'}`}>
+                <div aria-hidden="true" className={`absolute inset-0 border ${overrideToggle ? 'border-[#fdead7]' : 'border-[#e2e8f0]'} rounded-[6px] pointer-events-none`} />
                 <div className="flex items-center gap-2 px-[17px] py-[13px]">
                   <div className="flex-1 flex flex-col gap-0.5 min-w-0">
                     <span className="text-[12px] text-[#000b25] font-medium">Override Late Dues Invoices</span>
@@ -651,34 +651,34 @@ function CreditLimitControl() {
                 <X size={20} className="text-[rgba(0,11,37,0.57)]" />
               </button>
             </div>
-            <div className="bg-white rounded-[4px] border border-[#e2e8f0] p-4">
+            <div className="bg-white rounded-[6px] border border-[#e2e8f0] p-4">
               <div className="flex flex-col gap-6">
                 <div className="flex flex-col gap-4">
                   <div className="flex flex-col gap-2">
                     <label className="text-[14px] text-[rgba(0,11,37,0.57)]">Title</label>
-                    <input type="text" value={popupTitle} onChange={(e) => setPopupTitle(e.target.value)} placeholder="Title" className="bg-white h-[38px] rounded-[4px] border border-[#e2e8f0] px-3 text-[16px] text-[#000b25] font-medium outline-none focus:border-[#0072ce] transition-colors" />
+                    <input type="text" value={popupTitle} onChange={(e) => setPopupTitle(e.target.value)} placeholder="Title" className="bg-white h-[38px] rounded-[6px] border border-[#e2e8f0] px-3 text-[16px] text-[#000b25] font-medium outline-none focus:border-[#0072ce] transition-colors" />
                   </div>
                   <div className="flex flex-col gap-2">
                     <label className="text-[14px] text-[rgba(0,11,37,0.57)]">Effective Date</label>
-                    <input type="date" value={popupDate} onChange={(e) => setPopupDate(e.target.value)} className="bg-white h-[38px] rounded-[4px] border border-[#e2e8f0] px-3 text-[16px] text-[#000b25] font-medium outline-none focus:border-[#0072ce] transition-colors" />
+                    <input type="date" value={popupDate} onChange={(e) => setPopupDate(e.target.value)} className="bg-white h-[38px] rounded-[6px] border border-[#e2e8f0] px-3 text-[16px] text-[#000b25] font-medium outline-none focus:border-[#0072ce] transition-colors" />
                   </div>
                 </div>
                 <div className="flex flex-col gap-2">
                   <label className="text-[14px] text-[rgba(0,11,37,0.57)]">Description</label>
-                  <textarea value={popupDescription} onChange={(e) => setPopupDescription(e.target.value)} placeholder="Description text" rows={3} className="bg-white rounded-[4px] border border-[#e2e8f0] p-3 text-[16px] text-[#000b25] font-medium outline-none resize-y focus:border-[#0072ce] transition-colors min-h-[80px]" />
+                  <textarea value={popupDescription} onChange={(e) => setPopupDescription(e.target.value)} placeholder="Description text" rows={3} className="bg-white rounded-[6px] border border-[#e2e8f0] p-3 text-[16px] text-[#000b25] font-medium outline-none resize-y focus:border-[#0072ce] transition-colors min-h-[80px]" />
                 </div>
                 <div className="flex flex-col gap-3">
                   <span className="text-[14px] text-[#000b25] font-medium">Upload Bank Guarantee</span>
-                  <button className="bg-[#0072ce] h-10 rounded-[4px] px-4 flex items-center gap-2 text-[14px] text-white font-medium w-fit active:scale-95 transition-transform hover:bg-[#005ba1]">
+                  <button className="bg-[#0072ce] h-10 rounded-[6px] px-4 flex items-center gap-2 text-[14px] text-white font-medium w-fit active:scale-95 transition-transform hover:bg-[#005ba1]">
                     <Upload size={14} /> Upload file
                   </button>
                 </div>
               </div>
             </div>
             <div className="flex items-center justify-end gap-2">
-              <button onClick={() => setShowEditPopup(false)} className="h-10 rounded-[4px] border border-[#0072ce] px-4 text-[14px] text-[#0072ce] font-medium active:scale-95 transition-transform">Discard</button>
-              <button onClick={() => { setPopupTitle(''); setPopupDate(''); setPopupDescription(''); }} className="h-10 rounded-[4px] border border-[#0072ce] px-4 text-[14px] text-[#0072ce] font-medium active:scale-95 transition-transform">Save & New</button>
-              <button onClick={() => setShowEditPopup(false)} className="h-10 rounded-[4px] bg-[#0072ce] border border-[#0072ce] px-4 text-[14px] text-white font-medium active:scale-95 transition-transform hover:bg-[#005ba1]">Save & Close</button>
+              <button onClick={() => setShowEditPopup(false)} className="h-10 rounded-[6px] border border-[#0072ce] px-4 text-[14px] text-[#0072ce] font-medium active:scale-95 transition-transform">Discard</button>
+              <button onClick={() => { setPopupTitle(''); setPopupDate(''); setPopupDescription(''); }} className="h-10 rounded-[6px] border border-[#0072ce] px-4 text-[14px] text-[#0072ce] font-medium active:scale-95 transition-transform">Save & New</button>
+              <button onClick={() => setShowEditPopup(false)} className="h-10 rounded-[6px] bg-[#0072ce] border border-[#0072ce] px-4 text-[14px] text-white font-medium active:scale-95 transition-transform hover:bg-[#005ba1]">Save & Close</button>
             </div>
           </div>
         </div>
@@ -697,7 +697,7 @@ function CreditLimitControl() {
             </div>
 
             {/* Modal Body */}
-            <div className="bg-white rounded-[4px] border border-[#e2e8f0] p-4">
+            <div className="bg-white rounded-[6px] border border-[#e2e8f0] p-4">
               <div className="flex flex-col gap-6">
                 {/* Credit Limit Fields */}
                 {creditLimitSet ? (
@@ -705,28 +705,28 @@ function CreditLimitControl() {
                     {/* Current Credit Limit - Disabled */}
                     <div className="flex-1 flex flex-col gap-2">
                       <span className="text-[14px] text-[rgba(0,11,37,0.57)]">Current Credit Limit</span>
-                      <div className="bg-[#f5f5f5] h-[38px] rounded-[4px] relative">
-                        <div aria-hidden="true" className="absolute inset-0 border border-[#e1e1e1] rounded-[4px] pointer-events-none" />
+                      <div className="bg-[#f5f5f5] h-[38px] rounded-[6px] relative">
+                        <div aria-hidden="true" className="absolute inset-0 border border-border rounded-[6px] pointer-events-none" />
                         <input
                           type="text"
                           value={creditLimitAmount}
                           disabled
-                          className="w-full h-full px-3 text-[16px] text-[rgba(0,11,37,0.57)] font-medium bg-transparent outline-none rounded-[4px] cursor-not-allowed"
+                          className="w-full h-full px-3 text-[16px] text-[rgba(0,11,37,0.57)] font-medium bg-transparent outline-none rounded-[6px] cursor-not-allowed"
                         />
                       </div>
                     </div>
                     {/* New Credit Limit Amount */}
                     <div className="flex-1 flex flex-col gap-2">
                       <span className="text-[14px] text-[rgba(0,11,37,0.57)]">New Credit Limit Amount</span>
-                      <div className="bg-white h-[38px] rounded-[4px] relative">
-                        <div aria-hidden="true" className="absolute inset-0 border border-[#e2e8f0] rounded-[4px] pointer-events-none" />
+                      <div className="bg-white h-[38px] rounded-[6px] relative">
+                        <div aria-hidden="true" className="absolute inset-0 border border-[#e2e8f0] rounded-[6px] pointer-events-none" />
                         <input
                           type="text"
                           value={popupLimitValue}
                           onChange={(e) => { setPopupLimitValue(e.target.value); setPopupValidation(false); }}
                           autoFocus
                           placeholder="Enter new credit limit"
-                          className="w-full h-full px-3 text-[16px] text-[#000b25] font-medium bg-transparent outline-none rounded-[4px]"
+                          className="w-full h-full px-3 text-[16px] text-[#000b25] font-medium bg-transparent outline-none rounded-[6px]"
                         />
                       </div>
                     </div>
@@ -734,22 +734,22 @@ function CreditLimitControl() {
                 ) : (
                   <div className="flex flex-col gap-2">
                     <span className="text-[14px] text-[rgba(0,11,37,0.57)]">Credit Limit Amount</span>
-                    <div className="bg-white h-[38px] rounded-[4px] relative">
-                      <div aria-hidden="true" className="absolute inset-0 border border-[#e2e8f0] rounded-[4px] pointer-events-none" />
+                    <div className="bg-white h-[38px] rounded-[6px] relative">
+                      <div aria-hidden="true" className="absolute inset-0 border border-[#e2e8f0] rounded-[6px] pointer-events-none" />
                       <input
                         type="text"
                         value={popupLimitValue}
                         onChange={(e) => { setPopupLimitValue(e.target.value); setPopupValidation(false); }}
                         autoFocus
                         placeholder="Enter credit limit"
-                        className="w-full h-full px-3 text-[16px] text-[#000b25] font-medium bg-transparent outline-none rounded-[4px]"
+                        className="w-full h-full px-3 text-[16px] text-[#000b25] font-medium bg-transparent outline-none rounded-[6px]"
                       />
                     </div>
                   </div>
                 )}
 
                 {/* Bank Guarantees Table */}
-                <div className="rounded-[4px] relative">
+                <div className="rounded-[6px] relative">
                   <div aria-hidden="true" className="absolute -inset-px border border-[#e2e8f0] rounded-[5px] pointer-events-none" />
                   <div className="flex">
                     {bankGuaranteeColumns.map((col, ci) => (
@@ -827,7 +827,7 @@ function CreditLimitControl() {
                 {/* Validation Message */}
                 {popupValidation && (
                   <div className="flex items-center gap-2">
-                    <div className="w-5 h-5 rounded-[4px] bg-[rgba(240,43,2,0.15)] flex items-center justify-center shrink-0">
+                    <div className="w-5 h-5 rounded-[6px] bg-[rgba(240,43,2,0.15)] flex items-center justify-center shrink-0">
                       <AlertCircle size={12} className="text-[#f02b02]" />
                     </div>
                     <span className="text-[14px] text-[#f02b02]">At least one bank guarantee is required before saving.</span>
@@ -838,10 +838,10 @@ function CreditLimitControl() {
 
             {/* Modal Footer */}
             <div className="flex items-center justify-end gap-2">
-              <button onClick={handlePopupDiscard} className="h-10 rounded-[4px] border border-[#0072ce] px-4 text-[14px] text-[#0072ce] font-medium active:scale-95 transition-transform">
+              <button onClick={handlePopupDiscard} className="h-10 rounded-[6px] border border-[#0072ce] px-4 text-[14px] text-[#0072ce] font-medium active:scale-95 transition-transform">
                 Discard
               </button>
-              <button onClick={handlePopupSave} className="h-10 rounded-[4px] bg-[#0072ce] border border-[#0072ce] px-4 text-[14px] text-white font-medium active:scale-95 transition-transform">
+              <button onClick={handlePopupSave} className="h-10 rounded-[6px] bg-[#0072ce] border border-[#0072ce] px-4 text-[14px] text-white font-medium active:scale-95 transition-transform">
                 {creditLimitSet ? 'Save Changes' : 'Set Credit Limit'}
               </button>
             </div>
@@ -867,7 +867,7 @@ function CreditLimitControl() {
               </div>
 
               {/* Modal Body */}
-              <div className="bg-white rounded-[4px] border border-[#e2e8f0] p-4">
+              <div className="bg-white rounded-[6px] border border-[#e2e8f0] p-4">
                 <div className="flex flex-col gap-6">
                   {/* Confirmation Text */}
                   <div className="flex items-center gap-3 p-4 bg-[#fff7ed] border border-[#fed7aa] rounded-[6px]">
@@ -885,16 +885,16 @@ function CreditLimitControl() {
                     <div className="relative">
                       <button
                         onClick={() => setOverrideReasonOpen(!overrideReasonOpen)}
-                        className="bg-white h-[38px] rounded-[4px] relative w-full flex items-center justify-between px-3"
+                        className="bg-white h-[38px] rounded-[6px] relative w-full flex items-center justify-between px-3"
                       >
-                        <div aria-hidden="true" className="absolute inset-0 border border-[#e2e8f0] rounded-[4px] pointer-events-none" />
+                        <div aria-hidden="true" className="absolute inset-0 border border-[#e2e8f0] rounded-[6px] pointer-events-none" />
                         <span className={`text-[16px] font-medium ${overrideReason ? 'text-[#000b25]' : 'text-[rgba(0,11,37,0.4)]'}`}>
                           {overrideReason || 'Select Override Reason'}
                         </span>
                         <ChevronDown size={17} className="text-[#000b25] shrink-0" />
                       </button>
                       {overrideReasonOpen && (
-                        <div className="absolute top-full left-0 right-0 mt-1 bg-white rounded-[4px] border border-[#e2e8f0] z-10 overflow-hidden">
+                        <div className="absolute top-full left-0 right-0 mt-1 bg-white rounded-[6px] border border-[#e2e8f0] z-10 overflow-hidden">
                           {overrideReasonOptions.map((reason) => (
                             <button
                               key={reason}
@@ -916,7 +916,7 @@ function CreditLimitControl() {
                       <span className="text-[17px] text-[#000b25] font-medium">Other Attachments</span>
                       <div className="flex items-center gap-2">
                         {/* Page Number */}
-                        <div className="h-10 rounded-[4px] border border-[#d2d2d2] flex items-center">
+                        <div className="h-10 rounded-[6px] border border-input flex items-center">
                           <span className="px-2 text-[16px] text-[#0072ce]">{currentPage}</span>
                           <span className="text-[14px] text-[rgba(0,11,37,0.57)]">/</span>
                           <span className="px-2 text-[16px] text-[rgba(0,11,37,0.64)]">{totalPages}</span>
@@ -925,14 +925,14 @@ function CreditLimitControl() {
                         <button
                           onClick={() => setOverrideAttachmentPage(Math.max(1, currentPage - 1))}
                           disabled={currentPage <= 1}
-                          className="w-10 h-10 rounded-[4px] border border-[#cbd5e1] flex items-center justify-center active:scale-95 transition-all disabled:opacity-40"
+                          className="w-10 h-10 rounded-[6px] border border-[#cbd5e1] flex items-center justify-center active:scale-95 transition-all disabled:opacity-40"
                         >
                           <ChevronLeft size={14} className="text-[rgba(0,11,37,0.64)]" />
                         </button>
                         <button
                           onClick={() => setOverrideAttachmentPage(Math.min(totalPages, currentPage + 1))}
                           disabled={currentPage >= totalPages}
-                          className="w-10 h-10 rounded-[4px] border border-[#cbd5e1] flex items-center justify-center active:scale-95 transition-all disabled:opacity-40"
+                          className="w-10 h-10 rounded-[6px] border border-[#cbd5e1] flex items-center justify-center active:scale-95 transition-all disabled:opacity-40"
                         >
                           <ChevronRight size={14} className="text-[rgba(0,11,37,0.64)]" />
                         </button>
@@ -940,7 +940,7 @@ function CreditLimitControl() {
                     </div>
 
                     {/* Attachments Table */}
-                    <div className="rounded-[4px] relative">
+                    <div className="rounded-[6px] relative">
                       <div aria-hidden="true" className="absolute -inset-px border border-[#e2e8f0] rounded-[5px] pointer-events-none" />
                       <div className="flex">
                         {overrideAttachmentColumns.map((col, ci) => (
@@ -1010,10 +1010,10 @@ function CreditLimitControl() {
 
               {/* Modal Footer */}
               <div className="flex items-center justify-end gap-2">
-                <button onClick={handleOverrideCancel} className="h-10 rounded-[4px] border border-[#0072ce] px-4 text-[14px] text-[#0072ce] font-medium active:scale-95 transition-transform">
+                <button onClick={handleOverrideCancel} className="h-10 rounded-[6px] border border-[#0072ce] px-4 text-[14px] text-[#0072ce] font-medium active:scale-95 transition-transform">
                   Cancel
                 </button>
-                <button onClick={handleOverrideSubmit} className="h-10 rounded-[4px] bg-[#0072ce] border border-[#0072ce] px-4 text-[14px] text-white font-medium active:scale-95 transition-transform">
+                <button onClick={handleOverrideSubmit} className="h-10 rounded-[6px] bg-[#0072ce] border border-[#0072ce] px-4 text-[14px] text-white font-medium active:scale-95 transition-transform">
                   Submit
                 </button>
               </div>
@@ -1038,7 +1038,7 @@ function CreditLimitControl() {
             {/* Preview Header */}
             <div className="flex items-center justify-between p-4 border-b border-[#e2e8f0]">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-[4px] bg-[rgba(0,114,206,0.08)] flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-[6px] bg-[rgba(0,114,206,0.08)] flex items-center justify-center shrink-0">
                   {filePreviewType.startsWith('image/') ? (
                     <FileImage size={16} className="text-[#0072ce]" />
                   ) : filePreviewType === 'application/pdf' ? (
@@ -1056,9 +1056,9 @@ function CreditLimitControl() {
             {/* Preview Body */}
             <div className="flex-1 overflow-auto p-4 flex items-center justify-center min-h-[300px]">
               {filePreviewType.startsWith('image/') ? (
-                <img src={filePreviewData} alt={filePreviewName} className="max-w-full max-h-[60vh] rounded-[4px] object-contain" />
+                <img src={filePreviewData} alt={filePreviewName} className="max-w-full max-h-[60vh] rounded-[6px] object-contain" />
               ) : filePreviewType === 'application/pdf' ? (
-                <iframe src={filePreviewData} title={filePreviewName} className="w-full h-[60vh] rounded-[4px] border border-[#e2e8f0]" />
+                <iframe src={filePreviewData} title={filePreviewName} className="w-full h-[60vh] rounded-[6px] border border-[#e2e8f0]" />
               ) : (
                 <div className="flex flex-col items-center gap-4 text-center py-8">
                   <div className="w-16 h-16 rounded-full bg-[rgba(0,114,206,0.08)] flex items-center justify-center">
@@ -1071,7 +1071,7 @@ function CreditLimitControl() {
                   <a
                     href={filePreviewData}
                     download={filePreviewName}
-                    className="h-9 bg-[#0072ce] rounded-[4px] px-4 flex items-center gap-2 text-[12px] text-white font-medium active:scale-95 transition-transform"
+                    className="h-9 bg-[#0072ce] rounded-[6px] px-4 flex items-center gap-2 text-[12px] text-white font-medium active:scale-95 transition-transform"
                   >
                     <ArrowRight size={12} /> Download File
                   </a>
@@ -1083,11 +1083,11 @@ function CreditLimitControl() {
               <a
                 href={filePreviewData}
                 download={filePreviewName}
-                className="h-9 rounded-[4px] border border-[#0072ce] px-4 flex items-center gap-2 text-[12px] text-[#0072ce] font-medium active:scale-95 transition-transform"
+                className="h-9 rounded-[6px] border border-[#0072ce] px-4 flex items-center gap-2 text-[12px] text-[#0072ce] font-medium active:scale-95 transition-transform"
               >
                 <ArrowRight size={12} /> Download
               </a>
-              <button onClick={() => setFilePreviewOpen(false)} className="h-9 rounded-[4px] bg-[#0072ce] border border-[#0072ce] px-4 flex items-center gap-2 text-[12px] text-white font-medium active:scale-95 transition-transform">
+              <button onClick={() => setFilePreviewOpen(false)} className="h-9 rounded-[6px] bg-[#0072ce] border border-[#0072ce] px-4 flex items-center gap-2 text-[12px] text-white font-medium active:scale-95 transition-transform">
                 Close
               </button>
             </div>
@@ -1103,12 +1103,12 @@ const smartButtons = ['Smart Button Name', 'Smart Button Name', 'Smart Button Na
 
 function SmartButtonsRow() {
   return (
-    <div className="bg-white rounded-[4px] border border-[#e2e8f0] flex">
+    <div className="bg-white rounded-[6px] border border-[#e2e8f0] flex">
       <div className="flex-1 flex gap-4 p-4">
         {smartButtons.map((name, i) => (
           <button
             key={i}
-            className="flex-1 h-10 rounded-[4px] border border-[#e2e8f0] flex items-center gap-2 px-4 relative active:scale-95 transition-transform"
+            className="flex-1 h-10 rounded-[6px] border border-[#e2e8f0] flex items-center gap-2 px-4 relative active:scale-95 transition-transform"
           >
             <CircleDot size={14} className="text-[rgba(0,11,37,0.57)]" />
             <span className="text-[14px] text-[rgba(0,11,37,0.57)] truncate">{name}</span>
@@ -1128,7 +1128,7 @@ function SmartButtonsRow() {
 // ── Field Component ──
 function InfoField({ label, value, className = '' }: { label: string; value: string; className?: string }) {
   return (
-    <div className={`bg-[#f5f5f5] rounded-[4px] flex-1 p-3 flex flex-col gap-2 ${className}`}>
+    <div className={`bg-[#f5f5f5] rounded-[6px] flex-1 p-3 flex flex-col gap-2 ${className}`}>
       <span className="text-[14px] text-[rgba(0,11,37,0.64)]">{label}</span>
       <span className="text-[14px] text-[#000b25] font-medium">{value}</span>
     </div>
@@ -1138,10 +1138,10 @@ function InfoField({ label, value, className = '' }: { label: string; value: str
 // ── Channel Member Header ──
 function ChannelMemberHeader() {
   return (
-    <div className="bg-white rounded-[4px] border border-[#e2e8f0] p-4 flex flex-col gap-4">
+    <div className="bg-white rounded-[6px] border border-[#e2e8f0] p-4 flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <span className="text-[17px] text-[#000b25] font-medium">Channel Member Name</span>
-        <span className="bg-[#f8fafc] border border-[#e2e8f0] rounded-[4px] px-2 py-1 text-[12px] text-[#4297dd] font-medium">Operator</span>
+        <span className="bg-[#f8fafc] border border-[#e2e8f0] rounded-[6px] px-2 py-1 text-[12px] text-[#4297dd] font-medium">Operator</span>
       </div>
       <div className="flex gap-2">
         <InfoField label="Code" value="5456589" />
@@ -1156,9 +1156,9 @@ function ChannelMemberHeader() {
 // ── Area Manager / Dealer Support Cards ──
 function DealerCard({ title, dealerName }: { title: string; dealerName: string }) {
   return (
-    <div className="bg-white rounded-[4px] border border-[#e2e8f0] p-4 flex flex-col gap-4">
+    <div className="bg-white rounded-[6px] border border-[#e2e8f0] p-4 flex flex-col gap-4">
       <span className="text-[17px] text-[#000b25] font-medium">{title}</span>
-      <div className="bg-[#f5f5f5] rounded-[4px] p-4 flex flex-col gap-3">
+      <div className="bg-[#f5f5f5] rounded-[6px] p-4 flex flex-col gap-3">
         <span className="text-[14px] text-[rgba(0,11,37,0.64)]">{dealerName}</span>
         <div className="flex gap-2">
           <div className="flex-1 flex items-center gap-2">
@@ -1178,7 +1178,7 @@ function DealerCard({ title, dealerName }: { title: string; dealerName: string }
 // ── E-Wallet Wallet Card ──
 function WalletCard({ label }: { label: string }) {
   return (
-    <div className="bg-[#f3f9fd] rounded-[4px] flex-1 p-3">
+    <div className="bg-[#f3f9fd] rounded-[6px] flex-1 p-3">
       <div className="flex items-center justify-between mb-2">
         <span className="text-[14px] text-[#000b25] font-bold">{label}</span>
         <span className="border border-[#0072ce] rounded-full px-2 py-[1px] text-[12px] text-[#0072ce] font-medium">Label</span>
@@ -1195,7 +1195,7 @@ function WalletCard({ label }: { label: string }) {
 
 function EWalletSection() {
   return (
-    <div className="bg-white rounded-[4px] border border-[#e2e8f0] p-4 flex flex-col gap-4 flex-1">
+    <div className="bg-white rounded-[6px] border border-[#e2e8f0] p-4 flex flex-col gap-4 flex-1">
       <div className="flex items-center justify-between">
         <span className="text-[17px] text-[#000b25] font-medium">E - Wallet Account</span>
         <button className="text-[14px] text-[#0072ce] font-medium active:scale-95 transition-transform">View all</button>
@@ -1218,13 +1218,13 @@ function EWalletSection() {
 function LatestCommissionDetails() {
   const [activePlan, setActivePlan] = useState('Plan 1');
   return (
-    <div className="bg-white rounded-[4px] border border-[#e2e8f0] p-4 flex flex-col gap-4 flex-1">
+    <div className="bg-white rounded-[6px] border border-[#e2e8f0] p-4 flex flex-col gap-4 flex-1">
       <div className="flex items-center justify-between">
         <span className="text-[17px] text-[#000b25] font-medium">Latest Commission Details</span>
         <button className="text-[14px] text-[#0072ce] font-medium active:scale-95 transition-transform">History</button>
       </div>
       {/* Unpaid Commission Card */}
-      <div className="bg-[#f8fafc] border border-[#e2e8f0] rounded-[4px] p-3 flex items-center justify-between">
+      <div className="bg-[#f8fafc] border border-[#e2e8f0] rounded-[6px] p-3 flex items-center justify-between">
         <div className="flex flex-col gap-2">
           <span className="text-[14px] text-[#000b25]">Unpaid Commission</span>
           <div className="flex items-end gap-1">
@@ -1240,12 +1240,12 @@ function LatestCommissionDetails() {
         </div>
       </div>
       {/* Plan Tabs */}
-      <div className="bg-[#f1f5f9] rounded-[4px] flex gap-[2px] p-1">
+      <div className="bg-[#f1f5f9] rounded-[6px] flex gap-[2px] p-1">
         {['Plan 1', 'Plan 2', 'Plan 3'].map(plan => (
           <button
             key={plan}
             onClick={() => setActivePlan(plan)}
-            className={`flex-1 py-2 rounded-[4px] text-[14px] text-center transition-all active:scale-95 ${
+            className={`flex-1 py-2 rounded-[6px] text-[14px] text-center transition-all active:scale-95 ${
               activePlan === plan
                 ? 'bg-white border border-[#0072ce] text-[#0072ce] font-medium'
                 : 'text-[rgba(0,11,37,0.64)]'
@@ -1257,15 +1257,15 @@ function LatestCommissionDetails() {
       </div>
       {/* Metrics */}
       <div className="flex gap-2">
-        <div className="flex-1 bg-[#fafaff] border border-[#ebe9fe] rounded-[4px] flex flex-col items-center justify-center py-3 gap-2">
+        <div className="flex-1 bg-[#fafaff] border border-[#ebe9fe] rounded-[6px] flex flex-col items-center justify-center py-3 gap-2">
           <span className="text-[14px] text-[rgba(0,11,37,0.64)]">Target</span>
           <span className="text-[14px] text-[#7a5af8] font-medium">536 OMR</span>
         </div>
-        <div className="flex-1 bg-[#edfcf2] border border-[#d3f8df] rounded-[4px] flex flex-col items-center justify-center py-3 gap-2">
+        <div className="flex-1 bg-[#edfcf2] border border-[#d3f8df] rounded-[6px] flex flex-col items-center justify-center py-3 gap-2">
           <span className="text-[14px] text-[rgba(0,11,37,0.64)]">Achieved %</span>
           <span className="text-[14px] text-[#087443] font-medium">65%</span>
         </div>
-        <div className="flex-1 bg-[#f3f9fd] border border-[#dbedf8] rounded-[4px] flex flex-col items-center justify-center py-3 gap-2">
+        <div className="flex-1 bg-[#f3f9fd] border border-[#dbedf8] rounded-[6px] flex flex-col items-center justify-center py-3 gap-2">
           <span className="text-[14px] text-[rgba(0,11,37,0.64)]">Commission</span>
           <span className="text-[14px] text-[#0072ce] font-medium">Edit OMR</span>
         </div>
@@ -1277,10 +1277,10 @@ function LatestCommissionDetails() {
 // ── Channel Member Information ──
 function ChannelMemberInformation() {
   return (
-    <div className="bg-white rounded-[4px] border border-[#e2e8f0] p-4 flex flex-col gap-4">
+    <div className="bg-white rounded-[6px] border border-[#e2e8f0] p-4 flex flex-col gap-4">
       <span className="text-[17px] text-[#000b25] font-medium">Channel Member Information</span>
       {/* Group 1 */}
-      <div className="bg-[#f5f5f5] rounded-[4px] p-3">
+      <div className="bg-[#f5f5f5] rounded-[6px] p-3">
         <span className="text-[14px] text-[rgba(0,11,37,0.64)]">Group Name</span>
       </div>
       <div className="flex gap-2">
@@ -1289,19 +1289,19 @@ function ChannelMemberInformation() {
         <InfoField label="Phone Number" value="Phone Number" />
       </div>
       {/* Group 2 */}
-      <div className="bg-[#f5f5f5] rounded-[4px] p-3">
+      <div className="bg-[#f5f5f5] rounded-[6px] p-3">
         <span className="text-[14px] text-[rgba(0,11,37,0.64)]">Group Name</span>
       </div>
       <div className="flex gap-2">
-        <div className="bg-[#f5f5f5] rounded-[4px] flex-1 p-3 flex flex-col gap-2">
+        <div className="bg-[#f5f5f5] rounded-[6px] flex-1 p-3 flex flex-col gap-2">
           <span className="text-[14px] text-[rgba(0,11,37,0.64)]">Label</span>
           <span className="text-[14px] text-[#000b25] font-medium">Value</span>
         </div>
-        <div className="bg-[#f5f5f5] rounded-[4px] flex-1 p-3 flex flex-col gap-2">
+        <div className="bg-[#f5f5f5] rounded-[6px] flex-1 p-3 flex flex-col gap-2">
           <span className="text-[14px] text-[rgba(0,11,37,0.64)]">Label</span>
           <span className="text-[14px] text-[#000b25] font-medium">Value</span>
         </div>
-        <div className="bg-[#f5f5f5] rounded-[4px] flex-1 p-3 flex flex-col gap-2">
+        <div className="bg-[#f5f5f5] rounded-[6px] flex-1 p-3 flex flex-col gap-2">
           <span className="text-[14px] text-[rgba(0,11,37,0.64)]">Label</span>
           <span className="text-[14px] text-[#000b25] font-medium">Value</span>
         </div>
@@ -1316,9 +1316,9 @@ function ProfileSettings() {
   return (
     <div className="flex-1 flex flex-col gap-4">
       <span className="text-[17px] text-[#000b25] font-medium">Profile Settings</span>
-      <div className="bg-white rounded-[4px] border border-[#e2e8f0] p-4 flex flex-col gap-4">
+      <div className="bg-white rounded-[6px] border border-[#e2e8f0] p-4 flex flex-col gap-4">
         {/* Is Trusted */}
-        <div className="bg-[#f5f5f5] rounded-[4px] p-4 flex flex-col gap-3">
+        <div className="bg-[#f5f5f5] rounded-[6px] p-4 flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[14px] text-[#000b25] font-medium">Is Trusted?</p>
@@ -1333,19 +1333,19 @@ function ProfileSettings() {
           </div>
         </div>
         {/* Product & Channel Access */}
-        <div className="bg-[#f5f5f5] rounded-[4px] p-4 flex flex-col gap-3">
+        <div className="bg-[#f5f5f5] rounded-[6px] p-4 flex flex-col gap-3">
           <span className="text-[14px] text-[#000b25] font-medium">Product & Channel Access</span>
           <div className="flex gap-2">
             <div className="flex-1 flex flex-col gap-1">
               <span className="text-[12px] text-[rgba(0,11,37,0.64)]">Allowed Products</span>
-              <div className="bg-white border border-[#e5e7eb] rounded-[4px] h-[38px] flex items-center px-3 justify-between">
+              <div className="bg-white border border-[#e5e7eb] rounded-[6px] h-[38px] flex items-center px-3 justify-between">
                 <span className="text-[14px] text-[rgba(0,11,37,0.57)]">All product</span>
                 <ChevronDown size={14} className="text-[rgba(0,11,37,0.57)]" />
               </div>
             </div>
             <div className="flex-1 flex flex-col gap-1">
               <span className="text-[12px] text-[rgba(0,11,37,0.64)]">Allowed Channels</span>
-              <div className="bg-white border border-[#e5e7eb] rounded-[4px] h-[38px] flex items-center px-3 justify-between">
+              <div className="bg-white border border-[#e5e7eb] rounded-[6px] h-[38px] flex items-center px-3 justify-between">
                 <span className="text-[14px] text-[rgba(0,11,37,0.57)]">Enter allowed channels</span>
                 <ChevronDown size={14} className="text-[rgba(0,11,37,0.57)]" />
               </div>
@@ -1353,25 +1353,25 @@ function ProfileSettings() {
           </div>
           <div className="flex flex-col gap-1">
             <span className="text-[12px] text-[rgba(0,11,37,0.64)]">Channel Categories</span>
-            <div className="bg-white border border-[#e5e7eb] rounded-[4px] h-[38px] flex items-center px-3 justify-between">
+            <div className="bg-white border border-[#e5e7eb] rounded-[6px] h-[38px] flex items-center px-3 justify-between">
               <span className="text-[14px] text-[rgba(0,11,37,0.57)]">Select categories</span>
               <ChevronDown size={14} className="text-[rgba(0,11,37,0.57)]" />
             </div>
           </div>
         </div>
         {/* Hierarchy & Organization */}
-        <div className="bg-[#f5f5f5] rounded-[4px] p-4 flex flex-col gap-3">
+        <div className="bg-[#f5f5f5] rounded-[6px] p-4 flex flex-col gap-3">
           <span className="text-[14px] text-[#000b25] font-medium">Hierarchy & Organization</span>
           <div className="flex gap-2">
             <div className="flex-1 flex flex-col gap-1">
               <span className="text-[12px] text-[rgba(0,11,37,0.64)]">Hierarchy Type</span>
-              <div className="bg-white border border-[#e5e7eb] rounded-[4px] h-[38px] flex items-center px-3">
+              <div className="bg-white border border-[#e5e7eb] rounded-[6px] h-[38px] flex items-center px-3">
                 <span className="text-[14px] text-[#000b25]">Hierarchy Type</span>
               </div>
             </div>
             <div className="flex-1 flex flex-col gap-1">
               <span className="text-[12px] text-[rgba(0,11,37,0.64)]">Territory Type</span>
-              <div className="bg-white border border-[#e5e7eb] rounded-[4px] h-[38px] flex items-center px-3">
+              <div className="bg-white border border-[#e5e7eb] rounded-[6px] h-[38px] flex items-center px-3">
                 <span className="text-[14px] text-[#000b25]">Territory Type</span>
               </div>
             </div>
@@ -1379,32 +1379,32 @@ function ProfileSettings() {
           <div className="flex gap-2">
             <div className="flex-1 flex flex-col gap-1">
               <span className="text-[12px] text-[rgba(0,11,37,0.64)]">Parent</span>
-              <div className="bg-white border border-[#e5e7eb] rounded-[4px] h-[38px] flex items-center px-3">
+              <div className="bg-white border border-[#e5e7eb] rounded-[6px] h-[38px] flex items-center px-3">
                 <span className="text-[14px] text-[#000b25]">Operator</span>
               </div>
             </div>
             <div className="flex-1 flex flex-col gap-1">
               <span className="text-[12px] text-[rgba(0,11,37,0.64)]">Related User</span>
-              <div className="bg-white border border-[#e5e7eb] rounded-[4px] h-[38px] flex items-center px-3">
+              <div className="bg-white border border-[#e5e7eb] rounded-[6px] h-[38px] flex items-center px-3">
                 <span className="text-[14px] text-[#000b25]">Operator</span>
               </div>
             </div>
           </div>
         </div>
         {/* Account & Business Configuration */}
-        <div className="bg-[#f5f5f5] rounded-[4px] p-4 flex flex-col gap-3">
+        <div className="bg-[#f5f5f5] rounded-[6px] p-4 flex flex-col gap-3">
           <span className="text-[14px] text-[#000b25] font-medium">Account & Business Configuration</span>
           <div className="flex gap-2">
             <div className="flex-1 flex flex-col gap-1">
               <span className="text-[12px] text-[rgba(0,11,37,0.64)]">Business Type</span>
-              <div className="bg-white border border-[#e5e7eb] rounded-[4px] h-[38px] flex items-center px-3 justify-between">
+              <div className="bg-white border border-[#e5e7eb] rounded-[6px] h-[38px] flex items-center px-3 justify-between">
                 <span className="text-[14px] text-[rgba(0,11,37,0.57)]">Select business type</span>
                 <ChevronDown size={14} className="text-[rgba(0,11,37,0.57)]" />
               </div>
             </div>
             <div className="flex-1 flex flex-col gap-1">
               <span className="text-[12px] text-[rgba(0,11,37,0.64)]">Allocation Mode</span>
-              <div className="bg-white border border-[#e5e7eb] rounded-[4px] h-[38px] flex items-center px-3 justify-between">
+              <div className="bg-white border border-[#e5e7eb] rounded-[6px] h-[38px] flex items-center px-3 justify-between">
                 <span className="text-[14px] text-[rgba(0,11,37,0.57)]">Allocation Mode</span>
                 <ChevronDown size={14} className="text-[rgba(0,11,37,0.57)]" />
               </div>
@@ -1412,7 +1412,7 @@ function ProfileSettings() {
           </div>
           <div className="flex flex-col gap-1">
             <span className="text-[12px] text-[rgba(0,11,37,0.64)]">Account Type</span>
-            <div className="bg-white border border-[#e5e7eb] rounded-[4px] h-[38px] flex items-center px-3 justify-between">
+            <div className="bg-white border border-[#e5e7eb] rounded-[6px] h-[38px] flex items-center px-3 justify-between">
               <span className="text-[14px] text-[rgba(0,11,37,0.57)]">Yousef@gmail.com</span>
               <ChevronDown size={14} className="text-[rgba(0,11,37,0.57)]" />
             </div>
@@ -1438,7 +1438,7 @@ function ChannelMemberParents() {
   return (
     <div className="flex-1 flex flex-col gap-4">
       <span className="text-[17px] text-[#000b25] font-medium">Channel Member Parents</span>
-      <div className="bg-white rounded-[4px] border border-[#e2e8f0] p-4 flex flex-col gap-2">
+      <div className="bg-white rounded-[6px] border border-[#e2e8f0] p-4 flex flex-col gap-2">
         {parents.map((parent, i) => (
           <div key={i} className="flex items-center gap-4">
             {/* Vertical connector line */}
@@ -1479,24 +1479,24 @@ function UploadDocument() {
           View All <ArrowRight size={14} />
         </button>
       </div>
-      <div className="bg-white rounded-[4px] border border-[#e2e8f0] p-4 flex flex-col gap-4">
+      <div className="bg-white rounded-[6px] border border-[#e2e8f0] p-4 flex flex-col gap-4">
         {/* Upload controls */}
         <div className="flex items-center gap-2">
           <div className="flex-1">
-            <div className="bg-white border border-[#e5e7eb] rounded-[4px] h-[38px] flex items-center px-3 justify-between">
+            <div className="bg-white border border-[#e5e7eb] rounded-[6px] h-[38px] flex items-center px-3 justify-between">
               <span className="text-[16px] text-[rgba(0,11,37,0.57)]">Select document type</span>
               <ChevronDown size={16} className="text-[#000b25]" />
             </div>
           </div>
-          <button className="bg-[#f3f4f6] border border-[#e1e1e1] rounded-[4px] h-10 px-4 flex items-center gap-2 text-[14px] text-[rgba(0,11,37,0.57)] font-medium active:scale-95 transition-transform">
+          <button className="bg-[#f3f4f6] border border-border rounded-[6px] h-10 px-4 flex items-center gap-2 text-[14px] text-[rgba(0,11,37,0.57)] font-medium active:scale-95 transition-transform">
             <Upload size={14} />
             upload
             <ChevronDown size={14} />
           </button>
         </div>
         {/* Empty upload zone */}
-        <div className="border border-dashed border-[#8dc1ec] bg-[#f8fafc] rounded-[4px] h-[182px] flex flex-col items-center justify-center gap-4">
-          <div className="bg-[#f5f5f5] w-[60px] h-[60px] rounded-[12px] flex items-center justify-center">
+        <div className="border border-dashed border-[#8dc1ec] bg-[#f8fafc] rounded-[6px] h-[182px] flex flex-col items-center justify-center gap-4">
+          <div className="bg-[#f5f5f5] w-[60px] h-[60px] rounded-[8px] flex items-center justify-center">
             <FileText size={30} className="text-[#9e9e9e]" />
           </div>
           <span className="text-[14px] text-[rgba(0,11,37,0.64)] font-medium">No Document found</span>
@@ -1520,8 +1520,8 @@ function LocalitySettings() {
   return (
     <div className="flex flex-col gap-4">
       <span className="text-[17px] text-[#000b25] font-medium">Locality Settings</span>
-      <div className="bg-white rounded-[4px] border border-[#e2e8f0] p-4">
-        <div className="border border-[#e2e8f0] rounded-[4px] overflow-hidden">
+      <div className="bg-white rounded-[6px] border border-[#e2e8f0] p-4">
+        <div className="border border-[#e2e8f0] rounded-[6px] overflow-hidden">
           {/* Header */}
           <div className="bg-[#f3f9fd] flex border-b border-[#e2e8f0]">
             <div className="flex-1 px-4 py-3 flex items-center gap-1">
@@ -1565,9 +1565,9 @@ function ConfigurationSettings() {
   return (
     <div className="flex flex-col gap-4">
       <span className="text-[17px] text-[#000b25] font-medium">Configuration Settings</span>
-      <div className="bg-white rounded-[4px] border border-[#e2e8f0] p-4 flex flex-col gap-6">
+      <div className="bg-white rounded-[6px] border border-[#e2e8f0] p-4 flex flex-col gap-6">
         {/* Top Tabs */}
-        <div className="bg-[#f1f5f9] rounded-[4px] flex items-center gap-2 px-2 py-1">
+        <div className="bg-[#f1f5f9] rounded-[6px] flex items-center gap-2 px-2 py-1">
           <button className="bg-[#dbedf8] border border-[#dbedf8] w-8 h-8 rounded-full flex items-center justify-center active:scale-95 transition-transform">
             <ChevronLeft size={14} className="text-[#0072ce]" />
           </button>
@@ -1576,7 +1576,7 @@ function ConfigurationSettings() {
               <button
                 key={tab}
                 onClick={() => setActiveConfigTab(tab)}
-                className={`flex-1 py-2 px-4 rounded-[4px] text-[14px] text-center transition-all active:scale-95 whitespace-nowrap ${
+                className={`flex-1 py-2 px-4 rounded-[6px] text-[14px] text-center transition-all active:scale-95 whitespace-nowrap ${
                   activeConfigTab === tab
                     ? 'bg-white border border-[#0072ce] text-[#0072ce] font-medium'
                     : 'text-[rgba(0,11,37,0.64)]'
@@ -1592,18 +1592,18 @@ function ConfigurationSettings() {
         </div>
 
         {/* User Management Content */}
-        <div className="bg-[#f8fafc] rounded-[4px] border border-[#e2e8f0] px-3 py-4 flex flex-col gap-4">
+        <div className="bg-[#f8fafc] rounded-[6px] border border-[#e2e8f0] px-3 py-4 flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <span className="text-[16px] text-[#000b25] font-medium">User Management</span>
             <span className="text-[14px] text-[rgba(0,11,37,0.64)]">Configure user roles, permissions, and access controls</span>
           </div>
           {/* Nested Tabs */}
-          <div className="bg-white border border-[#e2e8f0] rounded-[4px] flex gap-[2px] p-1">
+          <div className="bg-white border border-[#e2e8f0] rounded-[6px] flex gap-[2px] p-1">
             {nestedTabs.map(tab => (
               <button
                 key={tab}
                 onClick={() => setActiveNestedTab(tab)}
-                className={`flex-1 py-2 rounded-[4px] text-[14px] text-center transition-all active:scale-95 ${
+                className={`flex-1 py-2 rounded-[6px] text-[14px] text-center transition-all active:scale-95 ${
                   activeNestedTab === tab
                     ? 'bg-[#0072ce] text-white font-medium'
                     : 'text-[rgba(0,11,37,0.64)]'
@@ -1614,7 +1614,7 @@ function ConfigurationSettings() {
             ))}
           </div>
           {/* Table */}
-          <div className="bg-white border border-[#e2e8f0] rounded-[4px] overflow-hidden">
+          <div className="bg-white border border-[#e2e8f0] rounded-[6px] overflow-hidden">
             <div className="bg-[#f3f9fd] px-4 py-3 border-b border-[#e2e8f0]">
               <div className="flex items-center gap-1">
                 <span className="text-[12px] text-[#000b25] font-medium">Name</span>
@@ -1637,13 +1637,13 @@ export function SalesTeamProfile() {
     <div className="h-full overflow-y-auto custom-scrollbar-profile">
       <div className="min-w-[1040px] bg-[#f5f6fa] p-6 flex flex-col gap-6">
         {/* Action Bar + Status */}
-        <div className="bg-white rounded-[4px] border border-[#e2e8f0] p-4 shadow-[0_3px_10px_rgba(0,0,0,0.05)]">
+        <div className="bg-white rounded-[6px] border border-[#e2e8f0] p-4 shadow-[0_3px_10px_rgba(0,0,0,0.05)]">
           <div className="flex items-center gap-4">
             <div className="flex gap-2 shrink-0">
-              <button className="h-10 px-4 rounded-[4px] border border-[#0072ce] text-[14px] text-[#0072ce] font-medium active:scale-95 transition-transform">
+              <button className="h-10 px-4 rounded-[6px] border border-[#0072ce] text-[14px] text-[#0072ce] font-medium active:scale-95 transition-transform">
                 Action
               </button>
-              <button className="h-10 px-4 rounded-[4px] bg-[#0072ce] border border-[#0072ce] text-[14px] text-white font-medium active:scale-95 transition-transform">
+              <button className="h-10 px-4 rounded-[6px] bg-[#0072ce] border border-[#0072ce] text-[14px] text-white font-medium active:scale-95 transition-transform">
                 Action
               </button>
             </div>

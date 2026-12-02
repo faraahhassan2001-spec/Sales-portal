@@ -1,0 +1,181 @@
+/*
+  SalesPoint portal component layer.
+  Reusable classes for pages that are not built from the shadcn primitives.
+  Every value reads a theme token, so light / dark / system modes follow.
+*/
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  ::selection {
+    background: var(--lp-brand-soft);
+    color: var(--foreground);
+  }
+  input,
+  textarea {
+    caret-color: var(--primary);
+  }
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--primary) 55%, transparent);
+    outline-offset: 2px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--lp-line-strong) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--lp-line-strong);
+    border-radius: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  /* Buttons */
+  .sp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    transition: background-color 150ms, color 150ms, border-color 150ms;
+  }
+  .sp-btn:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .sp-btn-primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .sp-btn-primary:hover {
+    background: var(--lp-brand-hover);
+  }
+  .sp-btn-secondary {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+  .sp-btn-secondary:hover {
+    background: color-mix(in srgb, var(--secondary) 70%, var(--primary) 12%);
+  }
+  .sp-btn-ghost {
+    background: transparent;
+    color: var(--muted-foreground);
+  }
+  .sp-btn-ghost:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+
+  /* Inputs */
+  .sp-input {
+    height: 38px;
+    width: 100%;
+    padding: 0 12px;
+    border-radius: 6px;
+    border: 1px solid var(--input);
+    background: var(--input-background);
+    color: var(--foreground);
+    font-size: 14px;
+    transition: border-color 150ms, box-shadow 150ms;
+  }
+  .sp-input::placeholder {
+    color: var(--muted-foreground);
+    opacity: 0.85;
+  }
+  .sp-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
+  }
+
+  /* Cards & section headings */
+  .sp-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .sp-section-title {
+    display: flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 0 12px;
+    background: var(--muted);
+    border-left: 2px solid var(--primary);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--foreground);
+  }
+
+  /* Count pill, as next to grouped table rows */
+  .sp-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--lp-brand-tint);
+    border: 1px solid var(--lp-brand-soft);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Sidebar icon tile */
+  .sp-nav-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    background: var(--lp-brand-tint);
+    color: var(--primary);
+  }
+  .sp-nav-icon-on {
+    background: var(--lp-brand-soft);
+  }
+
+  /* Data table sitting in a card on the canvas, as in the portal list pages */
+  .sp-table-card {
+    margin: 20px 24px 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .sp-table-card > table > thead > tr:first-child > :first-child {
+    border-top-left-radius: 7px;
+  }
+  .sp-table-card > table > thead > tr:first-child > :last-child {
+    border-top-right-radius: 7px;
+  }
+  .sp-table-card > table > thead {
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+  .sp-table-card > table > thead > tr > th {
+    background: var(--lp-head);
+  }
+  .sp-table-card > table > tbody > tr:last-child {
+    border-bottom: 0;
+  }
+}

@@ -72,9 +72,9 @@ export function CommissionPlansTable({ onRowClick, title = 'Commission Plans' }:
   return (
     <div className="flex flex-col h-full bg-background overflow-hidden">
       {/* Action Toolbar - Same as CycleTable */}
-      <div className="sticky top-0 z-20 bg-white dark:bg-slate-950 border-b border-slate-100 dark:border-slate-800 h-[48px] flex items-center px-[24px] justify-between shrink-0">
+      <div className="sticky top-0 z-20 bg-card border-b border-border shadow-[0_3px_12px_-6px_rgba(0,11,37,0.10)] h-[64px] flex items-center px-[24px] justify-between shrink-0">
         <div className="flex items-center gap-3">
-          <div className="flex items-center h-[32px] border border-slate-200 dark:border-slate-700 rounded-[4px] bg-white dark:bg-slate-900 group focus-within:border-blue-400 transition-colors">
+          <div className="flex items-center h-[36px] border border-slate-200 dark:border-slate-700 rounded-[6px] bg-white dark:bg-slate-900 group focus-within:border-blue-400 transition-colors">
             <div className="pl-3 pr-2 text-slate-400">
               <Search size={14} />
             </div>
@@ -91,13 +91,13 @@ export function CommissionPlansTable({ onRowClick, title = 'Commission Plans' }:
         </div>
 
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 px-3 h-[32px] border border-blue-500 rounded-[4px] text-blue-600 dark:text-blue-400 text-[13px] font-medium hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all cursor-pointer active:scale-[0.98]">
+          <button className="flex items-center gap-2 px-3 h-[36px] rounded-[6px] bg-secondary text-secondary-foreground text-[13px] font-medium hover:bg-blue-200/60 dark:hover:bg-blue-900/50 transition-all cursor-pointer active:scale-[0.98]">
             Operations <ChevronDown size={14} />
           </button>
           
           <button 
             onClick={() => onRowClick?.(null)}
-            className="px-4 h-[32px] bg-[#0072ce] hover:bg-[#005fa3] text-white rounded-[4px] text-[13px] font-semibold transition-all shadow-sm active:scale-[0.98] cursor-pointer"
+            className="px-4 h-[36px] bg-[#0072ce] hover:bg-[#005fa3] text-white rounded-[6px] text-[13px] font-semibold transition-all shadow-sm active:scale-[0.98] cursor-pointer"
           >
             Create
           </button>
@@ -105,10 +105,10 @@ export function CommissionPlansTable({ onRowClick, title = 'Commission Plans' }:
           <div className="flex items-center gap-4 ml-2 border-l border-slate-200 dark:border-slate-800 pl-4 h-[24px]">
             <span className="text-[12px] text-slate-500 dark:text-slate-400 tabular-nums">1-3 / 3</span>
             <div className="flex items-center gap-1">
-              <button className="w-[28px] h-[28px] flex items-center justify-center border border-slate-200 dark:border-slate-700 rounded-[4px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer active:scale-[0.95]">
+              <button className="w-[28px] h-[28px] flex items-center justify-center border border-slate-200 dark:border-slate-700 rounded-[6px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer active:scale-[0.95]">
                 <ChevronLeft size={16} />
               </button>
-              <button className="w-[28px] h-[28px] flex items-center justify-center border border-slate-200 dark:border-slate-700 rounded-[4px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer active:scale-[0.95]">
+              <button className="w-[28px] h-[28px] flex items-center justify-center border border-slate-200 dark:border-slate-700 rounded-[6px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer active:scale-[0.95]">
                 <ChevronRight size={16} />
               </button>
             </div>
@@ -118,8 +118,9 @@ export function CommissionPlansTable({ onRowClick, title = 'Commission Plans' }:
 
       {title !== 'Cycle Plans' ? (
         <div className="flex-1 overflow-auto custom-scrollbar">
-          <table className="w-full border-collapse min-w-[1200px] text-[11px] font-['Roboto']">
-            <thead className="sticky top-0 bg-[#e6f4ff] dark:bg-blue-950/40 z-10 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">
+          <div className="sp-table-card">
+          <table className="w-full border-collapse min-w-[1200px] text-[13px] font-sans">
+            <thead className="sticky top-0 bg-[var(--lp-head)] dark:bg-blue-950/40 z-10 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">
               <tr className="text-left h-[48px]">
                 <th className="px-[16px] w-[52px]">
                   <div className="w-4 h-4 border border-blue-400 rounded bg-white flex items-center justify-center cursor-pointer">
@@ -174,7 +175,7 @@ export function CommissionPlansTable({ onRowClick, title = 'Commission Plans' }:
                   <td className="px-[16px] py-[12px] text-slate-700 dark:text-slate-200 font-medium tabular-nums">{row.weightage}</td>
                   <td className="px-[16px] py-[12px]">
                     <div className="flex justify-center">
-                      <div className={`relative inline-flex h-[18px] w-[32px] items-center rounded-full transition-colors ${row.stagedPayout ? 'bg-[#0071cd]' : 'bg-slate-200 dark:bg-slate-700'}`}>
+                      <div className={`relative inline-flex h-[18px] w-[32px] items-center rounded-full transition-colors ${row.stagedPayout ? 'bg-[#0072ce]' : 'bg-slate-200 dark:bg-slate-700'}`}>
                         <span className={`inline-block h-[12px] w-[12px] transform rounded-full bg-white transition-transform ${row.stagedPayout ? 'translate-x-[17px]' : 'translate-x-[3px]'}`} />
                       </div>
                     </div>
@@ -182,7 +183,7 @@ export function CommissionPlansTable({ onRowClick, title = 'Commission Plans' }:
                   <td className="px-[16px] py-[12px] text-slate-500 dark:text-slate-400 text-right tabular-nums">{row.version}</td>
                   <td className="px-[16px] py-[12px]">
                     <div className="flex justify-center">
-                      <div className={`relative inline-flex h-[18px] w-[32px] items-center rounded-full transition-colors ${row.active ? 'bg-[#0071cd]' : 'bg-slate-200 dark:bg-slate-700'}`}>
+                      <div className={`relative inline-flex h-[18px] w-[32px] items-center rounded-full transition-colors ${row.active ? 'bg-[#0072ce]' : 'bg-slate-200 dark:bg-slate-700'}`}>
                         <span className={`inline-block h-[12px] w-[12px] transform rounded-full bg-white transition-transform ${row.active ? 'translate-x-[17px]' : 'translate-x-[3px]'}`} />
                       </div>
                     </div>
@@ -191,11 +192,13 @@ export function CommissionPlansTable({ onRowClick, title = 'Commission Plans' }:
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       ) : (
         <div className="flex-1 overflow-auto custom-scrollbar">
-          <table className="w-full border-collapse min-w-[1200px] text-[11px]">
-            <thead className="sticky top-0 bg-[#e6f4ff] dark:bg-blue-950/40 z-10 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">
+          <div className="sp-table-card">
+          <table className="w-full border-collapse min-w-[1200px] text-[13px]">
+            <thead className="sticky top-0 bg-[var(--lp-head)] dark:bg-blue-950/40 z-10 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">
               <tr className="text-left h-[48px]">
                 <th className="px-[16px] w-[52px]">
                   <div 
@@ -309,6 +312,7 @@ export function CommissionPlansTable({ onRowClick, title = 'Commission Plans' }:
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
     </div>

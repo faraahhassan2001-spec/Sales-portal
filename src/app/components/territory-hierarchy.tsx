@@ -1180,7 +1180,7 @@ export function TerritoryHierarchy() {
                 placeholder="Search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="flex-1 font-['Roboto',sans-serif] text-[14px] text-[rgba(0,11,37,0.64)] placeholder:text-[rgba(0,11,37,0.64)] bg-transparent border-0 outline-none p-0 leading-[1.2]"
+                className="flex-1 font-sans text-[14px] text-[rgba(0,11,37,0.64)] placeholder:text-[rgba(0,11,37,0.64)] bg-transparent border-0 outline-none p-0 leading-[1.2]"
               />
               {searchQuery && (
                 <button

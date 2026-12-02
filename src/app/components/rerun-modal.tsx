@@ -125,12 +125,12 @@ export function RerunModal({ isOpen, onClose, planName = "KAM Plan", version = "
                   placeholder="Search members or codes..." 
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-[38px] pl-[38px] pr-[12px] bg-blue-50/30 dark:bg-gray-900 border border-blue-100 dark:border-blue-800 rounded-[4px] text-[14px] outline-none focus:ring-1 focus:ring-blue-500 transition-all placeholder:text-blue-300"
+                  className="w-full h-[38px] pl-[38px] pr-[12px] bg-blue-50/30 dark:bg-gray-900 border border-blue-100 dark:border-blue-800 rounded-[6px] text-[14px] outline-none focus:ring-1 focus:ring-blue-500 transition-all placeholder:text-blue-300"
                 />
               </div>
 
               <div className="flex items-center gap-[8px]">
-                <div className="flex items-center h-[32px] bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 rounded-[4px] px-2 gap-2">
+                <div className="flex items-center h-[36px] bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 rounded-[6px] px-2 gap-2">
                   <span className="text-[12px] font-bold text-blue-600 dark:text-blue-400">{currentPage}</span>
                   <span className="text-[12px] text-blue-300">/</span>
                   <span className="text-[12px] font-medium text-blue-400">{totalPages || 1}</span>
@@ -139,14 +139,14 @@ export function RerunModal({ isOpen, onClose, planName = "KAM Plan", version = "
                   <button 
                     disabled={currentPage === 1}
                     onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                    className="size-[32px] flex items-center justify-center bg-white dark:bg-gray-800 border border-blue-100 dark:border-blue-900 rounded-[4px] hover:bg-blue-50 dark:hover:bg-blue-900 transition-colors disabled:opacity-30"
+                    className="size-[32px] flex items-center justify-center bg-white dark:bg-gray-800 border border-blue-100 dark:border-blue-900 rounded-[6px] hover:bg-blue-50 dark:hover:bg-blue-900 transition-colors disabled:opacity-30"
                   >
                     <ChevronLeft size={16} className="text-blue-600" />
                   </button>
                   <button 
                     disabled={currentPage === totalPages || totalPages === 0}
                     onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                    className="size-[32px] flex items-center justify-center bg-white dark:bg-gray-800 border border-blue-100 dark:border-blue-900 rounded-[4px] hover:bg-blue-50 dark:hover:bg-blue-900 transition-colors disabled:opacity-30"
+                    className="size-[32px] flex items-center justify-center bg-white dark:bg-gray-800 border border-blue-100 dark:border-blue-900 rounded-[6px] hover:bg-blue-50 dark:hover:bg-blue-900 transition-colors disabled:opacity-30"
                   >
                     <ChevronRight size={16} className="text-blue-600" />
                   </button>
@@ -158,12 +158,12 @@ export function RerunModal({ isOpen, onClose, planName = "KAM Plan", version = "
             <div className="w-full overflow-x-auto">
               <table className="w-full border-collapse">
                 <thead>
-                  <tr className="bg-[#e6f4ff] dark:bg-blue-950/60 border-b border-blue-100 dark:border-blue-900">
+                  <tr className="bg-[var(--lp-head)] dark:bg-blue-950/60 border-b border-blue-100 dark:border-blue-900">
                     <th className="p-[12px] px-[16px] w-[52px]">
                       <div 
                         onClick={toggleSelectAll}
                         className={clsx(
-                          "size-[18px] rounded-[4px] border flex items-center justify-center cursor-pointer transition-all",
+                          "size-[18px] rounded-[6px] border flex items-center justify-center cursor-pointer transition-all",
                           paginatedMembers.every(m => selectedIds.has(m.id)) && paginatedMembers.length > 0
                             ? "bg-blue-600 border-blue-600"
                             : "bg-white dark:bg-gray-900 border-blue-300 dark:border-blue-700 hover:border-blue-400"
@@ -204,7 +204,7 @@ export function RerunModal({ isOpen, onClose, planName = "KAM Plan", version = "
                         <div 
                           onClick={() => toggleMember(member.id)}
                           className={clsx(
-                            "size-[18px] rounded-[4px] border flex items-center justify-center cursor-pointer transition-all",
+                            "size-[18px] rounded-[6px] border flex items-center justify-center cursor-pointer transition-all",
                             selectedIds.has(member.id)
                               ? "bg-blue-600 border-blue-600 scale-110"
                               : "bg-white dark:bg-gray-900 border-blue-200 dark:border-blue-800 group-hover:border-blue-400"

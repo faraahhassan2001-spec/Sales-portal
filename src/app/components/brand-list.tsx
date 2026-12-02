@@ -54,8 +54,8 @@ export function BrandList({ onBrandClick, onCreateBrand }: BrandListProps) {
           {/* Header Actions */}
           <div className="flex items-center justify-between gap-4">
             {/* Search Bar */}
-            <div className="bg-white relative rounded-[4px] flex-1 max-w-[400px]">
-              <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[4px]" />
+            <div className="bg-white relative rounded-[6px] flex-1 max-w-[400px]">
+              <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[6px]" />
               <div className="flex items-center gap-2 px-3 h-[38px]">
                 <Search className="w-4 h-4 text-[rgba(0,11,37,0.57)]" />
                 <input
@@ -74,7 +74,7 @@ export function BrandList({ onBrandClick, onCreateBrand }: BrandListProps) {
             {/* Add Brand Button */}
             <button
               onClick={onCreateBrand}
-              className="bg-[#0072ce] text-white px-4 h-[38px] rounded-[4px] flex items-center gap-2 text-[14px] font-medium hover:bg-[#005fa3] transition-colors active:scale-95"
+              className="bg-[#0072ce] text-white px-4 h-[38px] rounded-[6px] flex items-center gap-2 text-[14px] font-medium hover:bg-[#005fa3] transition-colors active:scale-95"
             >
               <Plus className="w-4 h-4" />
               Add New Brand
@@ -82,7 +82,7 @@ export function BrandList({ onBrandClick, onCreateBrand }: BrandListProps) {
           </div>
 
           {/* Brands Table */}
-          <div className="bg-white relative rounded-[4px]">
+          <div className="bg-white relative rounded-[6px]">
             <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-[-1px] pointer-events-none rounded-[5px]" />
             
             <div className="overflow-x-auto">
@@ -190,7 +190,7 @@ export function BrandList({ onBrandClick, onCreateBrand }: BrandListProps) {
                   {!searchQuery && (
                     <button
                       onClick={onCreateBrand}
-                      className="bg-[#0072ce] text-white px-4 h-[38px] rounded-[4px] flex items-center gap-2 text-[14px] font-medium hover:bg-[#005fa3] transition-colors active:scale-95"
+                      className="bg-[#0072ce] text-white px-4 h-[38px] rounded-[6px] flex items-center gap-2 text-[14px] font-medium hover:bg-[#005fa3] transition-colors active:scale-95"
                     >
                       <Plus className="w-4 h-4" />
                       Add Your First Brand
@@ -211,7 +211,7 @@ export function BrandList({ onBrandClick, onCreateBrand }: BrandListProps) {
                   <button
                     onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
                     disabled={currentPage === 1}
-                    className="px-3 h-[32px] rounded-[4px] text-[12px] font-medium border border-[#e2e8f0] bg-white hover:bg-[#f8fafc] transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-3 h-[36px] rounded-[6px] text-[12px] font-medium border border-[#e2e8f0] bg-white hover:bg-[#f8fafc] transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Previous
                   </button>
@@ -221,7 +221,7 @@ export function BrandList({ onBrandClick, onCreateBrand }: BrandListProps) {
                       <button
                         key={page}
                         onClick={() => setCurrentPage(page)}
-                        className={`size-[32px] rounded-[4px] text-[12px] font-medium transition-colors active:scale-95 ${
+                        className={`size-[32px] rounded-[6px] text-[12px] font-medium transition-colors active:scale-95 ${
                           currentPage === page
                             ? 'bg-[#0072ce] text-white'
                             : 'border border-[#e2e8f0] bg-white hover:bg-[#f8fafc]'
@@ -235,7 +235,7 @@ export function BrandList({ onBrandClick, onCreateBrand }: BrandListProps) {
                   <button
                     onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
                     disabled={currentPage === totalPages}
-                    className="px-3 h-[32px] rounded-[4px] text-[12px] font-medium border border-[#e2e8f0] bg-white hover:bg-[#f8fafc] transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-3 h-[36px] rounded-[6px] text-[12px] font-medium border border-[#e2e8f0] bg-white hover:bg-[#f8fafc] transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Next
                   </button>

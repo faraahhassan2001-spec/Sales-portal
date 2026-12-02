@@ -59,7 +59,7 @@ export const Button = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttrib
       ref={ref}
       disabled={disabled || loading}
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-[4px] font-medium transition-colors active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 whitespace-nowrap',
+        'inline-flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 whitespace-nowrap',
         size === 'sm' ? 'h-[30px] px-2.5 text-[12px]' : 'h-[38px] px-4 text-[13px]',
         BTN[variant],
         className,

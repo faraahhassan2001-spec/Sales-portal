@@ -122,7 +122,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
         </div>
         <div className="flex shrink-0 items-center gap-3">
           <MenuRoot trigger={
-            <button className="flex h-[32px] items-center gap-2 rounded-[4px] border border-lp-brand px-3 text-[13px] font-medium text-lp-brand transition-colors hover:bg-lp-brand-tint">
+            <button className="flex h-[36px] items-center gap-2 rounded-[6px] bg-lp-brand-soft px-3 text-[13px] font-medium text-lp-brand transition-colors hover:bg-blue-200/70 dark:hover:bg-blue-900/50">
               Operations <ChevronDown size={14} />
             </button>
           }>

@@ -21,7 +21,7 @@ interface BrandTableFigmaProps {
 
 export function BrandTableFigma({ brands, onEdit, onDelete }: BrandTableFigmaProps) {
   return (
-    <div className="content-stretch flex flex-col items-start relative rounded-[4px] bg-white overflow-hidden">
+    <div className="content-stretch flex flex-col items-start relative rounded-[6px] bg-white overflow-hidden">
       <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-[-0.5px] pointer-events-none rounded-[4.5px]" />
       
       {/* Header Row */}
@@ -185,10 +185,10 @@ export function BrandTableFigma({ brands, onEdit, onDelete }: BrandTableFigmaPro
                   <img 
                     src={brand.logo} 
                     alt={brand.name} 
-                    className="w-[20px] h-[20px] object-contain rounded-[4px]"
+                    className="w-[20px] h-[20px] object-contain rounded-[6px]"
                   />
                 ) : (
-                  <div className="w-[20px] h-[20px] flex items-center justify-center rounded-[4px] bg-[#f8fafc]">
+                  <div className="w-[20px] h-[20px] flex items-center justify-center rounded-[6px] bg-[#f8fafc]">
                     <Palette className="w-[12px] h-[12px] text-[#4297dd]" />
                   </div>
                 )}
@@ -258,14 +258,14 @@ export function BrandTableFigma({ brands, onEdit, onDelete }: BrandTableFigmaPro
             <div className="content-stretch flex flex-col items-start relative shrink-0 w-[160px]">
               <div className="bg-white content-stretch flex h-[48px] items-center px-[16px] relative shrink-0">
                 <div className="content-stretch flex gap-[8px] items-center relative shrink-0">
-                  <div className="bg-white relative rounded-[4px] shrink-0 size-[20px]">
+                  <div className="bg-white relative rounded-[6px] shrink-0 size-[20px]">
                     <div className="content-stretch flex gap-[2px] items-center overflow-clip p-[2px] relative rounded-[inherit] size-full">
                       <div 
                         className="flex-[1_0_0] h-full min-h-px min-w-px rounded-[2px]" 
                         style={{ backgroundColor: brand.primaryColor }}
                       />
                     </div>
-                    <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[4px]" />
+                    <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[6px]" />
                   </div>
                   <p className="font-normal leading-[1.2] relative shrink-0 text-[#000b25] text-[12px] whitespace-nowrap">
                     {brand.primaryColor}
@@ -288,14 +288,14 @@ export function BrandTableFigma({ brands, onEdit, onDelete }: BrandTableFigmaPro
               <div className="bg-white content-stretch flex h-[48px] items-center px-[16px] relative shrink-0">
                 {brand.secondaryColor ? (
                   <div className="content-stretch flex gap-[8px] items-center relative shrink-0">
-                    <div className="bg-white relative rounded-[4px] shrink-0 size-[20px]">
+                    <div className="bg-white relative rounded-[6px] shrink-0 size-[20px]">
                       <div className="content-stretch flex gap-[4px] items-center overflow-clip p-[2px] relative rounded-[inherit] size-full">
                         <div 
                           className="flex-[1_0_0] h-full min-h-px min-w-px rounded-[2px]" 
                           style={{ backgroundColor: brand.secondaryColor }}
                         />
                       </div>
-                      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[4px]" />
+                      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-0 pointer-events-none rounded-[6px]" />
                     </div>
                     <p className="font-normal leading-[1.2] relative shrink-0 text-[#000b25] text-[12px] whitespace-nowrap">
                       {brand.secondaryColor}
