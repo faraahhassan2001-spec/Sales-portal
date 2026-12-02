@@ -189,7 +189,6 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
                   <tr key={a.id} onClick={() => (a.status === 'draft' && !readOnly ? onEdit(a.id) : onOpen(a.id))} className="cursor-pointer border-t border-lp-line text-[12.5px] transition-colors hover:bg-lp-brand-tint">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <span className={cx('inline-flex size-[32px] shrink-0 items-center justify-center rounded-[6px]', eff === 'active' ? 'bg-lp-brand-soft text-lp-brand' : 'bg-lp-surface-3 text-lp-ink-3')}><AnnIcon name={a.appearance.icon} size={15} /></span>
                         <div className="min-w-0">
                           <p className="flex items-center gap-1.5 truncate font-medium text-lp-ink">{a.name || 'Untitled'}{readOnly && <Tip label="Outside your scope: read only"><Lock size={11} className="text-lp-ink-3" /></Tip>}</p>
                           <p className="max-w-[260px] truncate text-[11.5px] text-lp-ink-3">{a.title.en || a.title.ar || 'No title yet'}</p>
