@@ -168,28 +168,8 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
           ))}
         </div>
 
-        {/* toolbar */}
-        <div className="mt-5 flex flex-wrap items-center gap-2">
-          <Select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as AnnStatus | 'all')} className="w-[160px]">
-            {statuses.filter((st) => st === 'all' || counts[st] || st === status).map((st) => (
-              <option key={st} value={st}>{st === 'all' ? 'All statuses' : STATUS_META[st].label} ({counts[st] ?? 0})</option>
-            ))}
-          </Select>
-          <Select aria-label="Type" value={type} onChange={(e) => setType(e.target.value as AnnType | 'all')} className="w-[170px]">
-            <option value="all">All types</option>{TYPE_ORDER.map((t) => <option key={t} value={t}>{TYPE_META[t].label}</option>)}
-          </Select>
-          <Select aria-label="Severity" value={prio} onChange={(e) => setPrio(e.target.value)} className="w-[140px]">
-            <option value="all">Any severity</option>{Object.entries(PRIORITY_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-          </Select>
-          {hasFilters && <Button variant="ghost" size="sm" icon={<RotateCcw size={13} />} onClick={clearFilters}>Clear filters</Button>}
-          <div className="ms-auto flex items-center gap-3">
-            {role.id === 'channel_manager' && <span className="inline-flex items-center gap-1 text-[11.5px] text-lp-ink-3"><Lock size={12} />Your scope: {role.scopeLabel}</span>}
-            <SimTag />
-          </div>
-        </div>
-
         {(
-          <div className="mt-3 overflow-x-auto rounded-[6px] border border-lp-line bg-lp-surface">
+          <div className="mt-5 overflow-x-auto rounded-[6px] border border-lp-line bg-lp-surface">
             <table className="w-full min-w-[1080px]">
               <thead>
                 <tr className="bg-lp-head text-left text-[12px] text-lp-ink">
