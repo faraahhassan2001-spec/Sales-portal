@@ -7,6 +7,7 @@ import {
   Sun, Moon, type LucideIcon,
 } from 'lucide-react';
 import { FormSection, SectionTabs } from '../form-section';
+import { Toolbar } from '../toolbar';
 import type { Announcement, AnnType, Lang } from './types';
 import {
   validate, resolveAudience, recipientsOf, interruption, approvalReasons, highImpact, effectiveStatus, windowOf, fmt, fmtTime,
@@ -318,6 +319,13 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
 
   return (
     <div className="lp-scope flex h-full min-h-0 flex-col bg-lp-canvas text-lp-ink">
+      <Toolbar className="relative z-30">
+        <div className="flex-1" />
+        <button type="button" onClick={onClose} className="sp-btn sp-btn-secondary">Discard</button>
+        {isLive
+          ? <button type="button" disabled={!dirty} onClick={() => setImpactOpen(true)} className="sp-btn sp-btn-primary disabled:pointer-events-none disabled:opacity-50">Save changes</button>
+          : <button type="button" disabled={!role.can.publish} onClick={requestPublish} className="sp-btn sp-btn-primary disabled:pointer-events-none disabled:opacity-50">{publishLabel}</button>}
+      </Toolbar>
       <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_330px] 2xl:grid-cols-[minmax(0,1fr)_356px]">
         {/* form: tab strip + numbered sections, one scrolling page */}
         <div id="composer-form" onScroll={onFormScroll} className="lp-scroll min-h-0 overflow-y-auto">
