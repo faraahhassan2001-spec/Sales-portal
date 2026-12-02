@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import {
   ArrowLeft, Settings2, Type, Palette, MousePointerClick, Users, CalendarClock, SlidersHorizontal, Send, ClipboardCheck,
   CircleCheck, CircleAlert, TriangleAlert, ChevronRight, ChevronLeft, Smartphone, Eye, Bookmark, FlaskConical, ShieldAlert, Info,
-  type LucideIcon,
+  Sun, Moon, type LucideIcon,
 } from 'lucide-react';
 import { FormSection, SectionTabs } from '../form-section';
 import type { Announcement, AnnType, Lang } from './types';
@@ -249,14 +249,35 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
   const statusLabel = STATUS_META[effectiveStatus(a)].label;
   const publishLabel = needsApproval ? 'Submit for approval' : a.type !== 'password_expiry' && (a.schedule.mode === 'scheduled' || a.type === 'maintenance') ? 'Schedule' : a.type === 'password_expiry' ? 'Activate' : 'Publish';
 
+  const segBtn = (on: boolean) => `flex items-center justify-center gap-1.5 rounded-[8px] text-[12.5px] transition-colors ${on ? 'bg-lp-surface font-semibold text-lp-brand shadow-[0_1px_2px_rgba(0,11,37,0.08)]' : 'text-lp-ink-2 hover:text-lp-ink'}`;
   const previewColumn = (
-    <div className="flex flex-col gap-3">
-      <Segmented size="sm" value={surface} onChange={setSurface} ariaLabel="Surface" options={[{ value: 'inapp', label: 'In-app' }, { value: 'push', label: 'Push' }, { value: 'inbox', label: 'Inbox' }, { value: 'sms', label: 'SMS' }, { value: 'email', label: 'Email' }]} />
-      <div className="flex flex-wrap items-center gap-2">
-        <Segmented size="sm" value={lang} onChange={setLang} ariaLabel="Language" options={[{ value: 'en', label: 'EN' }, { value: 'ar', label: 'AR' }]} />
-        <Segmented size="sm" value={dark ? 'dark' : 'light'} onChange={(v) => setDark(v === 'dark')} ariaLabel="Theme" options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
+    <div className="flex flex-col gap-3 rounded-[12px] border border-lp-line bg-lp-surface p-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[15px] font-semibold text-lp-ink">Phone preview</p>
+        <div role="radiogroup" aria-label="Preview appearance" className="flex rounded-[10px] bg-lp-surface-2 p-1">
+          {([[false, Sun, 'Light'], [true, Moon, 'Dark']] as const).map(([d, I, l]) => (
+            <button key={l} type="button" role="radio" aria-checked={dark === d} onClick={() => setDark(d)} className={`${segBtn(dark === d)} h-[28px] px-2.5`}>
+              <I size={13} fill={dark === d ? 'currentColor' : 'none'} /> {l}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="flex justify-center py-1"><PhonePreview a={a} user={user} lang={lang} dark={dark} at={at} surface={surface} placement={placement} /></div>
+      <div role="tablist" aria-label="Channel" className="flex gap-0.5 rounded-[10px] bg-lp-surface-2 p-1">
+        {([['inapp', 'In-app'], ['push', 'Push'], ['inbox', 'Inbox'], ['sms', 'SMS'], ['email', 'Email']] as const).map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={surface === k} onClick={() => setSurface(k)} className={`${segBtn(surface === k)} h-[30px] min-w-0 flex-auto px-1 !text-[12px]`}>
+            <span className="truncate">{l}</span>
+          </button>
+        ))}
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[12px] text-lp-ink-3">Language</span>
+        <div role="radiogroup" aria-label="Language" className="flex rounded-[8px] bg-lp-surface-2 p-[3px]">
+          {([['en', 'EN'], ['ar', 'AR']] as const).map(([k, l]) => (
+            <button key={k} type="button" role="radio" aria-checked={lang === k} onClick={() => setLang(k)} className={`${segBtn(lang === k)} h-[24px] px-2.5 !rounded-[6px] !text-[12px]`}>{l}</button>
+          ))}
+        </div>
+      </div>
+      <div className="flex justify-center pt-1"><PhonePreview a={a} user={user} lang={lang} dark={dark} at={at} surface={surface} placement={placement} scale={0.9} /></div>
       <p className={cx('flex items-start gap-1.5 text-[11.5px] leading-snug', vis.visible ? 'text-lp-ok' : 'text-lp-ink-3')}>
         {vis.visible ? <Eye size={13} className="mt-[1px] shrink-0" /> : <Info size={13} className="mt-[1px] shrink-0" />}{fmt(at, a.schedule.timezone)} · {vis.reason}
       </p>
@@ -351,7 +372,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
         </div>
 
         {/* preview */}
-        <aside aria-label="Live preview" className="lp-scroll hidden min-h-0 overflow-y-auto border-l border-lp-line bg-lp-surface-2 px-4 py-4 lg:block">
+        <aside aria-label="Live preview" className="lp-scroll hidden min-h-0 overflow-y-auto border-l border-lp-line bg-lp-canvas px-3 py-4 lg:block">
           {previewColumn}
           <div className="mt-4">{impactPanel}</div>
         </aside>
