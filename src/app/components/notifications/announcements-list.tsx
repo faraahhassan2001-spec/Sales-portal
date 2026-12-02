@@ -206,7 +206,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
                     <td className="px-3 py-3"><ChannelIcons a={a} /></td>
                     <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
                       <MenuRoot trigger={<button aria-label={`Actions for ${a.name}`} className="inline-flex size-[30px] items-center justify-center rounded-[4px] text-lp-ink-2 hover:bg-lp-surface-3"><MoreHorizontal size={16} /></button>}>
-                        <MenuItem icon={<Pencil size={14} />} disabled={readOnly || !role.can.edit || ['cancelled', 'expired'].includes(eff)} onSelect={() => onEdit(a.id)}>Edit</MenuItem>
+                        <MenuItem icon={<Pencil size={14} />} disabled={readOnly || !role.can.edit || ['active', 'cancelled', 'expired'].includes(eff)} onSelect={() => onEdit(a.id)}>Edit</MenuItem>
                         <MenuItem icon={<Copy size={14} />} disabled={!role.can.create} onSelect={() => { const c = actions.duplicate(a.id); if (c) { toast.success('Duplicated as a draft'); onEdit(c.id); } }}>Duplicate</MenuItem>
                         <MenuItem icon={<Bookmark size={14} />} disabled={!role.can.create} onSelect={() => { actions.templateFrom(a, `${a.name} template`, `From “${a.name}”`); toast.success('Saved as template'); }}>Save as template</MenuItem>
                         {eff === 'draft' && <MenuSep />}
