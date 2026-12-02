@@ -162,9 +162,6 @@ function Performance({ a, rows, canSeePeople, onSeeAll }: { a: Announcement; row
   const hasAction = a.primaryAction.kind !== 'none';
   const actLabel = a.primaryAction.label.en || ACTION_META[a.primaryAction.kind].label;
   const started = rows.some((r) => r.state !== 'queued');
-  if (!started) {
-    return <Empty icon={<BarChart3 size={18} />} title="No delivery data yet">{a.status === 'draft' ? 'This is a draft. Publish it to start collecting results.' : a.status === 'in_review' ? 'Results start after it is approved and goes live.' : `It goes live ${windowText(a).split('→')[0].trim()}, and ${m.targeted.toLocaleString()} recipients are queued.`}</Empty>;
-  }
 
   const stats: { label: string; value: string; sub?: string; tone?: 'bad' | 'warn' | 'ok' }[] = [];
   stats.push({ label: a.type === 'password_expiry' ? 'In window' : 'Targeted', value: Math.max(0, m.targeted - m.failed).toLocaleString() }); // failures are counted separately below
@@ -182,13 +179,26 @@ function Performance({ a, rows, canSeePeople, onSeeAll }: { a: Announcement; row
   }
   stats.push({ label: 'Delivery failures', value: m.failed.toLocaleString(), tone: m.failed ? 'bad' : undefined });
 
+  // The stat row shows for every status; before delivery starts it reads as zeros with no rates.
+  const statRow = (
+    <div className="grid overflow-hidden rounded-[6px] border border-lp-line bg-lp-surface" style={{ gridTemplateColumns: `repeat(${Math.min(stats.length, 7)}, minmax(0,1fr))` }}>
+      {stats.slice(0, 7).map((st) => <Stat key={st.label} {...st} sub={started ? st.sub : undefined} />)}
+    </div>
+  );
+  if (!started) {
+    return (
+      <div className="flex flex-col gap-4">
+        {statRow}
+        <Empty icon={<BarChart3 size={18} />} title="No delivery data yet">{a.status === 'draft' ? 'This is a draft. Publish it to start collecting results.' : a.status === 'in_review' ? 'Results start after it is approved and goes live.' : `It goes live ${windowText(a).split('→')[0].trim()}, and ${m.targeted.toLocaleString()} recipients are queued.`}</Empty>
+      </div>
+    );
+  }
+
   const lineKeys = [{ k: 'views', l: 'Views', c: 'var(--lp-s1)' }, ...(isPolicy ? [{ k: 'acks', l: 'Acknowledgements', c: 'var(--lp-s2)' }] : hasAction ? [{ k: 'clicks', l: 'Button taps', c: 'var(--lp-s2)' }] : []), ...(a.behavior.dismissal === 'dismissible' ? [{ k: 'dismissals', l: 'Dismissals', c: 'var(--lp-s3)' }] : [])];
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid overflow-hidden rounded-[6px] border border-lp-line bg-lp-surface" style={{ gridTemplateColumns: `repeat(${Math.min(stats.length, 7)}, minmax(0,1fr))` }}>
-        {stats.slice(0, 7).map((st) => <Stat key={st.label} {...st} />)}
-      </div>
+      {statRow}
       {a.type === 'new_feature' && <Note tone="info" icon={<Info size={14} />}>“Tapped” counts button taps. Whether people actually used {linkLabel(a.feature.linkType)} needs a feature-used event from the app (backend prerequisite).</Note>}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
