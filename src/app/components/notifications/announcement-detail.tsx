@@ -27,6 +27,7 @@ export function AnnouncementDetail({ id, onBack, onEdit, onOpen }: { id: string;
   const role = currentRole(s);
   const a = s.announcements.find((x) => x.id === id);
   const [tab, setTab] = useState<Tab>('performance');
+  const [recState, setRecState] = useState<RecState | 'all'>('all');
   const [modal, setModal] = useState<null | 'pause' | 'resume' | 'cancel' | 'template' | 'reject' | 'approve'>(null);
   const [note, setNote] = useState('');
   const rows = useMemo(() => (a ? simulate(a, role) : []), [a, role]);
@@ -99,15 +100,15 @@ export function AnnouncementDetail({ id, onBack, onEdit, onOpen }: { id: string;
 
         <div role="tablist" className="mt-5 flex gap-1 border-b border-lp-line">
           {([['performance', 'Performance'], ['recipients', `Recipients · ${m.targeted.toLocaleString()}`], ['config', 'Configuration']] as [Tab, string][]).map(([k, l]) => (
-            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+            <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setRecState('all'); setTab(k); }}
               className={cx('-mb-px border-b-2 px-3 py-2.5 text-[13px] transition-colors', tab === k ? 'border-lp-brand font-semibold text-lp-brand' : 'border-transparent text-lp-ink-2 hover:text-lp-ink')}>{l}</button>
           ))}
           <span className="ms-auto self-center"><SimTag /></span>
         </div>
 
         <div className="py-5">
-          {tab === 'performance' && <Performance a={a} rows={rows} />}
-          {tab === 'recipients' && (role.can.recipients ? <Recipients a={a} rows={rows} onExport={role.can.export ? exportRecipients : undefined} /> : <Empty icon={<Lock size={18} />} title="Recipient details are restricted">Your role can see totals but not individual recipients.</Empty>)}
+          {tab === 'performance' && <Performance a={a} rows={rows} canSeePeople={role.can.recipients} onSeeAll={(st) => { setRecState(st); setTab('recipients'); }} />}
+          {tab === 'recipients' && (role.can.recipients ? <Recipients key={recState} initialState={recState} a={a} rows={rows} onExport={role.can.export ? exportRecipients : undefined} /> : <Empty icon={<Lock size={18} />} title="Recipient details are restricted">Your role can see totals but not individual recipients.</Empty>)}
           {tab === 'config' && <Config a={a} />}
           {tab === 'log' && <DeliveryLog a={a} rows={rows} />}
           {tab === 'activity' && <Activity a={a} />}
@@ -154,11 +155,9 @@ function Stat({ label, value, sub, tone }: { label: string; value: string; sub?:
   );
 }
 
-function Performance({ a, rows }: { a: Announcement; rows: RecRow[] }) {
+function Performance({ a, rows, canSeePeople, onSeeAll }: { a: Announcement; rows: RecRow[]; canSeePeople: boolean; onSeeAll: (s: RecState) => void }) {
   const m = metrics(rows);
   const data = series(rows, a);
-  const [dim, setDim] = useState<'channel' | 'region' | 'platform' | 'hierarchyType' | 'opco'>('channel');
-  const bd = breakdown(rows, dim);
   const isPolicy = a.type === 'policy' && a.policy.requiresAck;
   const hasAction = a.primaryAction.kind !== 'none';
   const actLabel = a.primaryAction.label.en || ACTION_META[a.primaryAction.kind].label;
@@ -216,32 +215,14 @@ function Performance({ a, rows }: { a: Announcement; rows: RecRow[] }) {
         </Panel>
       </div>
 
-      <Panel title="Where it lands" description={isPolicy ? 'Acknowledgement rate by segment.' : 'View rate by segment.'}
-        actions={<Segmented size="sm" value={dim} onChange={setDim} ariaLabel="Breakdown" options={[{ value: 'channel', label: 'Channel' }, { value: 'region', label: 'Region' }, { value: 'platform', label: 'Platform' }, { value: 'hierarchyType', label: 'Hierarchy' }, { value: 'opco', label: 'OpCo' }]} />}>
-        <table className="w-full text-[12.5px]">
-          <thead><tr className="text-left text-[11.5px] text-lp-ink-3"><th className="pb-2 font-medium">Segment</th><th className="pb-2 text-right font-medium">Recipients</th><th className="w-[45%] pb-2 pl-6 font-medium">{isPolicy ? 'Acknowledged' : 'Viewed'}</th><th className="pb-2 text-right font-medium">{isPolicy ? 'Acknowledged' : hasAction ? 'Click-through' : 'Views'}</th></tr></thead>
-          <tbody>
-            {bd.map((r) => {
-              const rate = r.targeted ? (isPolicy ? r.acks : r.views) / r.targeted : 0;
-              return (
-                <tr key={r.key} className="border-t border-lp-line">
-                  <td className="py-2 font-medium text-lp-ink">{r.key === 'ios' ? 'iOS' : r.key.charAt(0).toUpperCase() + r.key.slice(1)}</td>
-                  <td className="py-2 text-right tabular-nums text-lp-ink-2">{r.targeted.toLocaleString()}</td>
-                  <td className="py-2 pl-6"><Tip label={`${pct(rate)} of ${r.targeted.toLocaleString()}`}><div className="flex items-center gap-2"><div className="h-[8px] flex-1 overflow-hidden rounded-[3px] bg-lp-surface-3"><div className="h-full rounded-[3px] bg-lp-brand" style={{ width: `${rate * 100}%` }} /></div><span className="w-[38px] text-right tabular-nums text-lp-ink">{pct(rate)}</span></div></Tip></td>
-                  <td className="py-2 text-right tabular-nums text-lp-ink-2">{isPolicy ? r.acks.toLocaleString() : hasAction ? (r.views ? pct(r.clicks / r.views) : '—') : r.views.toLocaleString()}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </Panel>
+      <FollowUp rows={rows} isPolicy={isPolicy} canSeePeople={canSeePeople} onSeeAll={onSeeAll} />
     </div>
   );
 }
 
 // ---------------- Recipients ----------------
-function Recipients({ a, rows, onExport }: { a: Announcement; rows: RecRow[]; onExport?: (r: RecRow[]) => void }) {
-  const [state, setState] = useState<RecState | 'all'>('all');
+function Recipients({ a, rows, onExport, initialState = 'all' }: { a: Announcement; rows: RecRow[]; onExport?: (r: RecRow[]) => void; initialState?: RecState | 'all' }) {
+  const [state, setState] = useState<RecState | 'all'>(initialState);
   const [q, setQ] = useState('');
   const [page, setPage] = useState(0);
   const counts = useMemo(() => { const c: Partial<Record<RecState, number>> = {}; rows.forEach((r) => { c[r.state] = (c[r.state] ?? 0) + 1; }); return c; }, [rows]);
@@ -474,5 +455,69 @@ function OutcomeBar({ rows, isPolicy, actLabel }: { rows: RecRow[]; isPolicy: bo
         ))}
       </ul>
     </div>
+  );
+}
+
+// ---------------- Needs follow-up ----------------
+// The people this announcement has not landed with yet, grouped by what to do
+// next, with a jump to the filtered recipient list.
+function FollowUp({ rows, isPolicy, canSeePeople, onSeeAll }: { rows: RecRow[]; isPolicy: boolean; canSeePeople: boolean; onSeeAll: (s: RecState) => void }) {
+  const groups: { state: RecState; title: string; hint: string; tone: 'bad' | 'warn' | 'mute' }[] = isPolicy
+    ? [
+        { state: 'overdue', title: 'Overdue', hint: 'Past the deadline without acknowledging. Follow up directly.', tone: 'bad' },
+        { state: 'pending_not_opened', title: 'Not opened', hint: 'Have not opened the policy yet.', tone: 'warn' },
+        { state: 'pending_seen', title: 'Seen, not acknowledged', hint: 'Opened it but have not confirmed.', tone: 'warn' },
+        { state: 'failed', title: 'Delivery failed', hint: 'Could not be reached. It shows when they next open the app.', tone: 'bad' },
+      ]
+    : [
+        { state: 'not_opened', title: 'Not opened yet', hint: 'Received it but have not seen it in the app.', tone: 'mute' },
+        { state: 'failed', title: 'Delivery failed', hint: 'Could not be reached. It shows when they next open the app.', tone: 'bad' },
+      ];
+  const filled = groups.map((g) => ({ ...g, people: rows.filter((r) => r.state === g.state) })).filter((g) => g.people.length > 0);
+  const total = filled.reduce((n, g) => n + g.people.length, 0);
+
+  return (
+    <Panel title="Needs follow-up" description={total ? `${total.toLocaleString()} of ${rows.length.toLocaleString()} recipients have not been reached or have not responded yet.` : 'Everyone it was sent to has been reached.'}>
+      {total === 0 ? (
+        <p className="py-6 text-center text-[12.5px] text-lp-ink-3">Nothing to follow up on.</p>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2">
+          {filled.map((g) => {
+            const reasons = g.state === 'failed'
+              ? Object.entries(g.people.reduce<Record<string, number>>((acc, r) => { const k = r.failReason ?? 'Unknown'; acc[k] = (acc[k] ?? 0) + 1; return acc; }, {}))
+              : [];
+            return (
+              <div key={g.state} className="flex flex-col rounded-[6px] border border-lp-line p-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className={cx('text-[13px] font-semibold', g.tone === 'bad' ? 'text-lp-bad' : 'text-lp-ink')}>{g.title}</span>
+                  <b className="text-[18px] font-semibold tabular-nums text-lp-ink">{g.people.length.toLocaleString()}</b>
+                </div>
+                <p className="mt-0.5 text-[11.5px] text-lp-ink-3">{g.hint}</p>
+                {reasons.length > 0 && (
+                  <ul className="mt-2 flex flex-col gap-0.5 text-[12px] text-lp-ink-2">
+                    {reasons.map(([why, n]) => <li key={why} className="flex justify-between gap-2"><span className="truncate">{why}</span><span className="tabular-nums">{n}</span></li>)}
+                  </ul>
+                )}
+                {canSeePeople && (
+                  <>
+                    <ul className="mt-2 flex flex-col border-t border-lp-line pt-2 text-[12px]">
+                      {g.people.slice(0, 3).map((r) => (
+                        <li key={r.user.id} className="flex items-center justify-between gap-2 py-0.5">
+                          <span className="truncate text-lp-ink">{r.user.name}</span>
+                          <span className="shrink-0 tabular-nums text-lp-ink-3">{r.user.msisdn}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <button onClick={() => onSeeAll(g.state)} className="mt-2 self-start text-[12px] font-medium text-lp-brand hover:underline">
+                      {g.people.length > 3 ? `See all ${g.people.length.toLocaleString()}` : 'Open in Recipients'} →
+                    </button>
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </Panel>
   );
 }
