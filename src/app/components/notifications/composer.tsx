@@ -37,7 +37,6 @@ const SECTIONS: { key: SecKey; label: string; Icon: LucideIcon; description?: st
   { key: 'actions', label: 'Button', Icon: MousePointerClick, description: 'What opens when users tap the card’s button: details in a bottom sheet, details on a new page, or a direct link.' },
   { key: 'behavior', label: 'Interaction & display', Icon: SlidersHorizontal },
   { key: 'audience', label: 'Audience', Icon: Users, description: 'Who receives it.' },
-  { key: 'review', label: 'Review & publish', Icon: ClipboardCheck },
 ];
 /** Section that shows a validation issue or an Edit link. Channel (delivery) settings live under Interaction & display. */
 const sectionOf = (s: Step, maintenance: boolean): SecKey =>
@@ -288,7 +287,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
         <Kv k="Window">{windowText(a)}</Kv>
         <Kv k="Approval">{s.settings.approvalEnabled ? (approvals.length ? (role.can.approve ? 'Not needed (you approve)' : 'Required') : 'Not needed') : 'Workflow off'}</Kv>
       </div>
-      <button onClick={() => go('review')} className={cx('mt-3 flex w-full items-center gap-2 rounded-[5px] px-3 py-2 text-left text-[12px]', errors.length ? 'bg-lp-bad-soft text-lp-bad' : 'bg-lp-ok-soft text-lp-ok')}>
+      <button onClick={() => { if (errors.length) { setShowAll(true); go(firstErrorStep(issues)!); } else { const fm = document.getElementById('composer-form'); fm?.scrollTo({ top: fm.scrollHeight, behavior: 'smooth' }); } }} className={cx('mt-3 flex w-full items-center gap-2 rounded-[5px] px-3 py-2 text-left text-[12px]', errors.length ? 'bg-lp-bad-soft text-lp-bad' : 'bg-lp-ok-soft text-lp-ok')}>
         {errors.length ? <CircleAlert size={14} /> : <CircleCheck size={14} />}
         <span className="flex-1">{errors.length ? `${errors.length} to fix before publishing` : 'Ready to publish'}{issues.filter((i) => i.severity === 'warning').length ? ` · ${issues.filter((i) => i.severity === 'warning').length} warnings` : ''}</span>
         <ChevronRight size={14} />
@@ -338,7 +337,6 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
                   {sct.key === 'actions' && <ActionsStep a={a} set={set} locked={locked} goContent={() => go('content')} />}
                   {sct.key === 'behavior' && <BehaviorStep a={a} set={set} locked={locked} />}
                   {sct.key === 'audience' && <AudienceEditor audience={a.audience} onChange={(aud) => set((x) => ({ ...x, audience: aud }))} role={role} type={a.type} result={audRes} />}
-                  {sct.key === 'review' && <ReviewStep a={a} issues={issues} go={go} recipients={audRes.users.length} inWindow={inWindow} approvals={approvals} needsApproval={needsApproval} canApprove={role.can.approve} approvalOn={s.settings.approvalEnabled} onRecipients={() => setRecipientsOpen(true)} />}
                 </FormSection>
               );
             })}
