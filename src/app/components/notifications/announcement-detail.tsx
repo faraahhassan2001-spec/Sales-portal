@@ -164,19 +164,11 @@ function Performance({ a, rows, canSeePeople, onSeeAll }: { a: Announcement; row
   const started = rows.some((r) => r.state !== 'queued');
 
   const stats: { label: string; value: string; sub?: string; tone?: 'bad' | 'warn' | 'ok' }[] = [];
-  stats.push({ label: a.type === 'password_expiry' ? 'In window' : 'Targeted', value: Math.max(0, m.targeted - m.failed).toLocaleString() }); // failures are counted separately below
-  if (isPolicy) {
-    stats.push({ label: 'Acknowledged', value: m.acknowledged.toLocaleString(), sub: `${pct(m.ackRate)} acknowledgement rate`, tone: 'ok' });
-    stats.push({ label: 'Pending · seen', value: m.pendingSeen.toLocaleString(), tone: 'warn' });
-    stats.push({ label: 'Pending · not opened', value: m.pendingNotOpened.toLocaleString(), tone: 'warn' });
-    stats.push({ label: 'Overdue', value: m.overdue.toLocaleString(), tone: m.overdue ? 'bad' : undefined });
-  } else {
-    stats.push({ label: 'Unique views', value: m.views.toLocaleString(), sub: `${pct(m.viewRate)} view rate` });
-    stats.push({ label: 'Unread', value: m.unread.toLocaleString() });
-    if (hasAction) stats.push({ label: `Tapped “${actLabel}”`, value: m.clicks.toLocaleString(), sub: `${pct(m.ctr)} click-through` });
-    if (a.type === 'new_feature' || a.type === 'password_expiry' || a.behavior.clearOnTap) stats.push({ label: a.type === 'password_expiry' ? 'Changed password' : 'Cleared after action', value: m.cleared.toLocaleString() });
-    if (a.behavior.dismissal === 'dismissible') stats.push({ label: 'Dismissed', value: m.dismissed.toLocaleString() });
-  }
+  // Same five stats for every announcement type, so rows read alike across the list.
+  stats.push({ label: 'Targeted', value: Math.max(0, m.targeted - m.failed).toLocaleString() }); // failures are counted separately below
+  stats.push({ label: 'Unique views', value: m.views.toLocaleString(), sub: `${pct(m.viewRate)} view rate` });
+  stats.push({ label: 'Unread', value: m.unread.toLocaleString() });
+  stats.push({ label: 'Dismissed', value: m.dismissed.toLocaleString() });
   stats.push({ label: 'Delivery failures', value: m.failed.toLocaleString(), tone: m.failed ? 'bad' : undefined });
 
   // The stat row shows for every status; before delivery starts it reads as zeros with no rates.
