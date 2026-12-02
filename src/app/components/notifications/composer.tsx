@@ -180,13 +180,13 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
     for (const sct of sections) { const el = sectionRefs.current[sct.key]; if (el && el.getBoundingClientRect().top <= top) cur = sct.key; }
     if (cur !== active) setActive(cur);
   }
-  const statusFor = (k: SecKey) => {
+  const statusFor = (k: SecKey, withOk = true) => {
     if (k === 'review' || !(showAll || touched.has(k))) return null;
     const list = bySection[k] ?? [];
     const e = list.filter((i) => i.severity === 'error').length;
     if (e) return <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-lp-bad px-1 text-[10px] font-bold text-white">{e}</span>;
     if (list.length) return <TriangleAlert size={14} className="text-lp-warn" />;
-    return <CircleCheck size={14} className="text-lp-ok" />;
+    return withOk && <CircleCheck size={14} className="text-lp-ok" />;
   };
 
   function applyType(t: AnnType) {
@@ -329,7 +329,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
         {/* form: tab strip + numbered sections, one scrolling page */}
         <div id="composer-form" onScroll={onFormScroll} className="lp-scroll min-h-0 overflow-y-auto">
           <div ref={tabsRef} className="sticky top-0 z-20 bg-lp-canvas px-5 pb-3 pt-5 lg:px-8">
-            <SectionTabs className="mx-auto max-w-[920px]" items={sections.map((x) => ({ key: x.key, label: x.label, Icon: x.Icon, status: statusFor(x.key) }))} active={active} onSelect={go} />
+            <SectionTabs className="mx-auto max-w-[920px]" items={sections.map((x) => ({ key: x.key, label: x.label, Icon: x.Icon, status: statusFor(x.key, false) }))} active={active} onSelect={go} />
           </div>
           <div className="mx-auto flex max-w-[920px] flex-col gap-4 px-5 pb-6 lg:px-8 lg:pb-8 lg:pt-1" style={{ boxSizing: 'content-box' }}>
             {sections.map((sct, i) => {
