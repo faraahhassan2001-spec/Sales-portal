@@ -20,7 +20,7 @@ export function SectionTabs<K extends string>({ items, active, onSelect, classNa
           type="button"
           onClick={() => onSelect(key)}
           aria-current={active === key ? 'true' : undefined}
-          className={`flex h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[6px] px-3.5 text-[14px] transition-colors ${active === key ? 'bg-lp-brand-soft font-medium text-lp-brand' : 'text-lp-ink-2 hover:bg-lp-surface-2 hover:text-lp-ink'}`}
+          className={`flex h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[6px] px-3.5 text-[14px] transition-colors ${active === key ? 'bg-lp-brand-soft font-medium text-lp-brand' : 'text-lp-ink-2 hover:bg-lp-brand-tint hover:text-lp-ink'}`}
         >
           <Icon size={16} />
           {label}
