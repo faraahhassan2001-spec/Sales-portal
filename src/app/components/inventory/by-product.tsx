@@ -355,12 +355,6 @@ function Holders({ scope, pool, productId, s, set, onViewMember, loading }: { sc
                 })}
               </tbody>
             </table>
-            {s.member && (
-              <div className="sticky bottom-0 mt-2 flex items-center justify-between gap-3 rounded-[6px] border border-lp-line bg-lp-surface px-3 py-2 shadow-[var(--lp-shadow)]">
-                <span className="min-w-0 truncate text-[12.5px] text-lp-ink"><b className="font-semibold">{node(s.member).name}</b> <span className="text-lp-ink-3">· {node(s.member).code}</span></span>
-                <Button size="sm" variant="primary" icon={<ArrowRight size={13} />} onClick={() => onViewMember(s.member!)}>View member stock</Button>
-              </div>
-            )}
           </div>
         )}
       </div>
