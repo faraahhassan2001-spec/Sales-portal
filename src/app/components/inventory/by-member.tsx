@@ -1,5 +1,5 @@
 // By Member: "What stock does this member, or their hierarchy, hold?"
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, PackageSearch, RotateCcw, Search, Users } from 'lucide-react';
 import { Button, Check, Empty, Segmented, Select, Tip, cx } from '../notifications/ui';
 import {
@@ -74,6 +74,8 @@ export function ByMember({ scope, s, set, onViewHolders, loading }: { scope: Sco
     if (first !== s.selected) set({ selected: first, mode: null });
   }, [sections, scope, s.selected, loading]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const [collapsed, setCollapsed] = useState<string[]>([]);
+  const toggleSection = (key: string) => setCollapsed((c) => (c.includes(key) ? c.filter((k) => k !== key) : [...c, key]));
   const select = (id: string) => set({ selected: id, mode: null });
   const applied = memberFiltersApplied(s);
   const reset = () => set({ q: '', channel: '', level: '', onlyHolding: false, expanded: null });
@@ -115,16 +117,22 @@ export function ByMember({ scope, s, set, onViewHolders, loading }: { scope: Sco
               <div key={i} className="flex items-center justify-between border-b border-lp-line px-4 py-3"><span className="h-3.5 w-1/2 animate-pulse rounded bg-lp-surface-3" /><span className="h-3.5 w-10 animate-pulse rounded bg-lp-surface-3" /></div>
             )) : sections.length === 0 ? (
               <Empty icon={<Search size={18} />} title="No matching members" action={applied > 0 ? <Button onClick={reset}>Clear filters</Button> : undefined}>Try a different name, code or filter.</Empty>
-            ) : sections.map((sec) => (
-              <div key={sec.key} role="group" aria-label={sec.group ? `${node(sec.channel).name}, ${node(sec.group).name}` : node(sec.channel).name}>
-                <div className="sticky top-0 z-[1] flex items-center justify-between gap-2 border-b border-lp-line bg-lp-surface-2 px-4 py-1.5">
-                  <span className="min-w-0 truncate text-[11.5px] font-semibold text-lp-ink-2">
-                    {node(sec.channel).name}{sec.group && <><span className="px-1 font-normal text-lp-ink-3">·</span>{node(sec.group).name}</>}
-                    <span className="ml-1.5 font-normal tabular-nums text-lp-ink-3">{sec.items.length}</span>
+            ) : sections.map((sec) => {
+              const label = sec.group ? `${node(sec.channel).name}, ${node(sec.group).name}` : node(sec.channel).name;
+              // A search always shows its matches, even inside a collapsed section.
+              const open = !!s.q.trim() || !collapsed.includes(sec.key);
+              return (
+              <div key={sec.key} role="group" aria-label={label}>
+                <button type="button" aria-expanded={open} onClick={() => toggleSection(sec.key)}
+                  className="sticky top-0 z-[1] flex w-full items-center justify-between gap-2 border-b border-lp-line bg-lp-surface-2 py-1.5 pl-2.5 pr-4 text-left transition-colors hover:bg-lp-surface-3">
+                  <span className="flex min-w-0 items-center gap-1 text-[11.5px] font-semibold text-lp-ink-2">
+                    <ChevronRight size={14} aria-hidden className={cx('shrink-0 text-lp-ink-3 transition-transform duration-150', open && 'rotate-90')} />
+                    <span className="truncate">{node(sec.channel).name}{sec.group && <><span className="px-1 font-normal text-lp-ink-3">·</span>{node(sec.group).name}</>}</span>
+                    <span className="ml-0.5 font-normal tabular-nums text-lp-ink-3">{sec.items.length}</span>
                   </span>
                   <span className="shrink-0 text-[11.5px] font-semibold tabular-nums text-lp-ink-2">{fmt(sec.onHand)}</span>
-                </div>
-                {sec.items.map((m) => {
+                </button>
+                {open && sec.items.map((m) => {
                   const n = node(m.id);
                   const on = s.selected === m.id;
                   return (
@@ -144,7 +152,8 @@ export function ByMember({ scope, s, set, onViewHolders, loading }: { scope: Sco
                   );
                 })}
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
 
