@@ -129,10 +129,10 @@ export function StockAtAGlance() {
           <div className="flex flex-col gap-5">
             {/* summary */}
             <section aria-label="Summary" className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
-              <Stat icon={<PackageCheck size={16} />} label="Products in stock" value={fmt(sum.productsInStock)} hint="Products with On hand above zero" loading={loading} />
-              <Stat icon={<Boxes size={16} />} label="On hand" value={fmt(sum.onHand)} hint={METRIC_TIPS.onHand} loading={loading} brand />
-              <Stat icon={<Layers size={16} />} label="Consumed" value={fmt(sum.consumed)} hint={METRIC_TIPS.consumed} loading={loading} />
-              <Stat icon={<Users size={16} />} label="Members holding stock" value={<>{fmt(sum.holding)}<span className="ml-1.5 text-[14px] font-normal text-lp-ink-3">of {fmt(sum.members)}</span></>} hint="Members with at least one product on hand, out of the members in this scope" loading={loading} />
+              <Stat tone="ok" icon={<PackageCheck size={16} />} label="Products in stock" value={fmt(sum.productsInStock)} hint="Products with On hand above zero" loading={loading} />
+              <Stat tone="brand" icon={<Boxes size={16} />} label="On hand" value={fmt(sum.onHand)} hint={METRIC_TIPS.onHand} loading={loading} brand />
+              <Stat tone="warn" icon={<Layers size={16} />} label="Consumed" value={fmt(sum.consumed)} hint={METRIC_TIPS.consumed} loading={loading} />
+              <Stat tone="violet" icon={<Users size={16} />} label="Members holding stock" value={<>{fmt(sum.holding)}<span className="ml-1.5 text-[14px] font-normal text-lp-ink-3">of {fmt(sum.members)}</span></>} hint="Members with at least one product on hand, out of the members in this scope" loading={loading} />
             </section>
 
             {!loading && noStock ? (
@@ -173,11 +173,18 @@ const matches = (n: { name: string; code: string }, q: string) => {
   return n.name.toLowerCase().includes(t) || n.code.toLowerCase().includes(t);
 };
 
-function Stat({ icon, label, value, hint, loading, brand }: { icon: React.ReactNode; label: string; value: React.ReactNode; hint: string; loading: boolean; brand?: boolean }) {
+const ICON_TONE = {
+  ok: 'bg-lp-ok-soft text-lp-ok',
+  brand: 'bg-lp-brand text-white',
+  warn: 'bg-lp-warn-soft text-lp-warn',
+  violet: 'bg-lp-violet-soft text-lp-violet',
+} as const;
+
+function Stat({ icon, label, value, hint, loading, brand, tone }: { icon: React.ReactNode; label: string; value: React.ReactNode; hint: string; loading: boolean; brand?: boolean; tone: keyof typeof ICON_TONE }) {
   return (
     <div className="flex min-w-0 flex-col gap-2 rounded-[8px] border border-lp-line bg-lp-surface px-4 py-3.5">
       <span className="flex items-center gap-2 text-[12.5px] text-lp-ink-2">
-        <span className={cx('flex size-7 items-center justify-center rounded-[6px]', brand ? 'bg-lp-brand text-white' : 'bg-lp-brand-tint text-lp-brand')}>{icon}</span>
+        <span className={cx('flex size-7 items-center justify-center rounded-[6px]', ICON_TONE[tone])}>{icon}</span>
         <Tip label={hint}><span className="cursor-help truncate">{label}</span></Tip>
       </span>
       {loading
