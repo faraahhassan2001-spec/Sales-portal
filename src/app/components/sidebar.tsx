@@ -17,7 +17,8 @@ import {
   Palette,
   Bell,
   Search,
-  PanelLeft
+  PanelLeft,
+  Boxes
 } from 'lucide-react';
 import logo from 'figma:asset/7a47870d2a1694273f16e4200d2c98592ab1c763.png';
 
@@ -53,7 +54,12 @@ const initialNavItems = [
     ]
   },
   { icon: ShoppingCart, label: 'Orders Management' },
-  { 
+  {
+    icon: Boxes,
+    label: 'Inventory Management',
+    subItems: ['Stock at a Glance']
+  },
+  {
     icon: UserCircle, 
     label: 'Sales Team',
     subItems: ['Profile']

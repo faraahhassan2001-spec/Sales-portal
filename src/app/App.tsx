@@ -19,6 +19,7 @@ import { OnboardingRejectionReport } from './components/onboarding-rejection-rep
 import { ComponentStates } from './components/component-states';
 import { NotificationsModule, NOTIFICATION_PAGES, NOTIFICATION_DESCRIPTIONS } from './components/notifications/notifications-module';
 import { AppToaster } from './components/app-toaster';
+import { StockAtAGlance } from './components/inventory/stock-at-a-glance';
 
 export default function App() {
   const [currentSubItem, setCurrentSubItem] = useState('Dashboard');
@@ -58,6 +59,10 @@ export default function App() {
 
     if ((NOTIFICATION_PAGES as readonly string[]).includes(currentSubItem)) {
       return <NotificationsModule page={currentSubItem} onNavigate={handleSubItemClick} onCrumbs={setNotifCrumbs} />;
+    }
+
+    if (currentSubItem === 'Stock at a Glance') {
+      return <StockAtAGlance />;
     }
 
     if (currentSubItem === 'Component States') {
@@ -170,7 +175,7 @@ export default function App() {
           <Header 
             title={selectedCycle ? 'Cycle Run Details' : (currentSubItem === 'Excluded Members' ? 'Excluded Members' : (currentSubItem === 'Cycle Runs' ? 'Cycles Run' : currentSubItem))} 
             crumbs={notifCrumbs ?? undefined}
-            description={currentSubItem === 'Excluded Members' ? 'Overview of all members excluded across different calculation cycles.' : NOTIFICATION_DESCRIPTIONS[currentSubItem]}
+            description={currentSubItem === 'Excluded Members' ? 'Overview of all members excluded across different calculation cycles.' : currentSubItem === 'Stock at a Glance' ? 'Monitor stock availability and distribution across products and members.' : NOTIFICATION_DESCRIPTIONS[currentSubItem]}
           />
         )}
         <main className="flex-1 overflow-hidden">
