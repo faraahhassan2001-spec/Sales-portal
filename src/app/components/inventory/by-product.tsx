@@ -107,13 +107,6 @@ export function ByProduct({ scope, s, set, onViewMember, loading }: { scope: Sco
         <section aria-label="Products" className="flex max-h-[420px] min-h-0 flex-col overflow-hidden rounded-[8px] border border-lp-line bg-lp-surface @4xl:max-h-[calc(100vh-150px)]">
           <header className="flex flex-wrap items-center justify-between gap-2 border-b border-lp-line px-4 py-3">
             <h2 className="flex items-baseline gap-2 text-[14px] font-semibold text-lp-ink">Products <span className="text-[12px] font-normal tabular-nums text-lp-ink-3">{loading ? '…' : products.length}</span></h2>
-            <Select aria-label="Sort products" value={s.sort} onChange={(e) => set({ sort: e.target.value as ProductSort })} className="h-[30px] w-auto py-0 pl-2.5 text-[12px]">
-              <option value="onhand-desc">On hand: highest first</option>
-              <option value="onhand-asc">On hand: lowest first</option>
-              <option value="consumed-desc">Consumed: highest first</option>
-              <option value="name-asc">Name: A–Z</option>
-              <option value="name-desc">Name: Z–A</option>
-            </Select>
           </header>
           <div className="flex items-center justify-between border-b border-lp-line bg-lp-surface-2 px-4 py-1.5"><Legend /><span className="text-[11px] text-lp-ink-3">On hand · Consumed</span></div>
           <ul className="lp-scroll min-h-0 flex-1 overflow-y-auto" role="listbox" aria-label="Products">
