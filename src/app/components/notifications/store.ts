@@ -7,6 +7,7 @@ import type {
 } from './types';
 import { seedState, uid } from './seed';
 import { ROLES_ADMIN, STATUS_META } from './catalog';
+import { effectiveStatus } from './engine';
 
 const KEY = 'lp.notifications.v1';
 const VERSION = 1;
@@ -130,8 +131,9 @@ export const actions = {
   },
 
   remove(id: string) {
-    const a = state.announcements.find((x) => x.id === id); if (!a || a.status !== 'draft') return;
-    set({ ...state, announcements: state.announcements.filter((x) => x.id !== id), audit: [audit('Deleted draft', a), ...state.audit] });
+    const a = state.announcements.find((x) => x.id === id); // Only drafts and scheduled announcements (not yet seen by anyone) can be deleted.
+    if (!a) return; const eff = effectiveStatus(a); if (eff !== 'draft' && eff !== 'scheduled') return;
+    set({ ...state, announcements: state.announcements.filter((x) => x.id !== id), audit: [audit(eff === 'draft' ? 'Deleted draft' : 'Deleted scheduled announcement', a), ...state.audit] });
   },
 
   saveTemplate(t: NotificationTemplate) {

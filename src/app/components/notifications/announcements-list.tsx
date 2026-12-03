@@ -208,10 +208,9 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
                     <td className="px-3 py-3"><ChannelIcons a={a} /></td>
                     <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
                       <MenuRoot trigger={<button aria-label={`Actions for ${a.name}`} className="inline-flex size-[30px] items-center justify-center rounded-[4px] text-lp-ink-2 hover:bg-lp-surface-3"><MoreHorizontal size={16} /></button>}>
-                        {!['active', 'cancelled', 'expired'].includes(eff) && <MenuItem icon={<Pencil size={14} />} disabled={readOnly || !role.can.edit} onSelect={() => onEdit(a.id)}>Edit</MenuItem>}
-                        <MenuItem icon={<Copy size={14} />} disabled={!role.can.create} onSelect={() => { if (a.type === 'password_expiry') { const c = actions.duplicate(a.id); if (c) { toast.success('Duplicated as a draft'); onEdit(c.id); } } else setDup(a); }}>Duplicate</MenuItem>
-                        {eff === 'draft' && <MenuSep />}
-                        {eff === 'draft' && <MenuItem icon={<Trash2 size={14} />} danger disabled={readOnly || !role.can.edit} onSelect={() => setConfirm({ kind: 'delete', a })}>Delete draft</MenuItem>}
+                        {(eff === 'draft' || eff === 'scheduled') && <MenuItem icon={<Pencil size={14} />} disabled={readOnly || !role.can.edit} onSelect={() => onEdit(a.id)}>Edit</MenuItem>}
+                        {(eff === 'active' || eff === 'expired') && <MenuItem icon={<Copy size={14} />} disabled={!role.can.create} onSelect={() => { if (a.type === 'password_expiry') { const c = actions.duplicate(a.id); if (c) { toast.success('Duplicated as a draft'); onEdit(c.id); } } else setDup(a); }}>Duplicate</MenuItem>}
+                                                {(eff === 'draft' || eff === 'scheduled') && <MenuItem icon={<Trash2 size={14} />} danger disabled={readOnly || !role.can.edit} onSelect={() => setConfirm({ kind: 'delete', a })}>Delete</MenuItem>}
                       </MenuRoot>
                     </td>
                   </tr>
@@ -235,8 +234,8 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
         footer={<><Button variant="ghost" onClick={() => setConfirm(null)}>Keep it</Button><Button variant="danger" disabled={!reason.trim()} onClick={() => { actions.setStatus(confirm!.a.id, 'cancelled', reason); setConfirm(null); toast.success('Cancelled'); }}>Cancel announcement</Button></>}>
         <Field label="Reason" hint="Required. Shown in the activity log."><Textarea autoFocus rows={2} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
       </Modal>
-      <Modal open={confirm?.kind === 'delete'} onOpenChange={(v) => !v && setConfirm(null)} title={`Delete draft “${confirm?.a.name}”?`} description="The draft is removed permanently. Nobody has seen it, so no users are affected."
-        footer={<><Button variant="ghost" onClick={() => setConfirm(null)}>Keep draft</Button><Button variant="danger" onClick={() => { actions.remove(confirm!.a.id); setConfirm(null); toast.success('Draft deleted'); }}>Delete draft</Button></>}><p className="text-[12.5px] text-lp-ink-2">This can’t be undone.</p></Modal>
+      <Modal open={confirm?.kind === 'delete'} onOpenChange={(v) => !v && setConfirm(null)} title={`Delete “${confirm?.a.name}”?`} description={confirm && effectiveStatus(confirm.a, now) === 'scheduled' ? 'The scheduled announcement is removed permanently. It hasn’t started, so nobody has seen it and nothing has been sent.' : 'The draft is removed permanently. Nobody has seen it, so no users are affected.'}
+        footer={<><Button variant="ghost" onClick={() => setConfirm(null)}>Keep it</Button><Button variant="danger" onClick={() => { actions.remove(confirm!.a.id); setConfirm(null); toast.success('Deleted'); }}>Delete</Button></>}><p className="text-[12.5px] text-lp-ink-2">This can’t be undone.</p></Modal>
     </div>
   );
 }
