@@ -214,16 +214,11 @@ function MemberDetail({ scope, id, s, set, onViewHolders, loading }: { scope: Sc
   return (
     <>
       <header className="border-b border-lp-line px-5 py-4">
-        {path.length > 1 && (
-          <nav aria-label="Hierarchy path" className="mb-1.5 flex flex-wrap items-center gap-1 text-[11.5px] text-lp-ink-3">
-            {path.slice(0, -1).map((p, i, a) => <React.Fragment key={i}><span className={i === a.length - 1 ? 'text-lp-ink-2' : undefined}>{p}</span>{i < a.length - 1 && <ChevronRight size={11} aria-hidden />}</React.Fragment>)}
-          </nav>
-        )}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-[17px] font-semibold leading-tight text-lp-ink">{n.name}</h2>
             <p className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-lp-ink-2">
-              <span className="tabular-nums">{n.code}</span><span aria-hidden className="text-lp-line-strong">·</span><span>{n.level}</span>
+              <span>{n.level}</span>
               {n.wholesale && <><span aria-hidden className="text-lp-line-strong">·</span><span>{n.wholesale}</span></>}
               <span aria-hidden className="text-lp-line-strong">·</span><span>{node(n.channelId).name}</span>
             </p>
@@ -233,10 +228,6 @@ function MemberDetail({ scope, id, s, set, onViewHolders, loading }: { scope: Sc
               options={[{ value: 'own', label: 'Own' }, { value: 'team', label: 'Hierarchy' }, { value: 'total', label: 'Total' }]} />
           )}
         </div>
-        <p className="mt-2 text-[12px] text-lp-ink-3">
-          {effMode === 'own' ? METRIC_TIPS.own : effMode === 'team' ? METRIC_TIPS.team : METRIC_TIPS.total}
-          {hasTeam && effMode === 'total' && <> Own <b className="font-semibold tabular-nums text-lp-ink-2">{fmt(ownOnly.own.onHand)}</b> · Hierarchy <b className="font-semibold tabular-nums text-lp-ink-2">{fmt(ownOnly.team.onHand)}</b> on hand.</>}
-        </p>
         <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 @2xl:grid-cols-5">
           <Figure label="Added" value={fmt(sum.added)} tip={METRIC_TIPS.added} />
           <Figure label="On hand" value={fmt(sum.onHand)} tone="brand" tip={METRIC_TIPS.onHand} />
