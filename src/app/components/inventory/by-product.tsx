@@ -298,14 +298,13 @@ function Holders({ scope, pool, productId, s, set, onViewMember, loading }: { sc
             : <Empty icon={<Users size={18} />} title="No matching members" action={<Button onClick={() => set({ mq: '', level: '', breakdown: '', onlyHolding: true })}>Clear filters</Button>}>Try a different member name, code, or filter.</Empty>
         ) : (
           <div className="overflow-x-auto px-2 pb-3">
-            <table className="w-full min-w-[580px] border-separate border-spacing-0 text-[12.5px]">
+            <table className="w-full min-w-[480px] border-separate border-spacing-0 text-[12.5px]">
               <thead className="sticky top-0 z-10">
                 <tr className="bg-lp-head text-lp-ink">
                   <SortHead k="name" label="Member" sort={s.tableSort} onSort={onSort} className="rounded-l-[4px] !text-left pl-3" />
                   <SortHead k="added" label="Added" sort={s.tableSort} onSort={onSort} tip={METRIC_TIPS.added} />
                   <SortHead k="onHand" label="On hand" sort={s.tableSort} onSort={onSort} tip={s.view === 'tree' ? `${METRIC_TIPS.total} Own and hierarchy split shown below the number.` : METRIC_TIPS.own} />
                   <SortHead k="consumed" label="Consumed" sort={s.tableSort} onSort={onSort} />
-                  <SortHead k="share" label="Share of on hand" sort={s.tableSort} onSort={onSort} tip={METRIC_TIPS.share} className="!text-left" />
                   <th scope="col" className="whitespace-nowrap px-3 py-2.5 text-left font-medium">Status</th>
                   <th scope="col" className="w-[40px] rounded-r-[4px]"><span className="sr-only">Actions</span></th>
                 </tr>
@@ -340,9 +339,6 @@ function Holders({ scope, pool, productId, s, set, onViewMember, loading }: { sc
                         {showSplit && <p className="mt-0.5 whitespace-nowrap text-[11px] tabular-nums text-lp-ink-3">Own {fmt(r.own.onHand)} · Team {fmt(r.team.onHand)}</p>}
                       </td>
                       <td className="border-b border-lp-line px-3 py-2 text-right"><Num v={h.consumed} muted /></td>
-                      <td className="border-b border-lp-line px-3 py-2">
-                        <span className="flex items-center gap-2"><span className="h-[6px] w-[44px] overflow-hidden rounded-full bg-lp-surface-3"><span className="block h-full rounded-full bg-lp-brand" style={{ width: `${share * 100}%` }} /></span><span className="w-[44px] text-right tabular-nums text-lp-ink-2">{pctFmt(share)}</span></span>
-                      </td>
                       <td className="border-b border-lp-line px-3 py-2"><StockStatus onHand={h.onHand} compact /></td>
                       <td className="border-b border-lp-line px-2 py-1.5 text-right">
                         {isMember && (
