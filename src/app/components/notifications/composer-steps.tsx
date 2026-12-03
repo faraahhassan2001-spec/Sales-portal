@@ -117,7 +117,7 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
   const trigger = s.triggers.find((t) => t.id === a.password.triggerId);
   return (
     <div className="flex flex-col gap-6">
-      <Field label="Announcement type" hint="Each type brings its own business logic. You can still adjust everything after.">
+      <SubSection title="Announcement type">
         <div role="radiogroup" aria-label="Announcement type" className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
           {TYPE_ORDER.map((t) => {
             const m = TYPE_META[t]; const on = a.type === t;
@@ -134,8 +134,11 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
             );
           })}
         </div>
-      </Field>
+        <p className="mt-1.5 text-[11.5px] text-lp-ink-3">Each type brings its own business logic. You can still adjust everything after.</p>
+      </SubSection>
 
+      <SubSection title="Notification details">
+      <div className="flex flex-col gap-6">
       <div className="grid gap-4 md:grid-cols-2">
         <Field label="Notification name" hint="Only admins see this name.">
           <Input value={a.name} onChange={(e) => set((x) => ({ ...x, name: e.target.value }))} placeholder="e.g. Core billing upgrade – maintenance" />
@@ -154,6 +157,8 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
       </div>
 
       <SendVia a={a} set={set} />
+      </div>
+      </SubSection>
 
       {a.type === 'maintenance' && (
         <SubSection title="Maintenance window" description="The banner counts down to the start and removes itself at the end.">
