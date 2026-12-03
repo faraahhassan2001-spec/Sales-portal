@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
-  Plus, Search, MoreHorizontal, Pencil, Copy, Pause, Play, Ban, Trash2, Bookmark, Eye,
+  Plus, Search, MoreHorizontal, Pencil, Copy, Pause, Play, Ban, Trash2, Eye,
   Smartphone, Bell, Inbox, MessageSquare, Mail, Megaphone, RotateCcw, Lock, Radio, CalendarClock, ShieldCheck, Hourglass,
   ChevronDown, ChevronLeft, ChevronRight, Download,
 } from 'lucide-react';
@@ -208,7 +208,6 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
                       <MenuRoot trigger={<button aria-label={`Actions for ${a.name}`} className="inline-flex size-[30px] items-center justify-center rounded-[4px] text-lp-ink-2 hover:bg-lp-surface-3"><MoreHorizontal size={16} /></button>}>
                         {!['active', 'cancelled', 'expired'].includes(eff) && <MenuItem icon={<Pencil size={14} />} disabled={readOnly || !role.can.edit} onSelect={() => onEdit(a.id)}>Edit</MenuItem>}
                         <MenuItem icon={<Copy size={14} />} disabled={!role.can.create} onSelect={() => { const c = actions.duplicate(a.id); if (c) { toast.success('Duplicated as a draft'); onEdit(c.id); } }}>Duplicate</MenuItem>
-                        <MenuItem icon={<Bookmark size={14} />} disabled={!role.can.create} onSelect={() => { actions.templateFrom(a, `${a.name} template`, `From “${a.name}”`); toast.success('Saved as template'); }}>Save as template</MenuItem>
                         {eff === 'draft' && <MenuSep />}
                         {eff === 'draft' && <MenuItem icon={<Trash2 size={14} />} danger disabled={readOnly || !role.can.edit} onSelect={() => setConfirm({ kind: 'delete', a })}>Delete draft</MenuItem>}
                       </MenuRoot>
