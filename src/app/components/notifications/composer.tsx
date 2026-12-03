@@ -37,10 +37,10 @@ const SECTIONS: { key: SecKey; label: string; Icon: LucideIcon; description?: st
   { key: 'content', label: 'Content', Icon: Type, description: 'What users read. Write in English; Arabic is translated automatically.' },
   { key: 'look', label: 'Look', Icon: Palette, description: 'Style and icon of the pinned card. Presets keep it readable in light and dark mode.' },
   { key: 'actions', label: 'Button', Icon: MousePointerClick, description: 'What opens when users tap the card’s button: details in a bottom sheet, details on a new page, or a direct link.' },
-  { key: 'behavior', label: 'Interaction & display', Icon: SlidersHorizontal },
+  { key: 'behavior', label: 'Behavior', Icon: SlidersHorizontal },
   { key: 'audience', label: 'Audience', Icon: Users, description: 'Who receives it.' },
 ];
-/** Section that shows a validation issue or an Edit link. Channel (delivery) settings live under Interaction & display. */
+/** Section that shows a validation issue or an Edit link. Channel (delivery) settings live under Behavior. */
 const sectionOf = (s: Step, maintenance: boolean): SecKey =>
   s === 'delivery' ? 'behavior' : s === 'timing' && maintenance ? 'setup' : (s as SecKey);
 
@@ -558,7 +558,7 @@ function ReviewStep({ a, issues, go, recipients, inWindow, approvals, needsAppro
           <Kv k="When tapped">{tapMode}</Kv>
           {a.primaryAction.kind !== 'none' && <Kv k="Button label">{pickLang(a.primaryAction.label, 'en').text || '—'}</Kv>}
         </Section>
-        <Section title="Interaction & display" step="behavior">
+        <Section title="Behavior" step="behavior">
           <Kv k="Dismissal">{DISMISS_META[a.behavior.dismissal].label}</Kv>
           {a.type !== 'new_feature' && a.behavior.dismissal === 'dismissible' && <Kv k="After a user dismisses it">{AFTER_DISMISS_META[a.behavior.afterDismiss]}</Kv>}
           {a.type !== 'new_feature' && <Kv k="How often it shows">{FREQUENCY_META[a.behavior.frequency]}</Kv>}
