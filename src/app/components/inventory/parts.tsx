@@ -92,7 +92,7 @@ export function Skeleton({ className }: { className?: string }) {
 
 /** One labelled figure in a compact metric strip. */
 export function Figure({ label, value, tip, tone }: { label: string; value: React.ReactNode; tip?: string; tone?: 'brand' | 'muted' }) {
-  const l = <span className={cx('text-[11.5px] text-lp-ink-2', tip && 'cursor-help border-b border-dotted border-lp-line-strong')}>{label}</span>;
+  const l = <span className={cx('text-[11.5px] text-lp-ink-2', tip && 'cursor-help')}>{label}</span>;
   return (
     <div className="flex min-w-0 flex-col gap-1">
       {tip ? <Tip label={tip}>{l}</Tip> : l}
