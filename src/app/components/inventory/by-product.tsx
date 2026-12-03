@@ -30,7 +30,7 @@ export interface ProductState {
 }
 export const initialProductState: ProductState = {
   q: '', category: '', channel: '', hideZero: true, sort: 'onhand-desc', selected: null,
-  mq: '', level: '', view: 'tree', onlyHolding: true, breakdown: '', breakdownOpen: true,
+  mq: '', level: '', view: 'flat', onlyHolding: true, breakdown: '', breakdownOpen: true,
   tableSort: { key: 'onHand', dir: 'desc' }, expanded: null, member: null,
 };
 export const productFiltersApplied = (s: ProductState) => [s.q.trim(), s.category, s.channel, !s.hideZero].filter(Boolean).length;
@@ -285,11 +285,6 @@ function Holders({ scope, pool, productId, s, set, onViewMember, loading }: { sc
         {/* member filters */}
         <div className="flex flex-wrap items-center gap-2 px-5 pb-2 pt-3">
           <SearchBox value={s.mq} onChange={(mq) => set({ mq })} label="Search members" placeholder="Member name or code" className="min-w-[180px] flex-1" />
-          <Select aria-label="Level" value={s.level} onChange={(e) => set({ level: e.target.value as Level | '' })} className="w-auto min-w-[140px]">
-            <option value="">Any level</option>
-            {LEVELS.map((l) => <option key={l}>{l}</option>)}
-          </Select>
-          <Segmented ariaLabel="View" value={s.view} onChange={(view) => set({ view })} options={[{ value: 'tree', label: 'Tree' }, { value: 'flat', label: 'Flat' }]} />
           <Check checked={s.onlyHolding} onChange={(v) => set({ onlyHolding: v })} label="Only holding" />
           {memberFilters > 0 && <Button size="sm" variant="ghost" icon={<RotateCcw size={13} />} onClick={() => set({ mq: '', level: '', breakdown: '', onlyHolding: true, expanded: null })}>Reset</Button>}
         </div>
