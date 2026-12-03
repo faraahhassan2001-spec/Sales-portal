@@ -178,8 +178,8 @@ function MemberDetail({ scope, id, s, set, onViewHolders, loading }: { scope: Sc
   const trailIds = s.history ?? [];
   const prev = trailIds.length ? trailIds[trailIds.length - 1] : null;
   const hasTeam = descendants(id).some((d) => scope.visible.has(d) && node(d).kind === 'member');
-  const mode: StockMode = s.mode ?? (hasTeam ? 'total' : 'own');
-  const effMode: StockMode = hasTeam ? mode : 'own';
+  // One view: the member's own stock plus everyone below them (each unit counted once).
+  const effMode: StockMode = 'total';
   const members = useMemo(() => stockMembersUnder(scope, id, effMode), [scope, id, effMode]);
   const sum = useMemo(() => summarize(members), [members]);
   const path = trail(scope, id);
@@ -233,17 +233,13 @@ function MemberDetail({ scope, id, s, set, onViewHolders, loading }: { scope: Sc
               <span aria-hidden className="text-lp-line-strong">·</span><span>{node(n.channelId).name}</span>
             </p>
           </div>
-          {hasTeam && (
-            <Segmented ariaLabel="Stock to show" value={mode} onChange={(m) => set({ mode: m })}
-              options={[{ value: 'own', label: 'Own' }, { value: 'team', label: 'Hierarchy' }, { value: 'total', label: 'Total' }]} />
-          )}
         </div>
         <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 @2xl:grid-cols-5">
           <Figure label="Added" value={fmt(sum.added)} tip={METRIC_TIPS.added} />
           <Figure label="On hand" value={fmt(sum.onHand)} tone="brand" tip={METRIC_TIPS.onHand} />
           <Figure label="Consumed" value={fmt(sum.consumed)} tip={METRIC_TIPS.consumed} />
           <Figure label="Products in stock" value={fmt(sum.productsInStock)} />
-          {effMode !== 'own' && <Figure label="Members holding" value={<>{fmt(sum.holding)}<span className="ml-1 text-[12px] font-normal text-lp-ink-3">of {fmt(sum.members)}</span></>} />}
+          {hasTeam && <Figure label="Members holding" value={<>{fmt(sum.holding)}<span className="ml-1 text-[12px] font-normal text-lp-ink-3">of {fmt(sum.members)}</span></>} />}
         </div>
       </header>
 
@@ -285,7 +281,7 @@ function MemberDetail({ scope, id, s, set, onViewHolders, loading }: { scope: Sc
           <div className="flex flex-col gap-2 px-5 py-3">{Array.from({ length: 5 }, (_, i) => <span key={i} className="h-8 animate-pulse rounded bg-lp-surface-3" />)}</div>
         ) : products.length === 0 ? (
           sum.onHand === 0 && sum.added === 0 && productFilters === 0
-            ? <Empty icon={<PackageSearch size={18} />} title="No stock available">{effMode === 'own' && hasTeam ? 'This member holds no stock directly. Switch to Hierarchy or Total to see stock held below them.' : 'There is no stock recorded for this member in the selected scope.'}</Empty>
+            ? <Empty icon={<PackageSearch size={18} />} title="No stock available">There is no stock recorded for this member or their hierarchy in the selected scope.</Empty>
             : <Empty icon={<PackageSearch size={18} />} title="No matching products" action={productFilters > 0 ? <Button onClick={resetProducts}>Clear filters</Button> : undefined}>{productFilters > 0 ? 'Try adjusting your search or filters.' : 'All products are out of stock. Turn off “Hide zero stock” to see them.'}</Empty>
         ) : (
           <div className="overflow-x-auto px-2 pb-3">
