@@ -267,10 +267,6 @@ function MemberDetail({ scope, id, s, set, onViewHolders, loading }: { scope: Sc
         {/* product filters */}
         <div className="flex flex-wrap items-center gap-2 px-5 pb-2 pt-3">
           <SearchBox value={s.pq} onChange={(pq) => set({ pq })} label="Search products" placeholder="Product name or code" className="min-w-[180px] flex-1" />
-          <Select aria-label="Category" value={s.category} onChange={(e) => set({ category: e.target.value as Category | '' })} className="w-auto min-w-[150px]">
-            <option value="">All categories</option>
-            {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-          </Select>
           <Check checked={s.hideZero} onChange={(v) => set({ hideZero: v })} label="Hide zero stock" />
           {productFilters > 0 && <Button size="sm" variant="ghost" icon={<RotateCcw size={13} />} onClick={resetProducts}>Reset</Button>}
         </div>
