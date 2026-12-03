@@ -155,10 +155,10 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
           </Select>
         </Field>
       </div>
-
-      <SendVia a={a} set={set} />
       </div>
       </SubSection>
+
+      <SendVia a={a} set={set} />
 
       {a.type === 'maintenance' && (
         <SubSection title="Maintenance window" description="The banner counts down to the start and removes itself at the end.">
@@ -266,7 +266,8 @@ function SendVia({ a, set }: { a: Announcement; set: StepProps['set'] }) {
   });
   const count = SEND_VIA.filter((o) => isOn(o.id)).length;
   return (
-    <Field label="Send via" hint={count === 0 ? 'Choose at least one channel.' : 'Pick every channel this message goes out on. Write each channel’s text in the Channels step.'} error={count === 0 ? 'Choose at least one channel.' : undefined}>
+    <SubSection title="Send via">
+    <Field hint={count === 0 ? 'Choose at least one channel.' : 'Pick every channel this message goes out on. Write each channel’s text in the Channels step.'} error={count === 0 ? 'Choose at least one channel.' : undefined}>
       <div role="group" aria-label="Send via" className="flex flex-wrap gap-2">
         {SEND_VIA.map((o) => {
           const on = isOn(o.id);
@@ -281,6 +282,7 @@ function SendVia({ a, set }: { a: Announcement; set: StepProps['set'] }) {
         })}
       </div>
     </Field>
+    </SubSection>
   );
 }
 
