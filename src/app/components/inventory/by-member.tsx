@@ -1,6 +1,6 @@
 // By Member: "What stock does this member, or their hierarchy, hold?"
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, PackageSearch, RotateCcw, Search, Users } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronRight, PackageSearch, RotateCcw, Search, Users } from 'lucide-react';
 import { Button, Check, Empty, Segmented, Select, Tip, cx } from '../notifications/ui';
 import {
   CATEGORIES, LEVELS, PRODUCTS, HOLDINGS, NODES, node, own, split, descendants, ancestors, summarize, stockMembersUnder, trail, fmt,
@@ -26,10 +26,12 @@ export interface MemberState {
   hideZero: boolean;
   sort: { key: StockSortKey; dir: SortDir };
   breakdownOpen: boolean;
+  /** Members opened before this one via the hierarchy breakdown, for Back. */
+  history: string[];
 }
 export const initialMemberState: MemberState = {
   q: '', channel: '', level: '', view: 'tree', onlyHolding: false, selected: null, expanded: null, mode: null,
-  pq: '', category: '', hideZero: true, sort: { key: 'onHand', dir: 'desc' }, breakdownOpen: false,
+  pq: '', category: '', hideZero: true, sort: { key: 'onHand', dir: 'desc' }, breakdownOpen: false, history: [],
 };
 export const memberFiltersApplied = (s: MemberState) => [s.q.trim(), s.channel, s.level, s.onlyHolding].filter(Boolean).length;
 
@@ -71,12 +73,12 @@ export function ByMember({ scope, s, set, onViewHolders, loading }: { scope: Sco
     const valid = s.selected && scope.visible.has(s.selected) && node(s.selected).kind === 'member';
     if (valid) return;
     const first = sections[0]?.items[0]?.id ?? [...scope.visible].find((id) => node(id).kind === 'member') ?? null;
-    if (first !== s.selected) set({ selected: first, mode: null });
+    if (first !== s.selected) set({ selected: first, mode: null, history: [] });
   }, [sections, scope, s.selected, loading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const toggleSection = (key: string) => setCollapsed((c) => (c.includes(key) ? c.filter((k) => k !== key) : [...c, key]));
-  const select = (id: string) => set({ selected: id, mode: null });
+  const select = (id: string) => set({ selected: id, mode: null, history: [] });
   const applied = memberFiltersApplied(s);
   const reset = () => set({ q: '', channel: '', level: '', onlyHolding: false, expanded: null });
 
@@ -173,6 +175,8 @@ export function ByMember({ scope, s, set, onViewHolders, loading }: { scope: Sco
 // ---------------------------------------------------------------- right panel
 function MemberDetail({ scope, id, s, set, onViewHolders, loading }: { scope: Scope; id: string; s: MemberState; set: (p: Partial<MemberState>) => void; onViewHolders: (productId: string, memberId: string) => void; loading: boolean }) {
   const n = node(id);
+  const trailIds = s.history ?? [];
+  const prev = trailIds.length ? trailIds[trailIds.length - 1] : null;
   const hasTeam = descendants(id).some((d) => scope.visible.has(d) && node(d).kind === 'member');
   const mode: StockMode = s.mode ?? (hasTeam ? 'total' : 'own');
   const effMode: StockMode = hasTeam ? mode : 'own';
@@ -216,6 +220,12 @@ function MemberDetail({ scope, id, s, set, onViewHolders, loading }: { scope: Sc
       <header className="border-b border-lp-line px-5 py-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
+            {prev && (
+              <button type="button" onClick={() => set({ selected: prev, mode: null, history: trailIds.slice(0, -1) })}
+                className="mb-1.5 inline-flex items-center gap-1 rounded-[3px] text-[12px] font-medium text-lp-brand hover:underline">
+                <ArrowLeft size={13} aria-hidden />Back to {node(prev).name}
+              </button>
+            )}
             <h2 className="text-[17px] font-semibold leading-tight text-lp-ink">{n.name}</h2>
             <p className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-lp-ink-2">
               <span>{n.level}</span>
@@ -250,7 +260,7 @@ function MemberDetail({ scope, id, s, set, onViewHolders, loading }: { scope: Sc
                 <thead><tr className="text-[11.5px] text-lp-ink-2"><th className="py-1 text-left font-medium">Member</th><th className="py-1 text-right font-medium">Own</th><th className="py-1 text-right font-medium">Hierarchy</th><th className="py-1 text-right font-medium">Total on hand</th><th className="py-1 text-right font-medium">Consumed</th></tr></thead>
                 <tbody>
                   {children.map((c) => (
-                    <tr key={c.id} className="cursor-pointer hover:bg-lp-surface-2" onClick={() => set({ selected: c.id, mode: null, expanded: [...new Set([...(s.expanded ?? scope.roots), ...ancestors(c.id)])] })}>
+                    <tr key={c.id} className="cursor-pointer hover:bg-lp-surface-2" onClick={() => set({ selected: c.id, mode: null, history: [...(s.history ?? []), id], expanded: [...new Set([...(s.expanded ?? scope.roots), ...ancestors(c.id)])] })}>
                       <td className="border-t border-lp-line py-1.5 pr-2"><button type="button" className="text-left font-medium text-lp-brand hover:underline">{node(c.id).name}</button> <span className="text-[11px] text-lp-ink-3">{node(c.id).level}</span></td>
                       <td className="border-t border-lp-line py-1.5 text-right"><Num v={c.own.onHand} muted /></td>
                       <td className="border-t border-lp-line py-1.5 text-right"><Num v={c.team.onHand} muted /></td>

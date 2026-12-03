@@ -41,7 +41,7 @@ export function StockAtAGlance() {
     setScopeKey(k);
     // Selections and expansions belong to the old tree; filters stay.
     setP({ channel: '', breakdown: '', expanded: null, member: null });
-    setM({ channel: '', expanded: null, selected: null, mode: null });
+    setM({ channel: '', expanded: null, selected: null, mode: null, history: [] });
   };
   const changeRole = (r: Role) => { setRole(r); changeScope(defaultScope(r)); };
 
@@ -54,7 +54,7 @@ export function StockAtAGlance() {
     const n = node(id);
     const holds = own(scope, id).onHand > 0 || descendantHolds(id);
     setM({
-      selected: id, mode: null,
+      selected: id, mode: null, history: [],
       q: ms.q && !matches(n, ms.q) ? '' : ms.q,
       level: ms.level && n.level !== ms.level ? '' : ms.level,
       channel: ms.channel && !under(id, ms.channel) ? '' : ms.channel,
