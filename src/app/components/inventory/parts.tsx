@@ -101,6 +101,34 @@ export function Figure({ label, value, tip, tone }: { label: string; value: Reac
   );
 }
 
+/** Panel header in the portal's numbered-section style: light-blue strip, step badge, title. */
+export function PanelHead({ n, title, meta, aside, children }: { n: number; title: React.ReactNode; meta?: React.ReactNode; aside?: React.ReactNode; children?: React.ReactNode }) {
+  return (
+    <header className="shrink-0 border-b border-lp-line">
+      <div className="flex min-h-[60px] items-center gap-3 bg-[color-mix(in_srgb,var(--lp-brand-tint)_70%,var(--lp-surface))] px-5 py-2.5">
+        <span className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-lp-brand-soft text-[13px] font-semibold text-lp-brand">{n}</span>
+        <div className="min-w-0 flex-1">
+          <h2 className="flex min-w-0 items-baseline gap-2 text-[16px] font-medium leading-tight text-lp-ink">{title}</h2>
+          {meta && <p className="mt-0.5 truncate text-[12px] text-lp-ink-2">{meta}</p>}
+        </div>
+        {aside}
+      </div>
+      {children && <div className="border-t border-lp-line px-5 py-3">{children}</div>}
+    </header>
+  );
+}
+
+/** Checkbox as a bordered pill (portal "Send via" style). */
+export function CheckPill({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <label className={cx('inline-flex h-[36px] shrink-0 cursor-pointer select-none items-center gap-2 rounded-[6px] border px-3 text-[13px] transition-colors',
+      checked ? 'border-lp-brand bg-lp-brand-tint font-medium text-lp-ink' : 'border-lp-line bg-lp-surface text-lp-ink-2 hover:border-lp-line-strong')}>
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-[15px] cursor-pointer accent-[var(--lp-brand)]" />
+      {label}
+    </label>
+  );
+}
+
 export const METRIC_TIPS = {
   added: 'Stock added to the member in this scope. Transfers, returns and adjustments mean Added is not always On hand + Consumed.',
   onHand: 'Quantity available right now.',

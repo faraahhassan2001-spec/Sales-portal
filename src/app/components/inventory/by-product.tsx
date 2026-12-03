@@ -6,7 +6,7 @@ import {
   CATEGORIES, LEVELS, PRODUCTS, node, own, split, descendants, ancestors, productTotals, fmt, pctFmt,
   type Category, type Level, type Scope, type Holding,
 } from './data';
-import { Chevron, KindTag, Legend, METRIC_TIPS, Num, SearchBox, SortHead, StackBar, StockStatus, Figure, nextSort, type SortDir } from './parts';
+import { Chevron, KindTag, Legend, METRIC_TIPS, Num, SearchBox, SortHead, StackBar, StockStatus, Figure, nextSort, PanelHead, CheckPill, type SortDir } from './parts';
 
 export type ProductSort = 'onhand-desc' | 'onhand-asc' | 'consumed-desc' | 'name-asc' | 'name-desc';
 export type MemberSortKey = 'name' | 'added' | 'onHand' | 'consumed' | 'share';
@@ -98,16 +98,14 @@ export function ByProduct({ scope, s, set, onViewMember, loading }: { scope: Sco
             {choices.map((c) => <option key={c.id} value={c.id}>{c.depth ? `— ${c.label}` : c.label}</option>)}
           </Select>
         )}
-        <span className="flex h-[36px] items-center rounded-[4px] border border-lp-line bg-lp-surface px-3"><Check checked={s.hideZero} onChange={(v) => set({ hideZero: v })} label="Hide zero stock" /></span>
+        <CheckPill checked={s.hideZero} onChange={(v) => set({ hideZero: v })} label="Hide zero stock" />
         {applied > 0 && <Button variant="ghost" icon={<RotateCcw size={14} />} onClick={reset}>Reset filters <span className="tabular-nums text-lp-ink-3">({applied})</span></Button>}
       </div>
 
       <div className="grid gap-4 @4xl:grid-cols-[minmax(300px,33%)_minmax(0,1fr)]">
         {/* products */}
         <section aria-label="Products" className="flex max-h-[420px] min-h-0 flex-col overflow-hidden rounded-[8px] border border-lp-line bg-lp-surface @4xl:max-h-[calc(100vh-150px)]">
-          <header className="flex flex-wrap items-center justify-between gap-2 border-b border-lp-line px-4 py-3">
-            <h2 className="flex items-baseline gap-2 text-[14px] font-semibold text-lp-ink">Products <span className="text-[12px] font-normal tabular-nums text-lp-ink-3">{loading ? '…' : products.length}</span></h2>
-          </header>
+          <PanelHead n={1} title={<>Products <span className="text-[12.5px] font-normal tabular-nums text-lp-ink-3">{loading ? '…' : products.length}</span></>} />
           <div className="flex items-center justify-between border-b border-lp-line bg-lp-surface-2 px-4 py-1.5"><Legend /><span className="text-[11px] text-lp-ink-3">On hand · Consumed</span></div>
           <ul className="lp-scroll min-h-0 flex-1 overflow-y-auto" role="listbox" aria-label="Products">
             {loading ? Array.from({ length: 6 }, (_, i) => (
@@ -250,22 +248,15 @@ function Holders({ scope, pool, productId, s, set, onViewMember, loading }: { sc
   return (
     <>
       {/* product summary */}
-      <header className="border-b border-lp-line px-5 py-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="flex flex-wrap items-center gap-2 text-[17px] font-semibold leading-tight text-lp-ink">
-              {product.name}
-              {t.onHand === 0 && <StockStatus onHand={0} compact />}
-            </h2>
-          </div>
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 @2xl:grid-cols-4">
+      <PanelHead n={2} title={<span className="truncate">{product.name}</span>} aside={t.onHand === 0 ? <StockStatus onHand={0} compact /> : undefined} />
+      <div className="shrink-0 border-b border-lp-line px-5 py-4">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-3 @2xl:grid-cols-4">
           <Figure label="Added" value={fmt(t.added)} tip={METRIC_TIPS.added} />
           <Figure label="On hand" value={fmt(t.onHand)} tone="brand" tip={METRIC_TIPS.onHand} />
           <Figure label="Consumed" value={fmt(t.consumed)} tip={METRIC_TIPS.consumed} />
           <Figure label="Members holding" value={<>{fmt(t.holders)}<span className="ml-1 text-[12px] font-normal text-lp-ink-3">of {fmt(pool.length)}</span></>} />
         </div>
-      </header>
+      </div>
 
       <div className="lp-scroll min-h-0 flex-1 overflow-y-auto">
         {/* channel breakdown */}
@@ -278,7 +269,7 @@ function Holders({ scope, pool, productId, s, set, onViewMember, loading }: { sc
         {/* member filters */}
         <div className="flex flex-wrap items-center gap-2 px-5 pb-2 pt-3">
           <SearchBox value={s.mq} onChange={(mq) => set({ mq })} label="Search members" placeholder="Member name or code" className="min-w-[180px] flex-1" />
-          <Check checked={s.onlyHolding} onChange={(v) => set({ onlyHolding: v })} label="Only holding" />
+          <CheckPill checked={s.onlyHolding} onChange={(v) => set({ onlyHolding: v })} label="Only holding" />
           {memberFilters > 0 && <Button size="sm" variant="ghost" icon={<RotateCcw size={13} />} onClick={() => set({ mq: '', level: '', breakdown: '', onlyHolding: true, expanded: null })}>Reset</Button>}
         </div>
 

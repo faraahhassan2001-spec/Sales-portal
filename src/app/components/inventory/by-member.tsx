@@ -6,7 +6,7 @@ import {
   CATEGORIES, LEVELS, PRODUCTS, HOLDINGS, NODES, node, own, split, descendants, ancestors, summarize, stockMembersUnder, trail, fmt,
   type Category, type Level, type Scope, type Holding,
 } from './data';
-import { Chevron, KindTag, METRIC_TIPS, Num, SearchBox, SortHead, StockStatus, Figure, nextSort, type SortDir } from './parts';
+import { Chevron, KindTag, METRIC_TIPS, Num, SearchBox, SortHead, StockStatus, Figure, nextSort, PanelHead, CheckPill, type SortDir } from './parts';
 import { channelChoices, under } from './by-product';
 
 export type StockMode = 'own' | 'team' | 'total';
@@ -95,8 +95,7 @@ export function ByMember({ scope, s, set, onViewHolders, loading }: { scope: Sco
       <div className="grid gap-4 @4xl:grid-cols-[minmax(300px,33%)_minmax(0,1fr)]">
         {/* member list */}
         <section aria-label="Members" className="flex max-h-[520px] min-h-0 flex-col overflow-hidden rounded-[8px] border border-lp-line bg-lp-surface @4xl:max-h-[calc(100vh-150px)]">
-          <header className="flex flex-col gap-2.5 border-b border-lp-line px-4 py-3">
-            <h2 className="flex items-baseline gap-2 text-[14px] font-semibold text-lp-ink">Members <span className="text-[12px] font-normal tabular-nums text-lp-ink-3">{loading ? '…' : memberCount}</span></h2>
+          <PanelHead n={1} title={<>Members <span className="text-[12.5px] font-normal tabular-nums text-lp-ink-3">{loading ? '…' : memberCount}</span></>}>
             <div className="flex flex-wrap gap-2">
               <SearchBox value={s.q} onChange={(q) => set({ q })} label="Search members" placeholder="Member name or code" className="min-w-[160px] flex-1" />
               {choices.length > 1 && (
@@ -106,7 +105,7 @@ export function ByMember({ scope, s, set, onViewHolders, loading }: { scope: Sco
                 </Select>
               )}
             </div>
-          </header>
+          </PanelHead>
           <div className="flex items-center justify-between gap-2 border-b border-lp-line bg-lp-surface-2 px-4 py-1.5">
             <span className="flex items-center gap-3 text-[12px]">
               <Check checked={s.onlyHolding} onChange={(v) => set({ onlyHolding: v })} label="Only holding stock" />
@@ -217,31 +216,23 @@ function MemberDetail({ scope, id, s, set, onViewHolders, loading }: { scope: Sc
 
   return (
     <>
-      <header className="border-b border-lp-line px-5 py-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            {prev && (
-              <button type="button" onClick={() => set({ selected: prev, mode: null, history: trailIds.slice(0, -1) })}
-                className="mb-1.5 inline-flex items-center gap-1 rounded-[3px] text-[12px] font-medium text-lp-brand hover:underline">
-                <ArrowLeft size={13} aria-hidden />Back to {node(prev).name}
-              </button>
-            )}
-            <h2 className="text-[17px] font-semibold leading-tight text-lp-ink">{n.name}</h2>
-            <p className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-lp-ink-2">
-              <span>{n.level}</span>
-              {n.wholesale && <><span aria-hidden className="text-lp-line-strong">·</span><span>{n.wholesale}</span></>}
-              <span aria-hidden className="text-lp-line-strong">·</span><span>{node(n.channelId).name}</span>
-            </p>
-          </div>
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 @2xl:grid-cols-5">
+      <PanelHead n={2} title={<span className="truncate">{n.name}</span>}
+        meta={[n.level, n.wholesale, node(n.channelId).name].filter(Boolean).join(' · ')}
+        aside={prev ? (
+          <button type="button" onClick={() => set({ selected: prev, mode: null, history: trailIds.slice(0, -1) })}
+            className="inline-flex h-[32px] max-w-[45%] shrink-0 items-center gap-1.5 rounded-[6px] border border-lp-line bg-lp-surface px-2.5 text-[12.5px] font-medium text-lp-brand hover:border-lp-brand">
+            <ArrowLeft size={14} aria-hidden /><span className="truncate">Back to {node(prev).name}</span>
+          </button>
+        ) : undefined} />
+      <div className="shrink-0 border-b border-lp-line px-5 py-4">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-3 @2xl:grid-cols-5">
           <Figure label="Added" value={fmt(sum.added)} tip={METRIC_TIPS.added} />
           <Figure label="On hand" value={fmt(sum.onHand)} tone="brand" tip={METRIC_TIPS.onHand} />
           <Figure label="Consumed" value={fmt(sum.consumed)} tip={METRIC_TIPS.consumed} />
           <Figure label="Products in stock" value={fmt(sum.productsInStock)} />
           {hasTeam && <Figure label="Members holding" value={<>{fmt(sum.holding)}<span className="ml-1 text-[12px] font-normal text-lp-ink-3">of {fmt(sum.members)}</span></>} />}
         </div>
-      </header>
+      </div>
 
       <div className="lp-scroll min-h-0 flex-1 overflow-y-auto">
         {/* hierarchy breakdown */}
@@ -273,7 +264,7 @@ function MemberDetail({ scope, id, s, set, onViewHolders, loading }: { scope: Sc
         {/* product filters */}
         <div className="flex flex-wrap items-center gap-2 px-5 pb-2 pt-3">
           <SearchBox value={s.pq} onChange={(pq) => set({ pq })} label="Search products" placeholder="Product name or code" className="min-w-[180px] flex-1" />
-          <Check checked={s.hideZero} onChange={(v) => set({ hideZero: v })} label="Hide zero stock" />
+          <CheckPill checked={s.hideZero} onChange={(v) => set({ hideZero: v })} label="Hide zero stock" />
           {productFilters > 0 && <Button size="sm" variant="ghost" icon={<RotateCcw size={13} />} onClick={resetProducts}>Reset</Button>}
         </div>
 
