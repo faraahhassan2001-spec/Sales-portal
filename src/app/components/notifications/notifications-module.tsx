@@ -1,7 +1,7 @@
 // Notifications module root. Sub-pages map to sidebar items; Announcements is
 // one notification type, built on the shared templates / triggers / logs.
 import React, { useEffect, useRef, useState } from 'react';
-import type { AnnType } from './types';
+import type { AnnType, Announcement } from './types';
 import { useNotif, getState } from './store';
 import { newAnnouncement } from './seed';
 import { AnnouncementsList } from './announcements-list';
@@ -61,6 +61,8 @@ export function NotificationsModule({ page, onNavigate, onCrumbs }: { page: stri
     setView({ kind: 'compose', id: a.id, isNew: true });
     if (page !== 'Announcements') { keepView.current = true; onNavigate('Announcements'); }
   }
+  /** Duplicates open unsaved in the composer, like a new announcement. */
+  const openCopy = (c: Announcement) => { setDraft(c); setView({ kind: 'compose', id: c.id, isNew: true }); };
   const goTrigger = (id: string) => { setTriggerFocus(id); keepView.current = true; onNavigate('Triggers'); };
 
   if (page === 'Notification Templates') return <TemplatesPage onUse={(t, id) => startNew(t, id)} />;
@@ -74,6 +76,6 @@ export function NotificationsModule({ page, onNavigate, onCrumbs }: { page: stri
     if (!initial) return <Empty title="Draft not found" action={<Button onClick={() => setView({ kind: 'list' })}>Back</Button>} />;
     return <Composer key={view.id} initial={structuredClone(initial)} isNew={view.isNew && !existing} onClose={() => setView({ kind: 'list' })} onOpenDetail={(id) => setView({ kind: 'detail', id })} onGoTrigger={goTrigger} />;
   }
-  if (view.kind === 'detail') return <AnnouncementDetail id={view.id} onBack={() => setView({ kind: 'list' })} onEdit={(id) => setView({ kind: 'compose', id, isNew: false })} onOpen={(id) => setView({ kind: 'detail', id })} />;
-  return <AnnouncementsList onNew={(t) => startNew(t)} onOpen={(id) => setView({ kind: 'detail', id })} onEdit={(id) => setView({ kind: 'compose', id, isNew: false })} />;
+  if (view.kind === 'detail') return <AnnouncementDetail id={view.id} onDuplicate={openCopy} onBack={() => setView({ kind: 'list' })} onEdit={(id) => setView({ kind: 'compose', id, isNew: false })} onOpen={(id) => setView({ kind: 'detail', id })} />;
+  return <AnnouncementsList onDuplicate={openCopy} onNew={(t) => startNew(t)} onOpen={(id) => setView({ kind: 'detail', id })} onEdit={(id) => setView({ kind: 'compose', id, isNew: false })} />;
 }

@@ -91,12 +91,7 @@ export function Composer({ initial, isNew, onClose, onOpenDetail, onGoTrigger }:
   const userEdited = useRef(!isNew);
   const set = (fn: (x: Announcement) => Announcement) => { userEdited.current = true; setA((x) => fn(x)); };
 
-  // Draft autosave (silent). Live announcements need an explicit save with impact review.
-  useEffect(() => {
-    if (isLive || !dirty) return;
-    const t = setTimeout(() => { actions.autosaveDraft({ ...a, status: a.status === 'in_review' ? 'in_review' : 'draft' }); original.current = structuredClone(a); setSavedAt(Date.now()); }, 900);
-    return () => clearTimeout(t);
-  }, [a, isLive, dirty]);
+  // No drafts: new work is only stored once it is scheduled or published.
 
   useEffect(() => { if (!a.behavior.placements.includes(placement) && a.behavior.placements[0]) setPlacement(a.behavior.placements[0]); }, [a.behavior.placements, placement]);
 

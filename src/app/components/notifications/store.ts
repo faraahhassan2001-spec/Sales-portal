@@ -101,7 +101,7 @@ export const actions = {
     const a = state.announcements.find((x) => x.id === id); if (!a) return;
     const role = currentRole();
     const startsLater = a.type !== 'password_expiry' && a.schedule.mode === 'scheduled';
-    const status: AnnStatus = decision === 'rejected' ? 'draft' : startsLater || a.type === 'maintenance' ? 'scheduled' : 'active';
+    const status: AnnStatus = decision === 'rejected' ? 'cancelled' : startsLater || a.type === 'maintenance' ? 'scheduled' : 'active';
     const next: Announcement = { ...a, status, publishedAt: decision === 'approved' ? nowIso() : a.publishedAt, updatedAt: nowIso(), approval: { ...(a.approval ?? { requestedBy: '?', requestedAt: nowIso() }), decidedBy: role.person, decidedAt: nowIso(), decision, note } };
     set({ ...state, announcements: state.announcements.map((x) => (x.id === id ? next : x)), audit: [audit(decision === 'approved' ? 'Approved' : 'Rejected', next, note || undefined), ...state.audit] });
   },
@@ -126,7 +126,7 @@ export const actions = {
     const a = state.announcements.find((x) => x.id === id); if (!a) return null;
     let copy: Announcement = { ...structuredClone(a), id: uid('ann'), name: `${a.name} (copy)`, status: 'draft', publishedAt: undefined, pausedAt: undefined, cancelledAt: undefined, approval: undefined, createdAt: nowIso(), updatedAt: nowIso(), createdBy: currentRole().person, ownerScope: currentRole().id, seed: Math.floor(Math.random() * 1e6) };
     if (adjust) copy = adjust(copy);
-    set({ ...state, announcements: [copy, ...state.announcements], audit: [audit('Duplicated', copy, `From “${a.name}”`), ...state.audit] });
+    // Not stored: the copy opens in the composer and is saved when it is scheduled or published.
     return copy;
   },
 

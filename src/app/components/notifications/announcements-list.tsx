@@ -19,7 +19,7 @@ import {
 
 type SortKey = 'updated' | 'start' | 'end' | 'priority' | 'name' | 'reach';
 
-export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: AnnType) => void; onOpen: (id: string) => void; onEdit: (id: string) => void }) {
+export function AnnouncementsList({ onNew, onOpen, onEdit, onDuplicate }: { onNew: (type?: AnnType) => void; onOpen: (id: string) => void; onEdit: (id: string) => void; onDuplicate: (copy: Announcement) => void }) {
   const s = useNotif();
   const role = currentRole(s);
   const [q, setQ] = useState('');
@@ -43,7 +43,8 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
     return { a, eff, m, visibleToRole, readOnly };
   }), [s.announcements, role, now]);
 
-  const scoped = enriched.filter((e) => e.visibleToRole);
+  // There are no drafts: unsaved or unpublished work never appears here.
+  const scoped = enriched.filter((e) => e.visibleToRole && e.eff !== 'draft');
   const counts = useMemo(() => { const c: Record<string, number> = { all: scoped.length }; scoped.forEach((e) => { c[e.eff] = (c[e.eff] ?? 0) + 1; }); return c; }, [scoped]);
   const filtered = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -94,7 +95,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
     },
   ];
 
-  const statuses: (AnnStatus | 'all')[] = ['all', 'active', 'scheduled', 'draft', 'expired'];
+  const statuses: (AnnStatus | 'all')[] = ['all', 'active', 'scheduled', 'expired'];
   const hasFilters = !!(q || type !== 'all' || prio !== 'all' || status !== 'all' || sort !== 'updated');
   const clearFilters = () => { setQ(''); setType('all'); setPrio('all'); setStatus('all'); setSort('updated'); };
 
@@ -205,9 +206,9 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
                     <td className="px-3 py-3"><p className="max-w-[170px] truncate text-lp-ink" title={audienceSummary(a.audience)}>{audienceSummary(a.audience)}</p><p className="text-[11.5px] tabular-nums text-lp-ink-3">{m.targeted.toLocaleString()} {a.type === 'password_expiry' ? 'in window' : 'recipients'}</p></td>
                     <td className="px-3 py-3">
                       <MenuRoot trigger={<button aria-label={`Actions for ${a.name}`} className="inline-flex size-[30px] items-center justify-center rounded-[4px] text-lp-ink-2 hover:bg-lp-surface-3"><MoreHorizontal size={16} /></button>}>
-                        {(eff === 'draft' || eff === 'scheduled') && <MenuItem icon={<Pencil size={14} />} disabled={readOnly || !role.can.edit} onSelect={() => onEdit(a.id)}>Edit</MenuItem>}
-                        {(eff === 'active' || eff === 'expired') && <MenuItem icon={<Copy size={14} />} disabled={!role.can.create} onSelect={() => { if (a.type === 'password_expiry') { const c = actions.duplicate(a.id); if (c) { toast.success('Duplicated as a draft'); onEdit(c.id); } } else setDup(a); }}>Duplicate</MenuItem>}
-                                                {(eff === 'draft' || eff === 'scheduled') && <MenuItem icon={<Trash2 size={14} />} danger disabled={readOnly || !role.can.edit} onSelect={() => setConfirm({ kind: 'delete', a })}>Delete</MenuItem>}
+                        {eff === 'scheduled' && <MenuItem icon={<Pencil size={14} />} disabled={readOnly || !role.can.edit} onSelect={() => onEdit(a.id)}>Edit</MenuItem>}
+                        {(eff === 'active' || eff === 'expired') && <MenuItem icon={<Copy size={14} />} disabled={!role.can.create} onSelect={() => { if (a.type === 'password_expiry') { const c = actions.duplicate(a.id); if (c) onDuplicate(c); } else setDup(a); }}>Duplicate</MenuItem>}
+                                                {eff === 'scheduled' && <MenuItem icon={<Trash2 size={14} />} danger disabled={readOnly || !role.can.edit} onSelect={() => setConfirm({ kind: 'delete', a })}>Delete</MenuItem>}
                       </MenuRoot>
                     </td>
                   </tr>
@@ -224,14 +225,14 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
         <p className="mt-3 text-[11.5px] text-lp-ink-3">Signed in as {role.person} · {ROLES_ADMIN[role.id].name}. Change the demo role in Notification Settings.</p>
       </div>
 
-      <DuplicateModal a={dup} onClose={() => setDup(null)} onDone={(c) => onEdit(c.id)} />
+      <DuplicateModal a={dup} onClose={() => setDup(null)} onDone={onDuplicate} />
       <Modal open={confirm?.kind === 'pause'} onOpenChange={(v) => !v && setConfirm(null)} title={`Pause “${confirm?.a.name}”?`} description="Hidden from devices at their next app open. Stats and recipients are kept; resume any time."
         footer={<><Button variant="ghost" onClick={() => setConfirm(null)}>Keep live</Button><Button variant="primary" onClick={() => { actions.setStatus(confirm!.a.id, 'paused'); setConfirm(null); toast.success('Paused'); }}>Pause</Button></>}><p className="text-[12.5px] text-lp-ink-2">Pushes already sent stay on lock screens.</p></Modal>
       <Modal open={confirm?.kind === 'cancel'} onOpenChange={(v) => !v && setConfirm(null)} title={`Cancel “${confirm?.a.name}”?`} description="Permanent. Cleared from every device at the next app open. Duplicate it if you need it again."
         footer={<><Button variant="ghost" onClick={() => setConfirm(null)}>Keep it</Button><Button variant="danger" disabled={!reason.trim()} onClick={() => { actions.setStatus(confirm!.a.id, 'cancelled', reason); setConfirm(null); toast.success('Cancelled'); }}>Cancel announcement</Button></>}>
         <Field label="Reason" hint="Required. Shown in the activity log."><Textarea autoFocus rows={2} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
       </Modal>
-      <Modal open={confirm?.kind === 'delete'} onOpenChange={(v) => !v && setConfirm(null)} title={`Delete “${confirm?.a.name}”?`} description={confirm && effectiveStatus(confirm.a, now) === 'scheduled' ? 'The scheduled announcement is removed permanently. It hasn’t started, so nobody has seen it and nothing has been sent.' : 'The draft is removed permanently. Nobody has seen it, so no users are affected.'}
+      <Modal open={confirm?.kind === 'delete'} onOpenChange={(v) => !v && setConfirm(null)} title={`Delete “${confirm?.a.name}”?`} description="The scheduled announcement is removed permanently. It hasn’t started, so nobody has seen it and nothing has been sent."
         footer={<><Button variant="ghost" onClick={() => setConfirm(null)}>Keep it</Button><Button variant="danger" onClick={() => { actions.remove(confirm!.a.id); setConfirm(null); toast.success('Deleted'); }}>Delete</Button></>}><p className="text-[12.5px] text-lp-ink-2">This can’t be undone.</p></Modal>
     </div>
   );

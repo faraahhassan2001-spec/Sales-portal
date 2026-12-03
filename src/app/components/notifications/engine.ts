@@ -95,9 +95,10 @@ export function windowOf(a: Announcement): { start: number | null; end: number |
 }
 
 export function effectiveStatus(a: Announcement, now = Date.now()): AnnStatus {
-  // Only four statuses are shown: Draft, Scheduled, Active, Expired.
-  // Older records map onto them: in review → Draft, cancelled → Expired, paused → by its window.
-  if (a.status === 'draft' || a.status === 'in_review') return 'draft';
+  // Three statuses are shown: Scheduled, Active, Expired. Unsaved work (draft) never appears in the list.
+  // Older records map onto them: in review → Scheduled (waiting to go out), cancelled/rejected → Expired, paused → by its window.
+  if (a.status === 'draft') return 'draft';
+  if (a.status === 'in_review') return 'scheduled';
   if (a.status === 'cancelled' || a.status === 'expired') return 'expired';
   const w = windowOf(a);
   if (w.end !== null && now > w.end) return 'expired';

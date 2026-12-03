@@ -1,6 +1,5 @@
-// Duplicate an announcement with a new date and time. The copy opens as a draft.
+// Duplicate an announcement with a new date and time. The copy opens in the composer, unsaved.
 import React, { useEffect, useState } from 'react';
-import { toast } from 'sonner';
 import type { Announcement } from './types';
 import { actions } from './store';
 import { Button, Field, Input, Modal } from './ui';
@@ -44,13 +43,13 @@ export function DuplicateModal({ a, onClose, onDone }: { a: Announcement | null;
       ? { ...c, maintenance: { ...c.maintenance, date: v.dFrom, from: v.tFrom, to: v.tTo } }
       : { ...c, schedule: { ...c.schedule, mode: 'scheduled', noEnd: false, recurrence: 'none', dailyHours: true, start: `${v.dFrom}T${v.tFrom}`, end: `${v.dTo}T${v.tTo}` } });
     onClose();
-    if (copy) { toast.success('Duplicated as a draft'); onDone(copy); }
+    if (copy) onDone(copy);
   };
 
   return (
     <Modal open={!!a} onOpenChange={(o) => !o && onClose()} width={480}
       title={`Duplicate “${a?.name ?? ''}”`}
-      description={maintenance ? 'Pick the new maintenance window. Everything else is copied, and the copy opens as a draft.' : 'Pick when the copy runs. Everything else is copied, and the copy opens as a draft.'}
+      description={maintenance ? 'Pick the new maintenance window. Everything else is copied. The copy opens in the editor and is saved when you schedule it.' : 'Pick when the copy runs. Everything else is copied. The copy opens in the editor and is saved when you schedule it.'}
       footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" disabled={!ok} onClick={confirm}>Duplicate</Button></>}>
       {maintenance ? (
         <div className="grid gap-4 sm:grid-cols-3">

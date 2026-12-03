@@ -22,7 +22,7 @@ import {
 
 type Tab = 'performance' | 'recipients' | 'config' | 'log' | 'activity';
 
-export function AnnouncementDetail({ id, onBack, onEdit, onOpen }: { id: string; onBack: () => void; onEdit: (id: string) => void; onOpen: (id: string) => void }) {
+export function AnnouncementDetail({ id, onBack, onEdit, onOpen, onDuplicate }: { id: string; onBack: () => void; onEdit: (id: string) => void; onOpen: (id: string) => void; onDuplicate: (copy: Announcement) => void }) {
   const s = useNotif();
   const role = currentRole(s);
   const a = s.announcements.find((x) => x.id === id);
@@ -53,7 +53,7 @@ export function AnnouncementDetail({ id, onBack, onEdit, onOpen }: { id: string;
     <>
       {canManage && role.can.edit && eff !== 'expired' && <Button size="sm" variant="primary" icon={<Pencil size={14} />} onClick={() => onEdit(a.id)}>Edit</Button>}
       <MenuRoot trigger={<Button size="sm" aria-label="More actions" icon={<MoreHorizontal size={15} />} />}>
-        <MenuItem icon={<Copy size={14} />} disabled={!role.can.create} onSelect={() => { const c = actions.duplicate(a.id); if (c) { toast.success('Duplicated as a draft'); onEdit(c.id); } }}>Duplicate</MenuItem>
+        <MenuItem icon={<Copy size={14} />} disabled={!role.can.create} onSelect={() => { const c = actions.duplicate(a.id); if (c) onDuplicate(c); }}>Duplicate</MenuItem>
         <MenuItem icon={<Bookmark size={14} />} disabled={!role.can.create} onSelect={() => { setNote(a.name); setModal('template'); }}>Save as template</MenuItem>
         <MenuItem icon={<Download size={14} />} disabled={!role.can.export} onSelect={() => exportRecipients(rows)}>Export recipients</MenuItem>
       </MenuRoot>
@@ -92,7 +92,7 @@ export function AnnouncementDetail({ id, onBack, onEdit, onOpen }: { id: string;
               : <span className="text-[12px] text-lp-ink-2">Only approvers can decide.</span>}
           </div>
         )}
-        {a.approval?.decision === 'rejected' && a.status === 'draft' && <Note className="mt-4" tone="bad" icon={<ShieldX size={14} />} title={`Rejected by ${a.approval.decidedBy}`}>{a.approval.note || 'No note left.'}</Note>}
+        {a.approval?.decision === 'rejected' && a.status === 'cancelled' && <Note className="mt-4" tone="bad" icon={<ShieldX size={14} />} title={`Rejected by ${a.approval.decidedBy}`}>{a.approval.note || 'No note left.'}</Note>}
 
         <div role="tablist" className="mt-5 flex gap-1 border-b border-lp-line">
           {([['performance', 'Performance'], ['recipients', `Recipients · ${m.targeted.toLocaleString()}`]] as [Tab, string][]).map(([k, l]) => (
@@ -132,7 +132,7 @@ export function AnnouncementDetail({ id, onBack, onEdit, onOpen }: { id: string;
         <Field label="Template name"><Input autoFocus value={note} onChange={(e) => setNote(e.target.value)} /></Field>
       </Modal>
       <Modal open={modal === 'approve' || modal === 'reject'} onOpenChange={(v) => !v && setModal(null)} title={modal === 'approve' ? 'Approve and publish?' : 'Reject this announcement?'}
-        description={modal === 'approve' ? 'It goes live at its scheduled time for the full audience.' : 'It returns to the author as a draft with your note.'}
+        description={modal === 'approve' ? 'It goes live at its scheduled time for the full audience.' : 'It is marked Expired with your note. The author can duplicate it to try again.'}
         footer={<><Button variant="ghost" onClick={() => setModal(null)}>Cancel</Button><Button variant={modal === 'approve' ? 'primary' : 'danger'} disabled={modal === 'reject' && !note.trim()} onClick={() => { actions.decide(a.id, modal === 'approve' ? 'approved' : 'rejected', note.trim()); setModal(null); toast.success(modal === 'approve' ? 'Approved' : 'Rejected'); }}>{modal === 'approve' ? 'Approve & publish' : 'Reject'}</Button></>}>
         <Field label={modal === 'approve' ? 'Note (optional)' : 'What should change?'}><Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
       </Modal>
