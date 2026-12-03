@@ -196,7 +196,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
                       </div>
                     </td>
                     <td className="px-3 py-3 whitespace-nowrap text-lp-ink-2">{TYPE_META[a.type].label}</td>
-                    <td className="px-3 py-3">{eff !== 'draft' && <Tip label={STATUS_META[eff].hint}><span><Badge tone={STATUS_META[eff].tone} dot>{STATUS_META[eff].label}</Badge></span></Tip>}</td>
+                    <td className="px-3 py-3"><Tip label={STATUS_META[eff].hint}><span><Badge tone={STATUS_META[eff].tone} dot>{STATUS_META[eff].label}</Badge></span></Tip></td>
                     <td className="px-3 py-3"><span className={cx('text-[12px] font-medium', a.priority === 'critical' ? 'text-lp-bad' : a.priority === 'high' ? 'text-lp-warn' : 'text-lp-ink-2')}>{PRIORITY_META[a.priority].label}</span></td>
                     {(() => { const wp = windowParts(a); return (<>
                       <td className="px-3 py-3 text-[12px] whitespace-nowrap text-lp-ink-2" title={windowText(a)}>{wp.date}{wp.note && <span className="block text-[11px] text-lp-ink-3">{wp.note}</span>}</td>
