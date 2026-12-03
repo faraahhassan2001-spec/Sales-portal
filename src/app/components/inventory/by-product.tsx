@@ -1,5 +1,5 @@
 // By Product: "Who holds this product, and how much?"
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ChevronDown, PackageSearch, RotateCcw, Users, X } from 'lucide-react';
 import { Button, Check, Empty, Segmented, Select, Tip, cx } from '../notifications/ui';
 import {
@@ -279,63 +279,9 @@ function Holders({ scope, pool, productId, s, set, onViewMember, loading }: { sc
       <div className="lp-scroll min-h-0 flex-1 overflow-y-auto">
         {/* channel breakdown */}
         {breakdown.length > 0 && (
-          <div className="border-b border-lp-line px-5 py-3">
-            <button type="button" aria-expanded={s.breakdownOpen} onClick={() => set({ breakdownOpen: !s.breakdownOpen })} className="flex w-full items-center justify-between gap-2 rounded-[4px] text-left">
-              <span className="text-[13px] font-semibold text-lp-ink">Channel breakdown</span>
-              <span className="flex items-center gap-2 text-[12px] text-lp-ink-2">{s.breakdown ? <>Filtering members by <b className="font-semibold text-lp-ink">{node(s.breakdown).name}</b></> : 'Select a channel to filter members'}<ChevronDown size={15} className={cx('transition-transform', !s.breakdownOpen && '-rotate-90')} /></span>
-            </button>
-            {s.breakdownOpen && (
-              <ul className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-3">
-                {breakdown.filter((b) => b.depth === 0).map((c) => {
-                  const on = s.breakdown === c.id;
-                  const groups = breakdown.filter((g) => g.depth === 1 && node(g.id).parentId === c.id);
-                  const groupOn = groups.some((g) => g.id === s.breakdown);
-                  const pick = (id: string) => set({ breakdown: s.breakdown === id ? '' : id, expanded: null, member: null });
-                  return (
-                    <li key={c.id} className={cx('flex flex-col overflow-hidden rounded-[8px] border transition-colors',
-                      on ? 'border-lp-brand bg-lp-brand-tint shadow-[0_0_0_1px_var(--lp-brand)]' : groupOn ? 'border-lp-brand/50' : 'border-lp-line hover:border-lp-line-strong')}>
-                      <button type="button" aria-pressed={on} onClick={() => pick(c.id)}
-                        className={cx('flex flex-col gap-3 px-3.5 py-3 text-left transition-colors', !on && 'hover:bg-lp-surface-2')}>
-                        <span className="flex items-center justify-between gap-2">
-                          <span className={cx('truncate text-[13px] font-semibold', on ? 'text-lp-brand' : 'text-lp-ink')}>{node(c.id).name}</span>
-                          {on && <span className="flex shrink-0 items-center gap-1 rounded-full bg-lp-brand px-2 py-[1px] text-[10.5px] font-semibold text-white">Filtering<X size={11} aria-label="Clear filter" /></span>}
-                        </span>
-                        <span className="grid grid-cols-2 gap-3">
-                          <span className="flex flex-col gap-1">
-                            <span className="text-[11px] text-lp-ink-2">On hand</span>
-                            <span className="text-[18px] font-semibold leading-none tabular-nums text-lp-brand">{fmt(c.onHand)}</span>
-                          </span>
-                          <span className="flex flex-col gap-1">
-                            <span className="text-[11px] text-lp-ink-2">Consumed</span>
-                            <span className="text-[18px] font-semibold leading-none tabular-nums text-lp-ink-2">{fmt(c.consumed)}</span>
-                          </span>
-                        </span>
-                      </button>
-                      {groups.length > 0 && (
-                        <span className="mt-auto flex flex-col border-t border-lp-line bg-lp-surface">
-                          <span aria-hidden className="grid grid-cols-[minmax(0,1fr)_58px_66px] gap-2 bg-lp-surface-2 px-3.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.04em] text-lp-ink-3">
-                            <span>Groups</span><span className="text-right">On hand</span><span className="text-right">Consumed</span>
-                          </span>
-                          {groups.map((g) => {
-                            const gOn = s.breakdown === g.id;
-                            return (
-                              <button key={g.id} type="button" aria-pressed={gOn} onClick={() => pick(g.id)}
-                                className={cx('grid grid-cols-[minmax(0,1fr)_58px_66px] items-center gap-2 border-t border-lp-line px-3.5 py-2 text-left text-[12.5px] transition-colors',
-                                  gOn ? 'bg-lp-brand-tint' : 'hover:bg-lp-surface-2')}>
-                                <span className={cx('truncate', gOn ? 'font-semibold text-lp-brand' : 'text-lp-ink')}>{node(g.id).name}</span>
-                                <span className="text-right font-semibold tabular-nums text-lp-ink">{fmt(g.onHand)}</span>
-                                <span className="text-right tabular-nums text-lp-ink-2">{fmt(g.consumed)}</span>
-                              </button>
-                            );
-                          })}
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
+          <ChannelBreakdown rows={breakdown} selected={s.breakdown} open={s.breakdownOpen}
+            onToggle={() => set({ breakdownOpen: !s.breakdownOpen })}
+            onPick={(id) => set({ breakdown: s.breakdown === id ? '' : id, expanded: null, member: null })} />
         )}
 
         {/* member filters */}
@@ -433,4 +379,97 @@ function Holders({ scope, pool, productId, s, set, onViewMember, loading }: { sc
   );
 }
 
-export { descendants };
+
+// ---------------------------------------------------------------- channel breakdown
+type BRow = { id: string; depth: number; onHand: number; consumed: number };
+const VISIBLE_CHANNELS = 5;
+
+/** Channels ranked by On hand, with their groups as expandable rows. Scales to any number of channels. */
+function ChannelBreakdown({ rows, selected, open, onToggle, onPick }: { rows: BRow[]; selected: string; open: boolean; onToggle: () => void; onPick: (id: string) => void }) {
+  const channels = rows.filter((r) => r.depth === 0).sort((a, b) => b.onHand - a.onHand || node(a.id).name.localeCompare(node(b.id).name));
+  const groupsOf = (id: string) => rows.filter((r) => r.depth === 1 && node(r.id).parentId === id).sort((a, b) => b.onHand - a.onHand);
+  const selParent = selected && node(selected).kind === 'group' ? node(selected).parentId : null;
+  const [openIds, setOpenIds] = useState<string[]>(() => (selParent ? [selParent] : []));
+  const [showAll, setShowAll] = useState(false);
+  const shown = showAll ? channels : channels.slice(0, VISIBLE_CHANNELS);
+  // Never hide the active filter behind "Show all".
+  const sel = channels.find((c) => c.id === selected || c.id === selParent);
+  if (sel && !shown.includes(sel)) shown.push(sel);
+  const total = channels.reduce((a, c) => ({ onHand: a.onHand + c.onHand, consumed: a.consumed + c.consumed }), { onHand: 0, consumed: 0 });
+  const isOpen = (id: string) => openIds.includes(id) || id === selParent;
+  const toggle = (id: string) => setOpenIds((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
+
+  const Row = ({ r, group }: { r: BRow; group?: boolean }) => {
+    const on = selected === r.id;
+    const kids = group ? [] : groupsOf(r.id);
+    return (
+      <tr onClick={() => onPick(r.id)} className={cx('cursor-pointer transition-colors', on ? 'bg-lp-brand-tint shadow-[inset_3px_0_0_var(--lp-brand)]' : 'hover:bg-lp-surface-2')}>
+        <td className="border-b border-lp-line py-2 pl-2 pr-3">
+          <span className={cx('flex items-center gap-1.5', group && 'pl-7')}>
+            {!group && (kids.length > 0
+              ? <Chevron open={isOpen(r.id)} onClick={() => toggle(r.id)} label={`${isOpen(r.id) ? 'Hide' : 'Show'} groups in ${node(r.id).name}`} />
+              : <span className="w-[22px] shrink-0" />)}
+            <button type="button" aria-pressed={on} onClick={(e) => { e.stopPropagation(); onPick(r.id); }}
+              className={cx('truncate rounded-[3px] text-left text-[12.5px]', on ? 'font-semibold text-lp-brand' : group ? 'text-lp-ink-2' : 'font-medium text-lp-ink')}>
+              {node(r.id).name}
+            </button>
+            {!group && kids.length > 0 && !isOpen(r.id) && <span className="shrink-0 text-[11px] text-lp-ink-3">{kids.length} groups</span>}
+            {on && <span className="ml-1 inline-flex shrink-0 items-center gap-1 rounded-full bg-lp-brand px-2 py-[1px] text-[10.5px] font-semibold text-white">Filtering <X size={10} aria-hidden /></span>}
+          </span>
+        </td>
+        <td className="border-b border-lp-line px-3 py-2 text-right"><Num v={r.onHand} className={group ? undefined : 'font-semibold'} /></td>
+        <td className="border-b border-lp-line px-3 py-2 text-right"><Num v={r.consumed} muted /></td>
+      </tr>
+    );
+  };
+
+  return (
+    <div className="border-b border-lp-line px-5 py-3">
+      <button type="button" aria-expanded={open} onClick={onToggle} className="flex w-full items-center justify-between gap-2 rounded-[4px] text-left">
+        <span className="flex items-baseline gap-2">
+          <span className="text-[13px] font-semibold text-lp-ink">Channel breakdown</span>
+          <span className="text-[12px] tabular-nums text-lp-ink-3">{channels.length} {channels.length === 1 ? 'channel' : 'channels'}</span>
+        </span>
+        <span className="flex items-center gap-2 text-[12px] text-lp-ink-2">
+          {selected ? <>Filtering members by <b className="font-semibold text-lp-ink">{node(selected).name}</b></> : 'Click a row to filter members'}
+          <ChevronDown size={15} className={cx('transition-transform', !open && '-rotate-90')} />
+        </span>
+      </button>
+      {open && (
+        <div className="mt-2.5 overflow-hidden rounded-[6px] border border-lp-line">
+          <table className="w-full border-separate border-spacing-0 text-[12.5px]">
+            <thead>
+              <tr className="bg-lp-head text-lp-ink">
+                <th scope="col" className="py-2 pl-9 pr-3 text-left font-medium">Channel</th>
+                <th scope="col" className="w-[120px] px-3 py-2 text-right font-medium">On hand</th>
+                <th scope="col" className="w-[120px] px-3 py-2 text-right font-medium">Consumed</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((c) => (
+                <React.Fragment key={c.id}>
+                  <Row r={c} />
+                  {isOpen(c.id) && groupsOf(c.id).map((g) => <Row key={g.id} r={g} group />)}
+                </React.Fragment>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr className="bg-lp-surface-2">
+                <td className="py-2 pl-9 pr-3 font-semibold text-lp-ink">Total</td>
+                <td className="px-3 py-2 text-right"><Num v={total.onHand} className="font-semibold" /></td>
+                <td className="px-3 py-2 text-right"><Num v={total.consumed} muted className="font-semibold" /></td>
+              </tr>
+            </tfoot>
+          </table>
+          {channels.length > VISIBLE_CHANNELS && (
+            <button type="button" onClick={() => setShowAll((v) => !v)}
+              className="flex w-full items-center justify-center gap-1 border-t border-lp-line py-2 text-[12.5px] font-medium text-lp-brand hover:bg-lp-brand-tint">
+              {showAll ? 'Show top 5 only' : `Show all ${channels.length} channels`}
+              <ChevronDown size={14} className={cx('transition-transform', showAll && 'rotate-180')} />
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
