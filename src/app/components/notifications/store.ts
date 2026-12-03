@@ -121,9 +121,10 @@ export const actions = {
     });
   },
 
-  duplicate(id: string) {
+  duplicate(id: string, adjust?: (a: Announcement) => Announcement) {
     const a = state.announcements.find((x) => x.id === id); if (!a) return null;
-    const copy: Announcement = { ...structuredClone(a), id: uid('ann'), name: `${a.name} (copy)`, status: 'draft', publishedAt: undefined, pausedAt: undefined, cancelledAt: undefined, approval: undefined, createdAt: nowIso(), updatedAt: nowIso(), createdBy: currentRole().person, ownerScope: currentRole().id, seed: Math.floor(Math.random() * 1e6) };
+    let copy: Announcement = { ...structuredClone(a), id: uid('ann'), name: `${a.name} (copy)`, status: 'draft', publishedAt: undefined, pausedAt: undefined, cancelledAt: undefined, approval: undefined, createdAt: nowIso(), updatedAt: nowIso(), createdBy: currentRole().person, ownerScope: currentRole().id, seed: Math.floor(Math.random() * 1e6) };
+    if (adjust) copy = adjust(copy);
     set({ ...state, announcements: [copy, ...state.announcements], audit: [audit('Duplicated', copy, `From “${a.name}”`), ...state.audit] });
     return copy;
   },

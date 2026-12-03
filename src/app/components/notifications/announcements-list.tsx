@@ -12,6 +12,7 @@ import { STATUS_META, TYPE_META, TYPE_ORDER, PRIORITY_META, ROLES_ADMIN } from '
 import type { Tone } from './catalog';
 import { useNotif, actions, currentRole } from './store';
 import { windowText, windowParts } from './composer';
+import { DuplicateModal } from './duplicate-modal';
 import {
   Badge, Button, Input, Select, MenuRoot, MenuItem, MenuSep, Modal, Empty, Meter, cx, AnnIcon, Tip, SimTag, Textarea, Field, TONE,
 } from './ui';
@@ -28,6 +29,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
   const [sort, setSort] = useState<SortKey>('updated');
   const [confirm, setConfirm] = useState<null | { kind: 'cancel' | 'delete' | 'pause'; a: Announcement }>(null);
   const [reason, setReason] = useState('');
+  const [dup, setDup] = useState<Announcement | null>(null);
   const [page, setPage] = useState(0);
   useEffect(() => { setPage(0); }, [status, type, prio, sort]);
 
@@ -207,7 +209,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
                     <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
                       <MenuRoot trigger={<button aria-label={`Actions for ${a.name}`} className="inline-flex size-[30px] items-center justify-center rounded-[4px] text-lp-ink-2 hover:bg-lp-surface-3"><MoreHorizontal size={16} /></button>}>
                         {!['active', 'cancelled', 'expired'].includes(eff) && <MenuItem icon={<Pencil size={14} />} disabled={readOnly || !role.can.edit} onSelect={() => onEdit(a.id)}>Edit</MenuItem>}
-                        <MenuItem icon={<Copy size={14} />} disabled={!role.can.create} onSelect={() => { const c = actions.duplicate(a.id); if (c) { toast.success('Duplicated as a draft'); onEdit(c.id); } }}>Duplicate</MenuItem>
+                        <MenuItem icon={<Copy size={14} />} disabled={!role.can.create} onSelect={() => { if (a.type === 'password_expiry') { const c = actions.duplicate(a.id); if (c) { toast.success('Duplicated as a draft'); onEdit(c.id); } } else setDup(a); }}>Duplicate</MenuItem>
                         {eff === 'draft' && <MenuSep />}
                         {eff === 'draft' && <MenuItem icon={<Trash2 size={14} />} danger disabled={readOnly || !role.can.edit} onSelect={() => setConfirm({ kind: 'delete', a })}>Delete draft</MenuItem>}
                       </MenuRoot>
@@ -226,6 +228,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
         <p className="mt-3 text-[11.5px] text-lp-ink-3">Signed in as {role.person} · {ROLES_ADMIN[role.id].name}. Change the demo role in Notification Settings.</p>
       </div>
 
+      <DuplicateModal a={dup} onClose={() => setDup(null)} onDone={(c) => onEdit(c.id)} />
       <Modal open={confirm?.kind === 'pause'} onOpenChange={(v) => !v && setConfirm(null)} title={`Pause “${confirm?.a.name}”?`} description="Hidden from devices at their next app open. Stats and recipients are kept; resume any time."
         footer={<><Button variant="ghost" onClick={() => setConfirm(null)}>Keep live</Button><Button variant="primary" onClick={() => { actions.setStatus(confirm!.a.id, 'paused'); setConfirm(null); toast.success('Paused'); }}>Pause</Button></>}><p className="text-[12.5px] text-lp-ink-2">Pushes already sent stay on lock screens.</p></Modal>
       <Modal open={confirm?.kind === 'cancel'} onOpenChange={(v) => !v && setConfirm(null)} title={`Cancel “${confirm?.a.name}”?`} description="Permanent. Cleared from every device at the next app open. Duplicate it if you need it again."
