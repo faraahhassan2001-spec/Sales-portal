@@ -50,7 +50,7 @@ export function channelChoices(scope: Scope): { id: string; label: string; depth
 }
 
 export function ByProduct({ scope, s, set, onViewMember, loading }: { scope: Scope; s: ProductState; set: (p: Partial<ProductState>) => void; onViewMember: (id: string) => void; loading: boolean }) {
-  // Members whose stock counts for this mode (scope âˆ© channel filter).
+  // Members whose stock counts for this mode (scope ∩ channel filter).
   const pool = useMemo(() => [...scope.stock].filter((id) => !s.channel || under(id, s.channel)), [scope, s.channel]);
   const totals = useMemo(() => productTotals(pool), [pool]);
   const products = useMemo(() => {
@@ -95,7 +95,7 @@ export function ByProduct({ scope, s, set, onViewMember, loading }: { scope: Sco
         {choices.length > 1 && (
           <Select aria-label="Channel" value={s.channel} onChange={(e) => set({ channel: e.target.value, breakdown: '' })} className="w-auto min-w-[150px]">
             <option value="">All channels</option>
-            {choices.map((c) => <option key={c.id} value={c.id}>{c.depth ? `â€” ${c.label}` : c.label}</option>)}
+            {choices.map((c) => <option key={c.id} value={c.id}>{c.depth ? `— ${c.label}` : c.label}</option>)}
           </Select>
         )}
         <span className="flex h-[36px] items-center rounded-[4px] border border-lp-line bg-lp-surface px-3"><Check checked={s.hideZero} onChange={(v) => set({ hideZero: v })} label="Hide zero stock" /></span>
@@ -106,16 +106,16 @@ export function ByProduct({ scope, s, set, onViewMember, loading }: { scope: Sco
         {/* products */}
         <section aria-label="Products" className="flex max-h-[420px] min-h-0 flex-col overflow-hidden rounded-[8px] border border-lp-line bg-lp-surface @4xl:max-h-[calc(100vh-150px)]">
           <header className="flex flex-wrap items-center justify-between gap-2 border-b border-lp-line px-4 py-3">
-            <h2 className="flex items-baseline gap-2 text-[14px] font-semibold text-lp-ink">Products <span className="text-[12px] font-normal tabular-nums text-lp-ink-3">{loading ? 'â€¦' : products.length}</span></h2>
+            <h2 className="flex items-baseline gap-2 text-[14px] font-semibold text-lp-ink">Products <span className="text-[12px] font-normal tabular-nums text-lp-ink-3">{loading ? '…' : products.length}</span></h2>
             <Select aria-label="Sort products" value={s.sort} onChange={(e) => set({ sort: e.target.value as ProductSort })} className="h-[30px] w-auto py-0 pl-2.5 text-[12px]">
               <option value="onhand-desc">On hand: highest first</option>
               <option value="onhand-asc">On hand: lowest first</option>
               <option value="consumed-desc">Consumed: highest first</option>
-              <option value="name-asc">Name: Aâ€“Z</option>
-              <option value="name-desc">Name: Zâ€“A</option>
+              <option value="name-asc">Name: A–Z</option>
+              <option value="name-desc">Name: Z–A</option>
             </Select>
           </header>
-          <div className="flex items-center justify-between border-b border-lp-line bg-lp-surface-2 px-4 py-1.5"><Legend /><span className="text-[11px] text-lp-ink-3">On hand Â· Consumed</span></div>
+          <div className="flex items-center justify-between border-b border-lp-line bg-lp-surface-2 px-4 py-1.5"><Legend /><span className="text-[11px] text-lp-ink-3">On hand · Consumed</span></div>
           <ul className="lp-scroll min-h-0 flex-1 overflow-y-auto" role="listbox" aria-label="Products">
             {loading ? Array.from({ length: 6 }, (_, i) => (
               <li key={i} className="flex flex-col gap-2 border-b border-lp-line px-4 py-3"><span className="flex justify-between"><span className="h-3.5 w-1/2 animate-pulse rounded bg-lp-surface-3" /><span className="h-3.5 w-16 animate-pulse rounded bg-lp-surface-3" /></span><span className="h-1.5 w-full animate-pulse rounded bg-lp-surface-3" /></li>
@@ -152,7 +152,7 @@ export function ByProduct({ scope, s, set, onViewMember, loading }: { scope: Sco
           {product ? (
             <Holders key={product.id} scope={scope} pool={pool} productId={product.id} s={s} set={set} onViewMember={onViewMember} loading={loading} />
           ) : (
-            <Empty icon={<PackageSearch size={18} />} title={loading ? 'Loadingâ€¦' : 'Select a product'}>{loading ? '' : 'Pick a product on the left to see who holds it.'}</Empty>
+            <Empty icon={<PackageSearch size={18} />} title={loading ? 'Loading…' : 'Select a product'}>{loading ? '' : 'Pick a product on the left to see who holds it.'}</Empty>
           )}
         </section>
       </div>
@@ -263,7 +263,7 @@ function Holders({ scope, pool, productId, s, set, onViewMember, loading }: { sc
             <p className="text-[12px] text-lp-ink-2">Who holds it</p>
             <h2 className="mt-0.5 text-[17px] font-semibold leading-tight text-lp-ink">{product.name}</h2>
             <p className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-lp-ink-2">
-              <span className="tabular-nums">{product.code}</span><span aria-hidden className="text-lp-line-strong">Â·</span><span>{product.category}</span>
+              <span className="tabular-nums">{product.code}</span><span aria-hidden className="text-lp-line-strong">·</span><span>{product.category}</span>
               {t.onHand === 0 && <StockStatus onHand={0} compact />}
             </p>
           </div>
@@ -362,14 +362,14 @@ function Holders({ scope, pool, productId, s, set, onViewMember, loading }: { sc
                               {!isMember && <KindTag kind={n.kind as 'channel' | 'group'} />}
                               {n.childIds.length > 0 && s.view === 'tree' && <span className="rounded-full bg-lp-surface-3 px-2 text-[11px] tabular-nums text-lp-ink-2">{n.childIds.length} {n.childIds.length === 1 ? 'child' : 'children'}</span>}
                             </p>
-                            {isMember && <p className="mt-0.5 text-[11.5px] text-lp-ink-3"><span className="tabular-nums">{n.code}</span> Â· {n.level}{n.wholesale ? ` Â· ${n.wholesale}` : ''}{s.view === 'flat' ? ` Â· ${node(n.channelId).name}` : ''}</p>}
+                            {isMember && <p className="mt-0.5 text-[11.5px] text-lp-ink-3"><span className="tabular-nums">{n.code}</span> · {n.level}{n.wholesale ? ` · ${n.wholesale}` : ''}{s.view === 'flat' ? ` · ${node(n.channelId).name}` : ''}</p>}
                           </div>
                         </div>
                       </td>
                       <td className="border-b border-lp-line px-3 py-2 text-right"><Num v={h.added} muted /></td>
                       <td className="border-b border-lp-line px-3 py-2 text-right">
                         <Num v={h.onHand} className="font-semibold" />
-                        {showSplit && <p className="mt-0.5 whitespace-nowrap text-[11px] tabular-nums text-lp-ink-3">Own {fmt(r.own.onHand)} Â· Team {fmt(r.team.onHand)}</p>}
+                        {showSplit && <p className="mt-0.5 whitespace-nowrap text-[11px] tabular-nums text-lp-ink-3">Own {fmt(r.own.onHand)} · Team {fmt(r.team.onHand)}</p>}
                       </td>
                       <td className="border-b border-lp-line px-3 py-2 text-right"><Num v={h.consumed} muted /></td>
                       <td className="border-b border-lp-line px-3 py-2">
@@ -393,7 +393,7 @@ function Holders({ scope, pool, productId, s, set, onViewMember, loading }: { sc
             </table>
             {s.member && (
               <div className="sticky bottom-0 mt-2 flex items-center justify-between gap-3 rounded-[6px] border border-lp-line bg-lp-surface px-3 py-2 shadow-[var(--lp-shadow)]">
-                <span className="min-w-0 truncate text-[12.5px] text-lp-ink"><b className="font-semibold">{node(s.member).name}</b> <span className="text-lp-ink-3">Â· {node(s.member).code}</span></span>
+                <span className="min-w-0 truncate text-[12.5px] text-lp-ink"><b className="font-semibold">{node(s.member).name}</b> <span className="text-lp-ink-3">· {node(s.member).code}</span></span>
                 <Button size="sm" variant="primary" icon={<ArrowRight size={13} />} onClick={() => onViewMember(s.member!)}>View member stock</Button>
               </div>
             )}
