@@ -329,7 +329,7 @@ function Holders({ scope, pool, productId, s, set, onViewMember, loading }: { sc
                               {!isMember && <KindTag kind={n.kind as 'channel' | 'group'} />}
                               {n.childIds.length > 0 && s.view === 'tree' && <span className="rounded-full bg-lp-surface-3 px-2 text-[11px] tabular-nums text-lp-ink-2">{n.childIds.length} {n.childIds.length === 1 ? 'child' : 'children'}</span>}
                             </p>
-                            {isMember && <p className="mt-0.5 text-[11.5px] text-lp-ink-3"><span className="tabular-nums">{n.code}</span> · {n.level}{n.wholesale ? ` · ${n.wholesale}` : ''}{s.view === 'flat' ? ` · ${node(n.channelId).name}` : ''}</p>}
+                            {isMember && <p className="mt-0.5 text-[11.5px] text-lp-ink-3">{[node(n.channelId).name, ...ancestors(r.id).filter((a) => node(a).kind === 'group').map((a) => node(a).name)].join(' · ')}</p>}
                           </div>
                         </div>
                       </td>
