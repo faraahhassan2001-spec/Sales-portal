@@ -286,20 +286,21 @@ function Holders({ scope, pool, productId, s, set, onViewMember, loading }: { sc
             </button>
             {s.breakdownOpen && (
               <ul className="mt-2 flex flex-col">
+                <li aria-hidden className="grid grid-cols-[minmax(0,1fr)_88px_88px] gap-3 border-b border-lp-line px-2 pb-1.5 text-[11.5px] font-medium text-lp-ink-2">
+                  <span>Channel</span><span className="text-right">On hand</span><span className="text-right">Consumed</span>
+                </li>
                 {breakdown.map((b) => {
                   const on = s.breakdown === b.id;
-                  const share = shareOf(b.onHand);
                   return (
                     <li key={b.id}>
                       <button type="button" aria-pressed={on} onClick={() => set({ breakdown: on ? '' : b.id, expanded: null, member: null })}
-                        className={cx('grid w-full grid-cols-[minmax(0,1fr)_72px_72px_minmax(90px,140px)] items-center gap-3 rounded-[4px] px-2 py-1.5 text-left text-[12.5px] transition-colors', on ? 'bg-lp-brand-tint' : 'hover:bg-lp-surface-2')}>
+                        className={cx('grid w-full grid-cols-[minmax(0,1fr)_88px_88px] items-center gap-3 rounded-[4px] px-2 py-1.5 text-left text-[12.5px] transition-colors', on ? 'bg-lp-brand-tint' : 'hover:bg-lp-surface-2')}>
                         <span className={cx('flex min-w-0 items-center gap-2', b.depth && 'pl-5')}>
                           <span className={cx('truncate', b.depth ? 'text-lp-ink-2' : 'font-medium text-lp-ink', on && 'font-semibold text-lp-brand')}>{node(b.id).name}</span>
                           {on && <X size={12} className="shrink-0 text-lp-brand" aria-label="Clear" />}
                         </span>
                         <span className="text-right"><Num v={b.onHand} /></span>
                         <span className="text-right"><Num v={b.consumed} muted /></span>
-                        <span className="flex items-center gap-2"><span className="h-[6px] flex-1 overflow-hidden rounded-full bg-lp-surface-3"><span className="block h-full rounded-full bg-lp-brand" style={{ width: `${share * 100}%` }} /></span><span className="w-[44px] text-right text-[12px] tabular-nums text-lp-ink-2">{pctFmt(share)}</span></span>
                       </button>
                     </li>
                   );
