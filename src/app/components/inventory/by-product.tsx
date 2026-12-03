@@ -105,7 +105,7 @@ export function ByProduct({ scope, s, set, onViewMember, loading }: { scope: Sco
       <div className="grid gap-4 @4xl:grid-cols-[minmax(300px,33%)_minmax(0,1fr)]">
         {/* products */}
         <section aria-label="Products" className="flex max-h-[420px] min-h-0 flex-col overflow-hidden rounded-[8px] border border-lp-line bg-lp-surface @4xl:max-h-[calc(100vh-150px)]">
-          <PanelHead n={1} title={<>Products <span className="text-[12.5px] font-normal tabular-nums text-lp-ink-3">{loading ? '…' : products.length}</span></>} />
+          <PanelHead title={<>Products <span className="text-[12.5px] font-normal tabular-nums text-lp-ink-3">{loading ? '…' : products.length}</span></>} />
           <div className="flex items-center justify-between border-b border-lp-line bg-lp-surface-2 px-4 py-1.5"><Legend /><span className="text-[11px] text-lp-ink-3">On hand · Consumed</span></div>
           <ul className="lp-scroll min-h-0 flex-1 overflow-y-auto" role="listbox" aria-label="Products">
             {loading ? Array.from({ length: 6 }, (_, i) => (
@@ -248,7 +248,7 @@ function Holders({ scope, pool, productId, s, set, onViewMember, loading }: { sc
   return (
     <>
       {/* product summary */}
-      <PanelHead n={2} title={<span className="truncate">{product.name}</span>} aside={t.onHand === 0 ? <StockStatus onHand={0} compact /> : undefined} />
+      <PanelHead title={<span className="truncate">{product.name}</span>} aside={t.onHand === 0 ? <StockStatus onHand={0} compact /> : undefined} />
       <div className="shrink-0 border-b border-lp-line px-5 py-4">
         <div className="grid grid-cols-2 gap-x-6 gap-y-3 @2xl:grid-cols-4">
           <Figure label="Added" value={fmt(t.added)} tip={METRIC_TIPS.added} />

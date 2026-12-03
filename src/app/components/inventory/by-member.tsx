@@ -95,7 +95,7 @@ export function ByMember({ scope, s, set, onViewHolders, loading }: { scope: Sco
       <div className="grid gap-4 @4xl:grid-cols-[minmax(300px,33%)_minmax(0,1fr)]">
         {/* member list */}
         <section aria-label="Members" className="flex max-h-[520px] min-h-0 flex-col overflow-hidden rounded-[8px] border border-lp-line bg-lp-surface @4xl:max-h-[calc(100vh-150px)]">
-          <PanelHead n={1} title={<>Members <span className="text-[12.5px] font-normal tabular-nums text-lp-ink-3">{loading ? '…' : memberCount}</span></>}>
+          <PanelHead title={<>Members <span className="text-[12.5px] font-normal tabular-nums text-lp-ink-3">{loading ? '…' : memberCount}</span></>}>
             <div className="flex flex-wrap gap-2">
               <SearchBox value={s.q} onChange={(q) => set({ q })} label="Search members" placeholder="Member name or code" className="min-w-[160px] flex-1" />
               {choices.length > 1 && (
@@ -216,7 +216,7 @@ function MemberDetail({ scope, id, s, set, onViewHolders, loading }: { scope: Sc
 
   return (
     <>
-      <PanelHead n={2} title={<span className="truncate">{n.name}</span>}
+      <PanelHead title={<span className="truncate">{n.name}</span>}
         meta={[n.level, n.wholesale, node(n.channelId).name].filter(Boolean).join(' · ')}
         aside={prev ? (
           <button type="button" onClick={() => set({ selected: prev, mode: null, history: trailIds.slice(0, -1) })}
