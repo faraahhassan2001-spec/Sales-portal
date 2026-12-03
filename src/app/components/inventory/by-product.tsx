@@ -285,23 +285,51 @@ function Holders({ scope, pool, productId, s, set, onViewMember, loading }: { sc
               <span className="flex items-center gap-2 text-[12px] text-lp-ink-2">{s.breakdown ? <>Filtering members by <b className="font-semibold text-lp-ink">{node(s.breakdown).name}</b></> : 'Select a channel to filter members'}<ChevronDown size={15} className={cx('transition-transform', !s.breakdownOpen && '-rotate-90')} /></span>
             </button>
             {s.breakdownOpen && (
-              <ul className="mt-2 flex flex-col">
-                <li aria-hidden className="grid grid-cols-[minmax(0,1fr)_88px_88px] gap-3 border-b border-lp-line px-2 pb-1.5 text-[11.5px] font-medium text-lp-ink-2">
-                  <span>Channel</span><span className="text-right">On hand</span><span className="text-right">Consumed</span>
-                </li>
-                {breakdown.map((b) => {
-                  const on = s.breakdown === b.id;
+              <ul className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-3">
+                {breakdown.filter((b) => b.depth === 0).map((c) => {
+                  const on = s.breakdown === c.id;
+                  const groups = breakdown.filter((g) => g.depth === 1 && node(g.id).parentId === c.id);
+                  const groupOn = groups.some((g) => g.id === s.breakdown);
+                  const pick = (id: string) => set({ breakdown: s.breakdown === id ? '' : id, expanded: null, member: null });
                   return (
-                    <li key={b.id}>
-                      <button type="button" aria-pressed={on} onClick={() => set({ breakdown: on ? '' : b.id, expanded: null, member: null })}
-                        className={cx('grid w-full grid-cols-[minmax(0,1fr)_88px_88px] items-center gap-3 rounded-[4px] px-2 py-1.5 text-left text-[12.5px] transition-colors', on ? 'bg-lp-brand-tint' : 'hover:bg-lp-surface-2')}>
-                        <span className={cx('flex min-w-0 items-center gap-2', b.depth && 'pl-5')}>
-                          <span className={cx('truncate', b.depth ? 'text-lp-ink-2' : 'font-medium text-lp-ink', on && 'font-semibold text-lp-brand')}>{node(b.id).name}</span>
-                          {on && <X size={12} className="shrink-0 text-lp-brand" aria-label="Clear" />}
+                    <li key={c.id} className={cx('flex flex-col overflow-hidden rounded-[8px] border transition-colors',
+                      on ? 'border-lp-brand bg-lp-brand-tint shadow-[0_0_0_1px_var(--lp-brand)]' : groupOn ? 'border-lp-brand/50' : 'border-lp-line hover:border-lp-line-strong')}>
+                      <button type="button" aria-pressed={on} onClick={() => pick(c.id)}
+                        className={cx('flex flex-col gap-3 px-3.5 py-3 text-left transition-colors', !on && 'hover:bg-lp-surface-2')}>
+                        <span className="flex items-center justify-between gap-2">
+                          <span className={cx('truncate text-[13px] font-semibold', on ? 'text-lp-brand' : 'text-lp-ink')}>{node(c.id).name}</span>
+                          {on && <span className="flex shrink-0 items-center gap-1 rounded-full bg-lp-brand px-2 py-[1px] text-[10.5px] font-semibold text-white">Filtering<X size={11} aria-label="Clear filter" /></span>}
                         </span>
-                        <span className="text-right"><Num v={b.onHand} /></span>
-                        <span className="text-right"><Num v={b.consumed} muted /></span>
+                        <span className="grid grid-cols-2 gap-3">
+                          <span className="flex flex-col gap-1">
+                            <span className="text-[11px] text-lp-ink-2">On hand</span>
+                            <span className="text-[18px] font-semibold leading-none tabular-nums text-lp-brand">{fmt(c.onHand)}</span>
+                          </span>
+                          <span className="flex flex-col gap-1">
+                            <span className="text-[11px] text-lp-ink-2">Consumed</span>
+                            <span className="text-[18px] font-semibold leading-none tabular-nums text-lp-ink-2">{fmt(c.consumed)}</span>
+                          </span>
+                        </span>
                       </button>
+                      {groups.length > 0 && (
+                        <span className="mt-auto flex flex-col border-t border-lp-line bg-lp-surface">
+                          <span aria-hidden className="grid grid-cols-[minmax(0,1fr)_58px_66px] gap-2 bg-lp-surface-2 px-3.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.04em] text-lp-ink-3">
+                            <span>Groups</span><span className="text-right">On hand</span><span className="text-right">Consumed</span>
+                          </span>
+                          {groups.map((g) => {
+                            const gOn = s.breakdown === g.id;
+                            return (
+                              <button key={g.id} type="button" aria-pressed={gOn} onClick={() => pick(g.id)}
+                                className={cx('grid grid-cols-[minmax(0,1fr)_58px_66px] items-center gap-2 border-t border-lp-line px-3.5 py-2 text-left text-[12.5px] transition-colors',
+                                  gOn ? 'bg-lp-brand-tint' : 'hover:bg-lp-surface-2')}>
+                                <span className={cx('truncate', gOn ? 'font-semibold text-lp-brand' : 'text-lp-ink')}>{node(g.id).name}</span>
+                                <span className="text-right font-semibold tabular-nums text-lp-ink">{fmt(g.onHand)}</span>
+                                <span className="text-right tabular-nums text-lp-ink-2">{fmt(g.consumed)}</span>
+                              </button>
+                            );
+                          })}
+                        </span>
+                      )}
                     </li>
                   );
                 })}
