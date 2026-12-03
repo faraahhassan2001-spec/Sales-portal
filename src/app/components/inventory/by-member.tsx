@@ -301,8 +301,7 @@ function MemberDetail({ scope, id, s, set, onViewHolders, loading }: { scope: Sc
                   <SortHead k="added" label="Added" sort={s.sort} onSort={onSort} tip={METRIC_TIPS.added} />
                   <SortHead k="onHand" label="On hand" sort={s.sort} onSort={onSort} tip={METRIC_TIPS.onHand} />
                   <SortHead k="consumed" label="Consumed" sort={s.sort} onSort={onSort} tip={METRIC_TIPS.consumed} />
-                  <th scope="col" className="whitespace-nowrap px-3 py-2.5 text-left font-medium">Status</th>
-                  <th scope="col" className="w-[40px] rounded-r-[4px]"><span className="sr-only">Actions</span></th>
+                  <th scope="col" className="whitespace-nowrap rounded-r-[4px] px-3 py-2.5 text-left font-medium">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -315,14 +314,6 @@ function MemberDetail({ scope, id, s, set, onViewHolders, loading }: { scope: Sc
                     <td className="border-b border-lp-line px-3 py-2 text-right"><Num v={h.onHand} className="font-semibold" /></td>
                     <td className="border-b border-lp-line px-3 py-2 text-right"><Num v={h.consumed} muted /></td>
                     <td className="border-b border-lp-line px-3 py-2"><StockStatus onHand={h.onHand} compact /></td>
-                    <td className="border-b border-lp-line px-2 py-1.5 text-right">
-                      <Tip label="View holders">
-                        <button type="button" aria-label={`View holders of ${p.name}`} onClick={() => onViewHolders(p.id, id)}
-                          className="inline-flex size-[28px] items-center justify-center rounded-[4px] text-lp-brand opacity-0 transition-opacity hover:bg-lp-brand-soft focus-visible:opacity-100 group-hover:opacity-100">
-                          <Users size={15} />
-                        </button>
-                      </Tip>
-                    </td>
                   </tr>
                 ))}
               </tbody>
