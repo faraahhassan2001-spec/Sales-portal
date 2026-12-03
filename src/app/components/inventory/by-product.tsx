@@ -260,12 +260,10 @@ function Holders({ scope, pool, productId, s, set, onViewMember, loading }: { sc
       <header className="border-b border-lp-line px-5 py-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[12px] text-lp-ink-2">Who holds it</p>
-            <h2 className="mt-0.5 text-[17px] font-semibold leading-tight text-lp-ink">{product.name}</h2>
-            <p className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-lp-ink-2">
-              <span className="tabular-nums">{product.code}</span><span aria-hidden className="text-lp-line-strong">·</span><span>{product.category}</span>
+            <h2 className="flex flex-wrap items-center gap-2 text-[17px] font-semibold leading-tight text-lp-ink">
+              {product.name}
               {t.onHand === 0 && <StockStatus onHand={0} compact />}
-            </p>
+            </h2>
           </div>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 @2xl:grid-cols-4">
