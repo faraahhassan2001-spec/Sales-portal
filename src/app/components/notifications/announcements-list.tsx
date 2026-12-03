@@ -187,7 +187,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
               </thead>
               <tbody>
                 {pageRows.map(({ a, eff, m, readOnly }) => (
-                  <tr key={a.id} onClick={eff === 'draft' && !readOnly ? () => onEdit(a.id) : undefined} className={cx('border-t border-lp-line text-[12.5px] transition-colors', eff === 'draft' && !readOnly && 'cursor-pointer hover:bg-lp-brand-tint')}>
+                  <tr key={a.id} className="border-t border-lp-line text-[12.5px]">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <div className="min-w-0">
@@ -203,7 +203,7 @@ export function AnnouncementsList({ onNew, onOpen, onEdit }: { onNew: (type?: An
                       <td className="px-3 py-3 text-[12px] whitespace-nowrap tabular-nums text-lp-ink-2">{wp.time}</td>
                     </>); })()}
                     <td className="px-3 py-3"><p className="max-w-[170px] truncate text-lp-ink" title={audienceSummary(a.audience)}>{audienceSummary(a.audience)}</p><p className="text-[11.5px] tabular-nums text-lp-ink-3">{m.targeted.toLocaleString()} {a.type === 'password_expiry' ? 'in window' : 'recipients'}</p></td>
-                    <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
+                    <td className="px-3 py-3">
                       <MenuRoot trigger={<button aria-label={`Actions for ${a.name}`} className="inline-flex size-[30px] items-center justify-center rounded-[4px] text-lp-ink-2 hover:bg-lp-surface-3"><MoreHorizontal size={16} /></button>}>
                         {(eff === 'draft' || eff === 'scheduled') && <MenuItem icon={<Pencil size={14} />} disabled={readOnly || !role.can.edit} onSelect={() => onEdit(a.id)}>Edit</MenuItem>}
                         {(eff === 'active' || eff === 'expired') && <MenuItem icon={<Copy size={14} />} disabled={!role.can.create} onSelect={() => { if (a.type === 'password_expiry') { const c = actions.duplicate(a.id); if (c) { toast.success('Duplicated as a draft'); onEdit(c.id); } } else setDup(a); }}>Duplicate</MenuItem>}
