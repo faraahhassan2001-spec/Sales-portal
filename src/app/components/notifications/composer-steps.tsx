@@ -182,21 +182,6 @@ export function SetupStep({ a, set, locked, onGoTrigger, onTypeChange }: StepPro
         </SubSection>
       )}
 
-      {a.type === 'new_feature' && (
-        <SubSection title="Feature" description="The button opens this screen. Reuses Link Types from push notifications.">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Opens screen" hint="Add a Link Type when a new screen ships and it becomes selectable here.">
-              <Select value={a.feature.linkType} onChange={(e) => set((x) => ({ ...x, feature: { ...x.feature, linkType: e.target.value }, primaryAction: { ...x.primaryAction, kind: 'screen', linkType: e.target.value } }))}>
-                <option value="">Choose a screen…</option>
-                {LINK_TYPES.map((l) => <option key={l.id} value={l.id}>{l.label} · app {l.minVersion}+</option>)}
-              </Select>
-            </Field>
-            <div className="pt-6"><Toggle checked={a.feature.clearWhenTried} onChange={(v) => set((x) => ({ ...x, feature: { ...x.feature, clearWhenTried: v } }))} label="End for a user once they tap it" hint="Shown as “Cleared · tried it” in tracking." /></div>
-          </div>
-          <Note tone="info" className="mt-4" icon={<Info size={14} />}>We record a <b>button tap</b>, not proof the feature was used. Measuring real usage needs the app to send a feature-used event (backend prerequisite).</Note>
-        </SubSection>
-      )}
-
       {a.type === 'policy' && (
         <SubSection title="Acknowledgement" description="Pinned until each user confirms. Every confirmation is stored with its policy version.">
           <div className="flex flex-col gap-4">
@@ -430,7 +415,12 @@ const modeOf = (k: ActionKind, view?: 'sheet' | 'page'): TapMode =>
 
 export function ActionsStep({ a, set, goContent }: StepProps & { goContent: () => void }) {
   const act = a.primaryAction;
-  const setAct = (patch: Partial<Announcement['primaryAction']>) => set((x) => ({ ...x, primaryAction: { ...x.primaryAction, ...patch } }));
+  // New feature: the button screen is also the feature screen used for tracking.
+  const setAct = (patch: Partial<Announcement['primaryAction']>) => set((x) => {
+    const primaryAction = { ...x.primaryAction, ...patch };
+    if (x.type !== 'new_feature') return { ...x, primaryAction };
+    return { ...x, primaryAction, feature: { ...x.feature, linkType: primaryAction.kind === 'screen' ? primaryAction.linkType ?? '' : '' } };
+  });
   const mode = modeOf(act.kind, act.detailsView);
   const ackAllowed = a.type === 'policy' || a.behavior.dismissal === 'ack';
   const modes = TAP_MODES.filter((m) => m.id !== 'ack' || ackAllowed);

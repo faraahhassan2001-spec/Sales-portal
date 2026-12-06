@@ -338,7 +338,6 @@ export function validate(a: Announcement, ctx: { role: AdminRole; recipients: nu
       if (w.crossesMidnight) add('setup', 'info', 'maint-mid', 'End time is before start time, so maintenance runs past midnight into the next day.');
     }
   }
-  if (a.type === 'new_feature' && !a.feature.linkType) add('setup', 'error', 'feat-screen', 'Choose the app screen this feature opens.');
   if (a.type === 'policy') {
     if (!hasLang(a.policy.body, 'en') && !hasLang(a.policy.body, 'ar')) add('content', 'error', 'policy-body', 'Add the full policy text that users must read.');
     if (a.policy.requiresAck) {
