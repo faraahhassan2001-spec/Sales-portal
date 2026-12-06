@@ -622,7 +622,8 @@ export function BehaviorStep({ a, set }: StepProps) {
     <div className="flex flex-col gap-6">
       <SubSection title="Dismissal">
         <div className="flex flex-col gap-2.5">
-          {(Object.keys(DISMISS_META) as Announcement['behavior']['dismissal'][]).map((d) => {
+          {/* "Requires acknowledgement" is only offered for the Policy / acknowledgement type (or kept visible if already chosen). */}
+          {(Object.keys(DISMISS_META) as Announcement['behavior']['dismissal'][]).filter((d) => d !== 'ack' || a.type === 'policy' || b.dismissal === 'ack').map((d) => {
             const needsAckButton = d === 'ack' && a.type !== 'policy' && a.primaryAction.kind !== 'acknowledge';
             // A policy that requires acknowledgement can only be cleared by confirming it.
             const lockedByPolicy = d !== 'ack' && a.type === 'policy' && a.policy.requiresAck;
