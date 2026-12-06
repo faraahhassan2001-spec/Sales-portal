@@ -1,7 +1,7 @@
 // Audience targeting + shared rule builder.
 import React, { useMemo, useState } from 'react';
 import * as Menu from '@radix-ui/react-dropdown-menu';
-import { Plus, Users, UsersRound, Filter, Globe, Search, Trash2, Save, ChevronDown, Check as CheckIcon, Lock, UserMinus, Eye, X } from 'lucide-react';
+import { Plus, Users, UsersRound, Filter, Globe, Search, Trash2, Save, ChevronDown, Check as CheckIcon, UserMinus, Eye, X } from 'lucide-react';
 import type { Audience, AudienceMode, Rule, AdminRole, DirUser, AnnType, PlatformRule } from './types';
 import { RULE_FIELDS, OPS_BY_KIND, fieldDef, GROUPS, APP_VERSIONS, opLabel } from './catalog';
 import type { AudienceResult } from './engine';
@@ -221,11 +221,6 @@ export function AudienceEditor({ audience, onChange, role, type, result }: { aud
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-center gap-2 rounded-[5px] border border-lp-line bg-lp-surface-2 px-3 py-2 text-[12px] text-lp-ink-2">
-        <Lock size={13} className="text-lp-ink-3" />
-        Your scope: <span className="font-semibold text-lp-ink">{role.scopeLabel}</span>
-        <span className="text-lp-ink-3">· {result.inScopeTotal.toLocaleString()} active users. You can’t target anyone outside it.</span>
-      </div>
 
       <div role="radiogroup" aria-label="Who receives it" className="grid grid-cols-2 gap-2 xl:grid-cols-4">
         {MODES.map((m) => (
