@@ -17,7 +17,7 @@ export type AnnStatus =
   | 'cancelled';
 
 export type Priority = 'low' | 'normal' | 'high' | 'critical';
-export type StyleKey = 'info' | 'warning' | 'critical' | 'success' | 'promotion' | 'feature' | 'custom';
+export type StyleKey = 'info' | 'warning' | 'critical' | 'success' | 'promotion' | 'feature' | 'policy' | 'custom';
 export type Format = 'banner' | 'card' | 'popup' | 'bottom_sheet' | 'fullscreen';
 export type IconKey =
   | 'megaphone' | 'info' | 'alert' | 'lock' | 'wrench' | 'gift' | 'check'

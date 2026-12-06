@@ -119,6 +119,7 @@ export function newAnnouncement(type: AnnType, now = Date.now()): Announcement {
         primaryAction: { kind: 'acknowledge', label: lt('Review & acknowledge', 'مراجعة وإقرار') },
       });
       a.appearance.icon = 'shield';
+      a.appearance.style = 'policy';
       a.behavior = { ...a.behavior, dismissal: 'ack', frequency: 'until_ack', ends: 'until_cleared', countdownTo: 'policy_due', placements: ['home_top', 'after_login', 'announcement_center'] };
       a.channels.inbox = { enabled: true, title: lt('Policy update', 'تحديث السياسة'), summary: lt('Please review and acknowledge.', 'يرجى المراجعة والإقرار.') };
       break;
