@@ -1,7 +1,7 @@
 // Audience targeting + shared rule builder.
 import React, { useMemo, useState } from 'react';
 import * as Menu from '@radix-ui/react-dropdown-menu';
-import { Plus, Users, UsersRound, Filter, Globe, Search, Trash2, Save, ChevronDown, Check as CheckIcon, UserMinus, Eye, X } from 'lucide-react';
+import { Plus, Users, UsersRound, Filter, Globe, Search, Trash2, Save, ChevronDown, Check as CheckIcon, Eye, X } from 'lucide-react';
 import type { Audience, AudienceMode, Rule, AdminRole, DirUser, AnnType, PlatformRule } from './types';
 import { RULE_FIELDS, OPS_BY_KIND, fieldDef, GROUPS, APP_VERSIONS, opLabel } from './catalog';
 import type { AudienceResult } from './engine';
@@ -212,7 +212,6 @@ const MODES: { id: AudienceMode; label: string; hint: string; icon: React.ReactN
 export function AudienceEditor({ audience, onChange, role, type, result }: { audience: Audience; onChange: (a: Audience) => void; role: AdminRole; type: AnnType; result: AudienceResult }) {
   const s = useNotif();
   const [showRecipients, setShowRecipients] = useState(false);
-  const [showExclude, setShowExclude] = useState(audience.excludeGroups.length + audience.excludeUsers.length > 0);
   const [saveName, setSaveName] = useState('');
   const [saving, setSaving] = useState(false);
   const scopedPool = useMemo(() => DIRECTORY.filter((u) => (!role.scope.channels || role.scope.channels.includes(u.channel)) && (!role.scope.regions || role.scope.regions.includes(u.region))), [role]);
@@ -254,20 +253,6 @@ export function AudienceEditor({ audience, onChange, role, type, result }: { aud
           <RuleBuilder rules={audience.rules} onChange={(rules) => set({ rules })} />
         </Field>
       )}
-
-      <div>
-        <button onClick={() => setShowExclude(!showExclude)} className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-lp-brand hover:underline">
-          <UserMinus size={14} />{showExclude ? 'Hide exclusions' : 'Exclude groups or people'}{(audience.excludeGroups.length + audience.excludeUsers.length) > 0 && ` (${audience.excludeGroups.length + audience.excludeUsers.length})`}
-        </button>
-        {showExclude && (
-          <div className="mt-3 grid gap-4 rounded-[6px] border border-lp-line p-4 lg:grid-cols-2">
-            <Field label="Exclude groups">
-              <div className="flex flex-wrap gap-1.5">{GROUPS.map((g) => <Chip key={g} active={audience.excludeGroups.includes(g)} onClick={() => set({ excludeGroups: audience.excludeGroups.includes(g) ? audience.excludeGroups.filter((x) => x !== g) : [...audience.excludeGroups, g] })}>{g}</Chip>)}</div>
-            </Field>
-            <Field label="Exclude people"><UserPicker selected={audience.excludeUsers} onChange={(excludeUsers) => set({ excludeUsers })} pool={scopedPool} label="Search people to exclude" /></Field>
-          </div>
-        )}
-      </div>
 
       <Field label="Platforms and minimum app version">
         <PlatformTable value={audience.platforms} onChange={(platforms) => set({ platforms })} excluded={result.excludedByPlatform} />
