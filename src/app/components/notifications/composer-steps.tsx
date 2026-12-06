@@ -620,7 +620,7 @@ export function BehaviorStep({ a, set }: StepProps) {
   const freqDisabled = (f: string) => (f === 'until_ack' && b.dismissal !== 'ack');
   return (
     <div className="flex flex-col gap-6">
-      <Field label="Dismissal">
+      <SubSection title="Dismissal">
         <div className="flex flex-col gap-2.5">
           {(Object.keys(DISMISS_META) as Announcement['behavior']['dismissal'][]).map((d) => {
             const needsAckButton = d === 'ack' && a.type !== 'policy' && a.primaryAction.kind !== 'acknowledge';
@@ -634,9 +634,10 @@ export function BehaviorStep({ a, set }: StepProps) {
             );
           })}
         </div>
-      </Field>
+      </SubSection>
       {/* New feature: its own "End for a user once they tap it" toggle covers this. */}
       {a.type !== 'new_feature' && (
+      <SubSection title="Frequency">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="After a user dismisses it" hint={b.dismissal !== 'dismissible' ? 'Only applies when users can dismiss it.' : undefined}>
           <Select disabled={b.dismissal !== 'dismissible'} value={b.afterDismiss} onChange={(e) => setB({ afterDismiss: e.target.value as Announcement['behavior']['afterDismiss'] })}>
@@ -650,6 +651,7 @@ export function BehaviorStep({ a, set }: StepProps) {
           </Select>
         </Field>
       </div>
+      </SubSection>
       )}
     </div>
   );
