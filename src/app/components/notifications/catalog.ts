@@ -104,8 +104,14 @@ export const STYLE_META: Record<Exclude<StyleKey, 'custom'>, { label: string; li
     light: { bg: '#0C5B45', fg: '#FFFFFF', sub: '#CBEBDD', accent: '#FFD166', btnBg: '#FFD166', btnFg: '#2A2100' },
     dark: { bg: '#0A4535', fg: '#F0FBF6', sub: '#B8E2D1', accent: '#FFD166', btnBg: '#FFD166', btnFg: '#2A2100' },
   },
+  // New feature: purple, so launches read as 'new' and never as a general info notice.
+  feature: {
+    label: 'New feature', severity: 0,
+    light: { bg: '#F1EBFF', fg: '#2A0F5C', sub: '#4B2E83', accent: '#6D28D9', btnBg: '#6D28D9', btnFg: '#FFFFFF' },
+    dark: { bg: '#2A1A4F', fg: '#EFE7FF', sub: '#CDBEF0', accent: '#B794F6', btnBg: '#B794F6', btnFg: '#1C0E3A' },
+  },
 };
-export const STYLE_KEYS: Exclude<StyleKey, 'custom'>[] = ['info', 'warning', 'critical', 'success', 'promotion'];
+export const STYLE_KEYS: Exclude<StyleKey, 'custom'>[] = ['info', 'warning', 'critical', 'success', 'promotion', 'feature'];
 
 export const FORMAT_META: Record<Format, { label: string; hint: string; weight: number; bannerRules: boolean }> = {
   banner: { label: 'App Banner', hint: 'Pinned to the top of Home, above other content.', weight: 1, bannerRules: true },

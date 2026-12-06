@@ -107,6 +107,7 @@ export function newAnnouncement(type: AnnType, now = Date.now()): Announcement {
         message: lt('Try it from the button below.', 'جرّبها من الزر أدناه.'),
         primaryAction: { kind: 'screen', label: lt('Try it', 'جرّبها'), linkType: '' },
       });
+      a.appearance.style = 'feature';
       a.schedule = { ...a.schedule, mode: 'scheduled' };
       a.behavior = { ...a.behavior, afterDismiss: 'never', placements: ['home_top', 'announcement_center'] };
       break;
@@ -281,7 +282,7 @@ export function seedState(): NotifState {
     { id: 'tpl-announcement', name: 'Announcement delivery (shared)', category: 'Announcement', severity: 'Mid', channels: ['banner', 'push', 'inbox'], description: 'Used by every published announcement through the announcement.published trigger.', builtIn: true, forceSend: false, triggerIds: ['trg-ann-published'], updatedAt: ago(30) },
     { id: 'tpl-maint', name: 'Maintenance window', category: 'Announcement', severity: 'High', channels: ['banner', 'push', 'inbox'], annType: 'maintenance', description: 'Critical, pinned countdown that starts N hours before and clears at the end.', builtIn: true, forceSend: true, triggerIds: [], updatedAt: ago(30) },
     { id: 'tpl-pwd', name: 'Password expiry', category: 'User', severity: 'Mid', channels: ['push', 'banner'], annType: 'password_expiry', description: 'Personal reminder N days before each user’s password expires.', builtIn: true, forceSend: false, triggerIds: ['trg-pwd'], updatedAt: ago(41) },
-    { id: 'tpl-feature', name: 'New feature', category: 'Announcement', severity: 'Low', channels: ['banner', 'push'], annType: 'new_feature', description: 'Info style with a sparkle icon and a button that opens the new screen.', builtIn: true, forceSend: false, triggerIds: [], updatedAt: ago(30) },
+    { id: 'tpl-feature', name: 'New feature', category: 'Announcement', severity: 'Low', channels: ['banner', 'push'], annType: 'new_feature', description: 'Purple New feature style with a sparkle icon and a button that opens the new screen.', builtIn: true, forceSend: false, triggerIds: [], updatedAt: ago(30) },
     { id: 'tpl-policy', name: 'Policy acknowledgement', category: 'Announcement', severity: 'High', channels: ['banner', 'inbox', 'push'], annType: 'policy', description: 'Pinned until each user confirms; versioned and exportable.', builtIn: true, forceSend: false, triggerIds: ['trg-policy-reminder'], updatedAt: ago(30) },
     { id: 'tpl-general', name: 'General notice', category: 'Announcement', severity: 'Mid', channels: ['banner'], annType: 'general', description: 'Blank canvas: choose style, icon, button and lifetime yourself.', builtIn: true, forceSend: false, triggerIds: [], updatedAt: ago(30) },
     { id: 'tpl-order', name: 'Order delivered', category: 'Orders', severity: 'Low', channels: ['push', 'sms'], description: 'Sent when an order is marked delivered.', builtIn: true, forceSend: false, triggerIds: [], updatedAt: ago(60) },
