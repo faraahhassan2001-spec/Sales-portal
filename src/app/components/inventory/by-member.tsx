@@ -162,7 +162,7 @@ export function ByMember({ scope, s, set, onViewHolders, loading }: { scope: Sco
               )}
             </div>
           </PanelHead>
-          <div className="flex items-center justify-between gap-2 border-b border-lp-line bg-lp-surface-2 px-4 py-1.5">
+          <div className="flex items-center justify-between gap-2 border-b border-lp-line bg-lp-surface-2 py-1.5 pl-4 pr-[50px]">
             <span className="flex items-center gap-3 text-[12px]">
               <Check checked={s.onlyHolding} onChange={(v) => set({ onlyHolding: v })} label="Only holding stock" />
               {applied > 0 && <button type="button" onClick={reset} className="inline-flex items-center gap-1 text-[12px] font-medium text-lp-brand hover:underline"><RotateCcw size={12} />Reset</button>}
@@ -181,7 +181,7 @@ export function ByMember({ scope, s, set, onViewHolders, loading }: { scope: Sco
               return (
               <div key={sec.key} role="group" aria-label={label}>
                 <button type="button" aria-expanded={open} onClick={() => toggleSection(sec.key)}
-                  className="sticky top-0 z-[1] flex w-full items-center justify-between gap-2 border-b border-lp-line bg-lp-surface-2 py-1.5 pl-2.5 pr-4 text-left transition-colors hover:bg-lp-surface-3">
+                  className="sticky top-0 z-[1] flex w-full items-center justify-between gap-2 border-b border-lp-line bg-lp-surface-2 py-1.5 pl-2.5 pr-10 text-left transition-colors hover:bg-lp-surface-3">
                   <span className="flex min-w-0 items-center gap-1 text-[11.5px] font-semibold text-lp-ink-2">
                     <ChevronRight size={14} aria-hidden className={cx('shrink-0 text-lp-ink-3 transition-transform duration-150', open && 'rotate-90')} />
                     <span className="truncate">{node(sec.channel).name}{sec.group && <><span className="px-1 font-normal text-lp-ink-3">·</span>{node(sec.group).name}</>}</span>
@@ -204,17 +204,10 @@ export function ByMember({ scope, s, set, onViewHolders, loading }: { scope: Sco
                         else if (e.key === 'ArrowRight' && branch) { e.preventDefault(); toggle(m.id, true); }
                         else if (e.key === 'ArrowLeft' && branch) { e.preventDefault(); toggle(m.id, false); }
                       }}
-                      style={{ paddingLeft: 8 + m.depth * 16 }}
-                      className={cx('relative flex cursor-pointer items-center gap-1.5 border-b border-lp-line py-2 pr-4 outline-none transition-colors focus-visible:bg-lp-brand-tint',
+                      style={{ paddingLeft: 16 + m.depth * 16 }}
+                      className={cx('relative flex cursor-pointer items-center gap-2 border-b border-lp-line py-2 pr-2 outline-none transition-colors focus-visible:bg-lp-brand-tint',
                         on ? 'bg-lp-brand-tint' : 'hover:bg-lp-surface-2')}>
                       {on && <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-lp-brand" />}
-                      {branch ? (
-                        <button type="button" tabIndex={-1} aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${n.name}`}
-                          onClick={(e) => { e.stopPropagation(); toggle(m.id); }}
-                          className="inline-flex size-6 shrink-0 items-center justify-center rounded-[4px] text-lp-ink-3 transition-colors hover:bg-lp-surface-3 hover:text-lp-ink">
-                          <ChevronRight size={15} aria-hidden className={cx('transition-transform duration-150', isOpen && 'rotate-90')} />
-                        </button>
-                      ) : <span aria-hidden className="size-6 shrink-0" />}
                       <span className="min-w-0 flex-1">
                         <span className={cx('block truncate text-[13px]', context ? 'text-lp-ink-2' : 'text-lp-ink', on ? 'font-semibold' : 'font-medium')}>{n.name}</span>
                         <span className="block truncate text-[11.5px] text-lp-ink-3">{n.level}{m.reports > 0 && ` · ${m.reports} ${m.reports === 1 ? 'report' : 'reports'}`}</span>
@@ -222,6 +215,13 @@ export function ByMember({ scope, s, set, onViewHolders, loading }: { scope: Sco
                       <Tip label={m.reports > 0 ? 'On hand, including their hierarchy' : 'On hand'}>
                         <span className={cx('shrink-0 text-[13px] font-semibold tabular-nums', m.onHand ? 'text-lp-ink' : 'text-lp-ink-3')}>{fmt(m.onHand)}</span>
                       </Tip>
+                      {branch ? (
+                        <button type="button" tabIndex={-1} aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${n.name}`}
+                          onClick={(e) => { e.stopPropagation(); toggle(m.id); }}
+                          className="inline-flex size-6 shrink-0 items-center justify-center rounded-[4px] text-lp-ink-3 transition-colors hover:bg-lp-surface-3 hover:text-lp-ink">
+                          <ChevronRight size={15} aria-hidden className={cx('transition-transform duration-150', isOpen && 'rotate-90')} />
+                        </button>
+                      ) : <span aria-hidden className="size-6 shrink-0" />}
                     </div>
                   );
                 })}
