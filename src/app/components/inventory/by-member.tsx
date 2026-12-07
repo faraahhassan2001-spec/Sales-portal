@@ -38,49 +38,105 @@ export const memberFiltersApplied = (s: MemberState) => [s.q.trim(), s.channel, 
 const has = (hay: string, q: string) => hay.toLowerCase().includes(q.trim().toLowerCase());
 const ZERO: Holding = { added: 0, onHand: 0, consumed: 0 };
 
-interface Section { key: string; channel: string; group: string | null; items: { id: string; onHand: number; reports: number }[]; onHand: number }
+interface Section { key: string; channel: string; group: string | null; roots: string[]; matches: number; onHand: number }
+interface Row { id: string; depth: number; kids: string[]; reports: number; onHand: number; match: boolean }
 
 export function ByMember({ scope, s, set, onViewHolders, loading }: { scope: Scope; s: MemberState; set: (p: Partial<MemberState>) => void; onViewHolders: (productId: string, memberId: string) => void; loading: boolean }) {
   const choices = useMemo(() => channelChoices(scope), [scope]);
-  const matchQ = (id: string) => { const n = node(id); return !s.q.trim() || has(n.name, s.q) || has(n.code, s.q); };
+  const searching = !!s.q.trim();
+  const filtering = searching || !!s.channel || s.onlyHolding;
 
-  // Members grouped by channel (and Wholesale / Retail group), each group sorted by On hand.
-  const sections: Section[] = useMemo(() => {
-    const map = new Map<string, Section>();
+  // Member hierarchy, filtered. A member stays in the tree when it matches, or when anyone below it does,
+  // so a match is always shown under its real parents.
+  const tree = useMemo(() => {
+    const isMember = (id: string) => scope.visible.has(id) && node(id).kind === 'member';
+    const totalOf = new Map<string, number>();
+    const matchSet = new Set<string>();
+    const keep = new Set<string>();
+    const kidsOf = new Map<string, string[]>();
     for (const id of scope.visible) {
+      if (!isMember(id)) continue;
       const n = node(id);
-      if (n.kind !== 'member' || (s.channel && !under(id, s.channel)) || !matchQ(id)) continue;
       const onHand = split(scope, id).total.onHand;
-      if (s.onlyHolding && onHand === 0) continue;
+      totalOf.set(id, onHand);
+      const qOk = !searching || has(n.name, s.q) || has(n.code, s.q);
+      if (qOk && (!s.channel || under(id, s.channel)) && (!s.onlyHolding || onHand > 0)) matchSet.add(id);
+    }
+    const byStock = (a: string, b: string) => (totalOf.get(b)! - totalOf.get(a)!) || node(a).name.localeCompare(node(b).name);
+    // Post-order: keep a node when it or a descendant matches.
+    const visit = (id: string): boolean => {
+      const kids = node(id).childIds.filter(isMember);
+      let any = false;
+      for (const k of kids) if (visit(k)) any = true;
+      kidsOf.set(id, kids.filter((k) => keep.has(k)).sort(byStock));
+      const k = matchSet.has(id) || any;
+      if (k) keep.add(id);
+      return k;
+    };
+    const rootIds = [...scope.visible].filter((id) => isMember(id) && !isMember(node(id).parentId ?? ''));
+    rootIds.forEach(visit);
+
+    // Group the top of the tree by channel (and Wholesale / Retail group).
+    const map = new Map<string, Section>();
+    for (const id of rootIds) {
+      if (!keep.has(id)) continue;
+      const n = node(id);
       const group = ancestors(id).find((a) => node(a).kind === 'group') ?? null;
       const key = group ?? n.channelId;
       let sec = map.get(key);
-      if (!sec) { sec = { key, channel: n.channelId, group, items: [], onHand: 0 }; map.set(key, sec); }
-      sec.items.push({ id, onHand, reports: n.childIds.filter((c) => scope.visible.has(c)).length });
-      sec.onHand += own(scope, id).onHand; // own stock only, so the section total never double counts
+      if (!sec) { sec = { key, channel: n.channelId, group, roots: [], matches: 0, onHand: 0 }; map.set(key, sec); }
+      sec.roots.push(id);
+      for (const x of [id, ...descendants(id)]) if (matchSet.has(x)) { sec.matches++; sec.onHand += own(scope, x).onHand; } // own stock only: never double counts
     }
     const order = [...NODES.keys()];
-    const out = [...map.values()].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
-    out.forEach((sec) => sec.items.sort((a, b) => b.onHand - a.onHand || node(a.id).name.localeCompare(node(b.id).name)));
-    return out;
+    const sections = [...map.values()].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+    sections.forEach((sec) => sec.roots.sort(byStock));
+    return { sections, kidsOf, totalOf, matchSet };
   }, [scope, s.q, s.channel, s.onlyHolding]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const memberCount = sections.reduce((a, sec) => a + sec.items.length, 0);
+  const memberCount = tree.matchSet.size;
+  const expanded = useMemo(() => new Set(s.expanded ?? []), [s.expanded]);
+
+  // Searching opens the branches that lead to each match (collapsed members included). Other open branches stay open.
+  useEffect(() => {
+    if (!searching) return;
+    const next = new Set(expanded);
+    for (const id of tree.matchSet) for (const a of ancestors(id)) next.add(a);
+    if (next.size !== expanded.size) set({ expanded: [...next] });
+  }, [tree]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keep a valid selection: default to the first member in the list.
   useEffect(() => {
     if (loading) return;
     const valid = s.selected && scope.visible.has(s.selected) && node(s.selected).kind === 'member';
     if (valid) return;
-    const first = sections[0]?.items[0]?.id ?? [...scope.visible].find((id) => node(id).kind === 'member') ?? null;
+    const first = tree.sections[0]?.roots[0] ?? [...scope.visible].find((id) => node(id).kind === 'member') ?? null;
     if (first !== s.selected) set({ selected: first, mode: null, history: [] });
-  }, [sections, scope, s.selected, loading]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tree, scope, s.selected, loading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const toggleSection = (key: string) => setCollapsed((c) => (c.includes(key) ? c.filter((k) => k !== key) : [...c, key]));
-  const select = (id: string) => set({ selected: id, mode: null, history: [] });
+  // Expanding never changes the selection.
+  const toggle = (id: string, open?: boolean) => {
+    const isOpen = expanded.has(id);
+    if (open === isOpen) return;
+    set({ expanded: isOpen ? [...expanded].filter((x) => x !== id) : [...expanded, id] });
+  };
+  const select = (id: string) => { if (id !== s.selected) set({ selected: id, mode: null, history: [], breakdownOpen: false }); };
   const applied = memberFiltersApplied(s);
-  const reset = () => set({ q: '', channel: '', level: '', onlyHolding: false, expanded: null });
+  const reset = () => set({ q: '', channel: '', level: '', onlyHolding: false });
+
+  // Visible rows of one section, depth-first, following the open branches.
+  const rowsOf = (sec: Section): Row[] => {
+    const out: Row[] = [];
+    const walk = (id: string, depth: number) => {
+      const kids = tree.kidsOf.get(id) ?? [];
+      out.push({ id, depth, kids, reports: node(id).childIds.filter((c) => scope.visible.has(c)).length, onHand: tree.totalOf.get(id) ?? 0, match: tree.matchSet.has(id) });
+      if (kids.length && expanded.has(id)) kids.forEach((k) => walk(k, depth + 1));
+    };
+    sec.roots.forEach((r) => walk(r, 0));
+    return out;
+  };
 
   const onKeyNav = (e: React.KeyboardEvent<HTMLElement>) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
@@ -93,7 +149,7 @@ export function ByMember({ scope, s, set, onViewHolders, loading }: { scope: Sco
   return (
     <div className="flex flex-col gap-3">
       <div className="grid gap-4 @4xl:grid-cols-[minmax(300px,33%)_minmax(0,1fr)]">
-        {/* member list */}
+        {/* member hierarchy */}
         <section aria-label="Members" className="flex max-h-[520px] min-h-0 flex-col overflow-hidden rounded-[8px] border border-lp-line bg-lp-surface @4xl:max-h-[calc(100vh-150px)]">
           <PanelHead title={<>Members <span className="text-[12.5px] font-normal tabular-nums text-lp-ink-3">{loading ? '…' : memberCount}</span></>}>
             <div className="flex flex-wrap gap-2">
@@ -113,15 +169,15 @@ export function ByMember({ scope, s, set, onViewHolders, loading }: { scope: Sco
             </span>
             <span className="text-[11px] text-lp-ink-3">On hand</span>
           </div>
-          <div role="listbox" aria-label="Members" onKeyDown={onKeyNav} className="lp-scroll min-h-0 flex-1 overflow-y-auto">
+          <div role="tree" aria-label="Members" onKeyDown={onKeyNav} className="lp-scroll min-h-0 flex-1 overflow-y-auto">
             {loading ? Array.from({ length: 8 }, (_, i) => (
               <div key={i} className="flex items-center justify-between border-b border-lp-line px-4 py-3"><span className="h-3.5 w-1/2 animate-pulse rounded bg-lp-surface-3" /><span className="h-3.5 w-10 animate-pulse rounded bg-lp-surface-3" /></div>
-            )) : sections.length === 0 ? (
+            )) : tree.sections.length === 0 ? (
               <Empty icon={<Search size={18} />} title="No matching members" action={applied > 0 ? <Button onClick={reset}>Clear filters</Button> : undefined}>Try a different name, code or filter.</Empty>
-            ) : sections.map((sec) => {
+            ) : tree.sections.map((sec) => {
               const label = sec.group ? `${node(sec.channel).name}, ${node(sec.group).name}` : node(sec.channel).name;
               // A search always shows its matches, even inside a collapsed section.
-              const open = !!s.q.trim() || !collapsed.includes(sec.key);
+              const open = searching || !collapsed.includes(sec.key);
               return (
               <div key={sec.key} role="group" aria-label={label}>
                 <button type="button" aria-expanded={open} onClick={() => toggleSection(sec.key)}
@@ -129,21 +185,38 @@ export function ByMember({ scope, s, set, onViewHolders, loading }: { scope: Sco
                   <span className="flex min-w-0 items-center gap-1 text-[11.5px] font-semibold text-lp-ink-2">
                     <ChevronRight size={14} aria-hidden className={cx('shrink-0 text-lp-ink-3 transition-transform duration-150', open && 'rotate-90')} />
                     <span className="truncate">{node(sec.channel).name}{sec.group && <><span className="px-1 font-normal text-lp-ink-3">·</span>{node(sec.group).name}</>}</span>
-                    <span className="ml-0.5 font-normal tabular-nums text-lp-ink-3">{sec.items.length}</span>
+                    <span className="ml-0.5 font-normal tabular-nums text-lp-ink-3">{sec.matches}</span>
                   </span>
                   <span className="shrink-0 text-[11.5px] font-semibold tabular-nums text-lp-ink-2">{fmt(sec.onHand)}</span>
                 </button>
-                {open && sec.items.map((m) => {
+                {open && rowsOf(sec).map((m) => {
                   const n = node(m.id);
                   const on = s.selected === m.id;
+                  const branch = m.kids.length > 0;
+                  const isOpen = branch && expanded.has(m.id);
+                  // Kept only to show the way to a match below it.
+                  const context = filtering && !m.match;
                   return (
-                    <div key={m.id} role="option" aria-selected={on} data-row tabIndex={0} onClick={() => select(m.id)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(m.id); } }}
-                      className={cx('relative flex cursor-pointer items-center gap-3 border-b border-lp-line px-4 py-2.5 outline-none transition-colors focus-visible:bg-lp-brand-tint',
+                    <div key={m.id} role="treeitem" aria-level={m.depth + 1} aria-selected={on} aria-expanded={branch ? isOpen : undefined} data-row tabIndex={0}
+                      onClick={() => select(m.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(m.id); }
+                        else if (e.key === 'ArrowRight' && branch) { e.preventDefault(); toggle(m.id, true); }
+                        else if (e.key === 'ArrowLeft' && branch) { e.preventDefault(); toggle(m.id, false); }
+                      }}
+                      style={{ paddingLeft: 8 + m.depth * 16 }}
+                      className={cx('relative flex cursor-pointer items-center gap-1.5 border-b border-lp-line py-2 pr-4 outline-none transition-colors focus-visible:bg-lp-brand-tint',
                         on ? 'bg-lp-brand-tint' : 'hover:bg-lp-surface-2')}>
                       {on && <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-lp-brand" />}
+                      {branch ? (
+                        <button type="button" tabIndex={-1} aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${n.name}`}
+                          onClick={(e) => { e.stopPropagation(); toggle(m.id); }}
+                          className="inline-flex size-6 shrink-0 items-center justify-center rounded-[4px] text-lp-ink-3 transition-colors hover:bg-lp-surface-3 hover:text-lp-ink">
+                          <ChevronRight size={15} aria-hidden className={cx('transition-transform duration-150', isOpen && 'rotate-90')} />
+                        </button>
+                      ) : <span aria-hidden className="size-6 shrink-0" />}
                       <span className="min-w-0 flex-1">
-                        <span className={cx('block truncate text-[13px] text-lp-ink', on ? 'font-semibold' : 'font-medium')}>{n.name}</span>
+                        <span className={cx('block truncate text-[13px]', context ? 'text-lp-ink-2' : 'text-lp-ink', on ? 'font-semibold' : 'font-medium')}>{n.name}</span>
                         <span className="block truncate text-[11.5px] text-lp-ink-3">{n.level}{m.reports > 0 && ` · ${m.reports} ${m.reports === 1 ? 'report' : 'reports'}`}</span>
                       </span>
                       <Tip label={m.reports > 0 ? 'On hand, including their hierarchy' : 'On hand'}>
